@@ -53,12 +53,12 @@ También puede abrirse `PharmacyLogistics.slnx` en Visual Studio 2026 y ejecutar
 | Fase | Contenido | Estado | Documento |
 |---|---|---|---|
 | 0 | Preparación de la solución, proyecto de pruebas y documentación | ✅ | [docs/fase-0-preparacion.md](docs/fase-0-preparacion.md) |
-| 1 | Por definir | ⏳ | — |
-| 2 | Por definir | ⏳ | — |
-| 3 | Por definir | ⏳ | — |
-| 4 | Por definir | ⏳ | — |
-| 5 | Por definir | ⏳ | — |
-| 6 | Por definir | ⏳ | — |
-| 7 | Por definir | ⏳ | — |
+| 1 | Ingeniería de Software (viabilidad, costo/beneficio, riesgos, Gantt, requerimientos y casos de uso) | ✅ | [docs/fase-1-ingenieria-de-software.md](docs/fase-1-ingenieria-de-software.md) |
+| 2 | Arquitectura y TDAs | ⏳ | — |
+| 3 | Despacho priorizado y auditoría | ⏳ | — |
+| 4 | Catálogo e indexación | ⏳ | — |
+| 5 | Red logística y ruteo | ⏳ | — |
+| 6 | Ordenamiento masivo y benchmarks | ⏳ | — |
+| 7 | Pruebas, refactorización y cierre | ⏳ | — |
 
 Cada fase cerrada se marca en el repositorio con el tag `fase-N`.
