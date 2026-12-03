@@ -124,6 +124,15 @@ namespace PharmacyLogistics.Tests.DataStructures
         }
 
         [Fact]
+        public void TryFind_NullCondition_ThrowsArgumentNullExceptionWithSpanishMessage()
+        {
+            LinkedSequence<int> sequence = CreateWith(1);
+
+            var exception = Assert.Throws<ArgumentNullException>(() => sequence.TryFind(null!, out _));
+            Assert.Contains("condición de búsqueda", exception.Message);
+        }
+
+        [Fact]
         public void Clear_RemovesAllItems()
         {
             LinkedSequence<int> sequence = CreateWith(1, 2, 3);

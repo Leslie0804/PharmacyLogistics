@@ -90,7 +90,11 @@ namespace PharmacyLogistics.DataStructures
         /// <inheritdoc />
         public bool TryFind(Predicate<T> match, [MaybeNullWhen(false)] out T item)
         {
-            ArgumentNullException.ThrowIfNull(match);
+            if (match is null)
+            {
+                throw new ArgumentNullException(nameof(match), "La condición de búsqueda no puede ser nula.");
+            }
+
             for (SequenceNode? current = head; current is not null; current = current.Next)
             {
                 if (match(current.Item))
