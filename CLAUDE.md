@@ -20,7 +20,8 @@ Lo presentaré ante mi profesor y grabaré un video explicándolo, así que debe
    - En DataStructures/ y Algorithms/, comenta más: invariantes, casos de borde y el porqué de cada paso importante, en palabras sencillas para que yo pueda explicarlo en el video. Aun así, no parafrasees línea por línea.
    - La documentación XML (///) de métodos públicos va en español e incluye la complejidad temporal y espacial O().
 4. Todo texto visible al usuario en ESPAÑOL: UI, etiquetas, validaciones, mensajes de excepción, logs.
-5. Glosario (para interpretar mis prompts en español): Medicamento=Medicine, Lote=Batch, Paquete=Package, Cliente=Customer, Pedido=Order, NodoDistribucion=DistributionNode, AristaVial=RoadEdge, Vehiculo=Vehicle, Cola de Prioridad=PriorityQueue (clase propia), Pila=Stack (clase propia), Tabla Hash=HashTable (clase propia), ABB=BinarySearchTree.
+5. Glosario (para interpretar mis prompts en español): Medicamento=Medicine, Lote=Batch, Paquete=Package, Cliente=Customer, Pedido=Order, NodoDistribucion=DistributionNode, AristaVial=RoadEdge, Vehiculo=Vehicle, Cola de Prioridad=PriorityQueue (clase propia), Pila=Stack (clase propia), Tabla Hash=HashTable (clase propia), ABB=BinarySearchTree, Escenario de ejemplo (datos de ejemplo)=SampleScenario, Generador de datos de ejemplo=SampleScenarioGenerator, Etiqueta de resumen de datos=lblScenarioSummary.
+   - "Data" es palabra vacía prohibida en los nombres (sección 10): por eso se usa "Scenario" y no SampleDataSet, SampleDataGenerator ni lblDataSummary.
 6. Los diagramas UML usan exactamente los nombres reales del código (en inglés).
 
 ## 4. ESTRUCTURA DEL PROYECTO Y ARCHIVOS DEL FORMULARIO
