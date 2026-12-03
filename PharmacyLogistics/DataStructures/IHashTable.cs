@@ -13,6 +13,12 @@ namespace PharmacyLogistics.DataStructures
         /// <summary>Número de pares almacenados. Tiempo O(1), espacio O(1).</summary>
         int Count { get; }
 
+        /// <summary>Número de cubetas del arreglo interno. Tiempo O(1), espacio O(1).</summary>
+        int Capacity { get; }
+
+        /// <summary>Veces que la tabla ha redimensionado su arreglo de cubetas. Tiempo O(1), espacio O(1).</summary>
+        int ResizeCount { get; }
+
         /// <summary>Inserta un par. Tiempo O(1) promedio (O(n) si redimensiona), espacio O(1) amortizado.</summary>
         /// <exception cref="DuplicateKeyException">Si la clave ya existe.</exception>
         void Add(TKey key, TValue value);

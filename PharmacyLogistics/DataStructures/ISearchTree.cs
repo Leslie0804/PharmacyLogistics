@@ -14,6 +14,11 @@ namespace PharmacyLogistics.DataStructures
         /// <summary>Número de nodos. Tiempo O(1), espacio O(1).</summary>
         int Count { get; }
 
+        /// <summary>
+        /// Altura del árbol medida en niveles (vacío = 0, solo raíz = 1). Tiempo O(n), espacio O(h).
+        /// </summary>
+        int Height { get; }
+
         /// <summary>Inserta un par. Tiempo O(h), espacio O(1) (iterativo).</summary>
         /// <exception cref="DuplicateKeyException">Si la clave ya existe.</exception>
         void Insert(TKey key, TValue value);
