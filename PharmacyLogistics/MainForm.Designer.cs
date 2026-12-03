@@ -1,6 +1,6 @@
 ﻿namespace PharmacyLogistics
 {
-    partial class Form1
+    partial class MainForm
     {
         /// <summary>
         ///  Required designer variable.
@@ -28,10 +28,18 @@
         /// </summary>
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
+            SuspendLayout();
+            //
+            // MainForm
+            //
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
-            Text = "Form1";
+            ClientSize = new Size(1200, 750);
+            MinimumSize = new Size(1000, 650);
+            Name = "MainForm";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "PharmacyLogistics — Logística de farmacias";
+            ResumeLayout(false);
         }
 
         #endregion
