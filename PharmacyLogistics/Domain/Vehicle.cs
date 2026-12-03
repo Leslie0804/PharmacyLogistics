@@ -14,8 +14,8 @@ namespace PharmacyLogistics.Domain
         // así el tipo queda explícito sin recibir un argumento booleano.
         private Vehicle(string plate, double capacityKg)
         {
-            Plate = DomainValidationException.RequireText(plate, "placa del vehículo");
-            CapacityKg = DomainValidationException.RequirePositive(capacityKg, "capacidad del vehículo");
+            Plate = DomainRules.RequireText(plate, "placa del vehículo");
+            CapacityKg = DomainRules.RequirePositive(capacityKg, "capacidad del vehículo");
         }
 
         public string Plate { get; }
@@ -46,7 +46,7 @@ namespace PharmacyLogistics.Domain
         /// <exception cref="CapacityExceededException">Si el peso supera la capacidad disponible.</exception>
         public void Load(Package package)
         {
-            EnsureCanLoad(DomainValidationException.RequireNotNull(package, "paquete a cargar"));
+            EnsureCanLoad(DomainRules.RequireNotNull(package, "paquete a cargar"));
             load.Add(package);
             CurrentLoadKg += package.WeightKg;
         }
@@ -55,7 +55,7 @@ namespace PharmacyLogistics.Domain
         /// <exception cref="DomainValidationException">Si el paquete no está cargado en este vehículo.</exception>
         public void Unload(Package package)
         {
-            DomainValidationException.RequireNotNull(package, "paquete a descargar");
+            DomainRules.RequireNotNull(package, "paquete a descargar");
             if (!load.TryRemove(package))
             {
                 throw new DomainValidationException(

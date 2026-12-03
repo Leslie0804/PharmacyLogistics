@@ -60,23 +60,12 @@ namespace PharmacyLogistics.DataStructures
         public bool TryRemove(T item)
         {
             RequireItem(item);
-
-            // Para desenlazar un nodo necesitamos también su anterior, porque la lista solo
-            // tiene referencias hacia adelante.
-            SequenceNode? previous = null;
-            SequenceNode? current = head;
-            while (current is not null && !AreEqual(current.Item, item))
-            {
-                previous = current;
-                current = current.Next;
-            }
-
-            if (current is null)
+            if (!TryLocate(item, out SequenceNode? previous, out SequenceNode? found))
             {
                 return false;
             }
 
-            Unlink(previous, current);
+            Unlink(previous, found);
             return true;
         }
 
@@ -146,7 +135,36 @@ namespace PharmacyLogistics.DataStructures
             Count = 0;
         }
 
+        private bool TryLocate(T item, out SequenceNode? previous, [NotNullWhen(true)] out SequenceNode? found)
+        {
+            // Para desenlazar un nodo necesitamos también su anterior, porque la lista solo
+            // tiene referencias hacia adelante.
+            previous = null;
+            found = head;
+            while (found is not null && !AreEqual(found.Item, item))
+            {
+                previous = found;
+                found = found.Next;
+            }
+
+            return found is not null;
+        }
+
         private void Unlink(SequenceNode? previous, SequenceNode removed)
+        {
+            Bypass(previous, removed);
+
+            // Si era la cola, la nueva cola es el anterior (nula si la secuencia quedó vacía).
+            if (ReferenceEquals(removed, tail))
+            {
+                tail = previous;
+            }
+
+            removed.Release();
+            Count--;
+        }
+
+        private void Bypass(SequenceNode? previous, SequenceNode removed)
         {
             // Caso 1: se elimina la cabeza (no hay anterior). Caso 2: se elimina un nodo intermedio o final.
             if (previous is null)
@@ -157,15 +175,6 @@ namespace PharmacyLogistics.DataStructures
             {
                 previous.Next = removed.Next;
             }
-
-            // Si era la cola, la nueva cola es el anterior (nula si la secuencia quedó vacía).
-            if (ReferenceEquals(removed, tail))
-            {
-                tail = previous;
-            }
-
-            removed.Release();
-            Count--;
         }
 
         private static bool AreEqual(T left, T right) => EqualityComparer<T>.Default.Equals(left, right);

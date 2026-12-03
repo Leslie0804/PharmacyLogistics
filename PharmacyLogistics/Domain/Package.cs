@@ -8,8 +8,8 @@ namespace PharmacyLogistics.Domain
     {
         public Package(string trackingNumber, Order order)
         {
-            TrackingNumber = DomainValidationException.RequireText(trackingNumber, "número de guía");
-            Order = DomainValidationException.RequireNotNull(order, "pedido del paquete");
+            TrackingNumber = DomainRules.RequireText(trackingNumber, "número de guía");
+            Order = DomainRules.RequireNotNull(order, "pedido del paquete");
             if (order.LineCount == 0)
             {
                 throw new DomainValidationException($"paquete {TrackingNumber}", "el pedido no tiene medicamentos");

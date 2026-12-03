@@ -5,8 +5,8 @@ namespace PharmacyLogistics.Domain
     {
         public OrderLine(Medicine medicine, int quantity)
         {
-            Medicine = DomainValidationException.RequireNotNull(medicine, "medicamento del renglón");
-            Quantity = (int)DomainValidationException.RequirePositive(quantity, "cantidad del renglón");
+            Medicine = DomainRules.RequireNotNull(medicine, "medicamento del renglón");
+            Quantity = (int)DomainRules.RequirePositive(quantity, "cantidad del renglón");
         }
 
         public Medicine Medicine { get; }

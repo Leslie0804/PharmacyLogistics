@@ -9,37 +9,37 @@ namespace PharmacyLogistics.Domain
         public required string Id
         {
             get;
-            init => field = DomainValidationException.RequireText(value, "identificador del nodo");
+            init => field = DomainRules.RequireText(value, "identificador del nodo");
         }
 
         public required string Name
         {
             get;
-            init => field = DomainValidationException.RequireText(value, "nombre del nodo");
+            init => field = DomainRules.RequireText(value, "nombre del nodo");
         }
 
         public required NodeType NodeType
         {
             get;
-            init => field = DomainValidationException.RequireDefined(value, "tipo de nodo");
+            init => field = DomainRules.RequireDefined(value, "tipo de nodo");
         }
 
         public required string PostalCode
         {
             get;
-            init => field = DomainValidationException.RequirePostalCode(value, "código postal del nodo");
+            init => field = DomainRules.RequirePostalCode(value, "código postal del nodo");
         }
 
         public required double X
         {
             get;
-            init => field = DomainValidationException.RequireFinite(value, "coordenada X del nodo");
+            init => field = DomainRules.RequireFinite(value, "coordenada X del nodo");
         }
 
         public required double Y
         {
             get;
-            init => field = DomainValidationException.RequireFinite(value, "coordenada Y del nodo");
+            init => field = DomainRules.RequireFinite(value, "coordenada Y del nodo");
         }
     }
 }

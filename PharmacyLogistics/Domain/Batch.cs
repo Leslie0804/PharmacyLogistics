@@ -5,9 +5,9 @@ namespace PharmacyLogistics.Domain
     {
         public Batch(string batchNumber, DateOnly expirationDate, int quantity)
         {
-            BatchNumber = DomainValidationException.RequireText(batchNumber, "número de lote");
+            BatchNumber = DomainRules.RequireText(batchNumber, "número de lote");
             ExpirationDate = expirationDate;
-            Quantity = (int)DomainValidationException.RequirePositive(quantity, "cantidad del lote");
+            Quantity = (int)DomainRules.RequirePositive(quantity, "cantidad del lote");
         }
 
         public string BatchNumber { get; }

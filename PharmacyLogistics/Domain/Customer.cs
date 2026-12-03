@@ -5,9 +5,9 @@ namespace PharmacyLogistics.Domain
     {
         public Customer(string id, string name, DistributionNode deliveryNode)
         {
-            Id = DomainValidationException.RequireText(id, "identificador del cliente");
-            Name = DomainValidationException.RequireText(name, "nombre del cliente");
-            DeliveryNode = DomainValidationException.RequireNotNull(deliveryNode, "domicilio del cliente");
+            Id = DomainRules.RequireText(id, "identificador del cliente");
+            Name = DomainRules.RequireText(name, "nombre del cliente");
+            DeliveryNode = DomainRules.RequireNotNull(deliveryNode, "domicilio del cliente");
             if (deliveryNode.NodeType != NodeType.DeliveryAddress)
             {
                 throw new DomainValidationException("domicilio del cliente", "debe ser un domicilio de entrega");

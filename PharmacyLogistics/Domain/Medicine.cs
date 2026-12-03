@@ -14,31 +14,31 @@ namespace PharmacyLogistics.Domain
         public required string Code
         {
             get;
-            init => field = DomainValidationException.RequireText(value, "clave del medicamento");
+            init => field = DomainRules.RequireText(value, "clave del medicamento");
         }
 
         public required string GenericName
         {
             get;
-            init => field = DomainValidationException.RequireText(value, "nombre genérico del medicamento");
+            init => field = DomainRules.RequireText(value, "nombre genérico del medicamento");
         }
 
         public required StorageType StorageType
         {
             get;
-            init => field = DomainValidationException.RequireDefined(value, "tipo de almacenamiento");
+            init => field = DomainRules.RequireDefined(value, "tipo de almacenamiento");
         }
 
         public required double WeightKg
         {
             get;
-            init => field = DomainValidationException.RequirePositive(value, "peso del medicamento");
+            init => field = DomainRules.RequirePositive(value, "peso del medicamento");
         }
 
         public required decimal Price
         {
             get;
-            init => field = DomainValidationException.RequirePositive(value, "precio del medicamento");
+            init => field = DomainRules.RequirePositive(value, "precio del medicamento");
         }
 
         /// <summary>Número de lotes registrados. Tiempo O(1), espacio O(1).</summary>
@@ -65,7 +65,7 @@ namespace PharmacyLogistics.Domain
         /// <exception cref="DomainValidationException">Si el lote es nulo o su número ya existe.</exception>
         public void AddBatch(Batch batch)
         {
-            DomainValidationException.RequireNotNull(batch, "lote");
+            DomainRules.RequireNotNull(batch, "lote");
             if (TryFindBatch(batch.BatchNumber, out _))
             {
                 throw new DomainValidationException(BatchesSubject, $"ya existe el lote {batch.BatchNumber}");

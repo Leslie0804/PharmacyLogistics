@@ -13,26 +13,26 @@ namespace PharmacyLogistics.Domain
         public required string Id
         {
             get;
-            init => field = DomainValidationException.RequireText(value, "identificador del pedido");
+            init => field = DomainRules.RequireText(value, "identificador del pedido");
         }
 
         public required Customer Customer
         {
             get;
-            init => field = DomainValidationException.RequireNotNull(value, "cliente del pedido");
+            init => field = DomainRules.RequireNotNull(value, "cliente del pedido");
         }
 
         public required ServiceLevel ServiceLevel
         {
             get;
-            init => field = DomainValidationException.RequireDefined(value, "nivel de servicio del pedido");
+            init => field = DomainRules.RequireDefined(value, "nivel de servicio del pedido");
         }
 
         /// <summary>Orden de llegada; desempata pedidos de igual prioridad (el menor sale primero).</summary>
         public required long ArrivalSequence
         {
             get;
-            init => field = DomainValidationException.RequirePositive(value, "orden de llegada del pedido");
+            init => field = DomainRules.RequirePositive(value, "orden de llegada del pedido");
         }
 
         public int LineCount => lines.Count;
@@ -82,7 +82,7 @@ namespace PharmacyLogistics.Domain
         /// <summary>Agrega un renglón al pedido. Tiempo O(1), espacio O(1).</summary>
         public void AddLine(OrderLine line)
         {
-            lines.Add(DomainValidationException.RequireNotNull(line, "renglón del pedido"));
+            lines.Add(DomainRules.RequireNotNull(line, "renglón del pedido"));
         }
 
         /// <summary>Copia de los renglones en orden de captura. Tiempo O(r), espacio O(r).</summary>
