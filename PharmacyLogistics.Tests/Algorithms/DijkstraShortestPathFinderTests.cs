@@ -234,7 +234,7 @@ namespace PharmacyLogistics.Tests.Algorithms
 
             var finder = CreateFinder();
             finder.Compute(graph, "V0");
-            double[] expected = ReferenceDistances(weights, 0);
+            double[] expected = ReferenceShortestPaths.Distances(weights, 0);
             for (int target = 0; target < vertexCount; target++)
             {
                 AssertMatchesReference(finder, weights, target, expected[target]);
@@ -261,43 +261,6 @@ namespace PharmacyLogistics.Tests.Algorithms
 
             Assert.Equal(expected, finder.GetDistance(name));
             Assert.Equal(expected, total);
-        }
-
-        // Dijkstra de referencia O(V²) con arreglos, solo para comparar (en pruebas se permite).
-        private static double[] ReferenceDistances(double[,] weights, int source)
-        {
-            int count = weights.GetLength(0);
-            var distances = new double[count];
-            Array.Fill(distances, double.PositiveInfinity);
-            var settled = new bool[count];
-            distances[source] = 0;
-            for (int round = 0; round < count; round++)
-            {
-                int nearest = -1;
-                for (int vertex = 0; vertex < count; vertex++)
-                {
-                    if (!settled[vertex] && (nearest < 0 || distances[vertex] < distances[nearest]))
-                    {
-                        nearest = vertex;
-                    }
-                }
-
-                if (double.IsPositiveInfinity(distances[nearest]))
-                {
-                    break;
-                }
-
-                settled[nearest] = true;
-                for (int vertex = 0; vertex < count; vertex++)
-                {
-                    if (weights[nearest, vertex] > 0)
-                    {
-                        distances[vertex] = Math.Min(distances[vertex], distances[nearest] + weights[nearest, vertex]);
-                    }
-                }
-            }
-
-            return distances;
         }
 
         private static ShortestPathTraceAction[] ActionsOf(ShortestPathTraceStep<string>[] trace) =>
