@@ -24,6 +24,7 @@ Lo presentaré ante mi profesor y grabaré un video explicándolo, así que debe
    - "Data" es palabra vacía prohibida en los nombres (sección 10): por eso se usa "Scenario" y no SampleDataSet, SampleDataGenerator ni lblDataSummary.
    - Cola de Prioridad = BinaryHeapPriorityQueue<T> y Pila = LinkedStack<T> (Fase 3): no se llaman PriorityQueue ni Stack para no chocar con las clases de .NET (error CS0104 por ImplicitUsings) ni con la búsqueda de colecciones prohibidas; el nombre indica además su implementación (heap binario y nodos enlazados).
    - Fase 4: Tabla Hash = ChainedHashTable<TKey,TValue> (encadenamiento) con la función hash PolynomialStringHash; ABB = BinarySearchTree<TKey,TValue>; Catálogo de medicamentos = MedicineCatalog; Seguimiento de envío = ShipmentReport/ShipmentStatus; Benchmark de búsqueda = SearchBenchmark.
+   - Fase 5: Grafo = AdjacencyListGraph<TVertex> (no dirigido, lista de adyacencia); Dijkstra = DijkstraShortestPathFinder<TVertex>; Traza = ShortestPathTraceStep<TVertex>/ShortestPathTraceAction; Servicio de rutas = RoutingService; Ruta/Hoja de ruta = RoutePlan/RouteLeg; Mapa de la red = NetworkMapPanel (control propio, prefijo pnl); Textos de la interfaz = DisplayText.
 6. Los diagramas UML usan exactamente los nombres reales del código (en inglés).
 
 ## 4. ESTRUCTURA DEL PROYECTO Y ARCHIVOS DEL FORMULARIO

@@ -35,7 +35,7 @@ PharmacyLogistics/                 (raíz del repositorio)
 │  ├─ DataStructures/              Estructuras propias (se crea en su fase)
 │  ├─ Algorithms/                  Dijkstra, QuickSort (se crea en su fase)
 │  ├─ Services/                    Lógica de aplicación y benchmarks (se crea en su fase)
-│  └─ UI/                          Controles propios dibujados con GDI+ (se crea en su fase)
+│  └─ UI/                          Controles propios dibujados con GDI+ y textos de la interfaz
 └─ PharmacyLogistics.Tests/        Pruebas unitarias xUnit
 ```
 
@@ -58,7 +58,7 @@ También puede abrirse `PharmacyLogistics.slnx` en Visual Studio 2026 y ejecutar
 | 2 | Arquitectura y TDAs | ✅ | [docs/fase-2-arquitectura-y-tdas.md](docs/fase-2-arquitectura-y-tdas.md) |
 | 3 | Despacho priorizado y auditoría | ✅ | [docs/fase-3-despacho-y-auditoria.md](docs/fase-3-despacho-y-auditoria.md) |
 | 4 | Catálogo e indexación | ✅ | [docs/fase-4-catalogo-e-indexacion.md](docs/fase-4-catalogo-e-indexacion.md) |
-| 5 | Red logística y ruteo | ⏳ | — |
+| 5 | Red logística y ruteo | ✅ | [docs/fase-5-red-logistica-y-ruteo.md](docs/fase-5-red-logistica-y-ruteo.md) |
 | 6 | Ordenamiento masivo y benchmarks | ⏳ | — |
 | 7 | Pruebas, refactorización y cierre | ⏳ | — |
 

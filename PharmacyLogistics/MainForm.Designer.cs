@@ -119,6 +119,49 @@
             btnSearchTracking = new Button();
             lblTrackingResult = new Label();
             tabRoutes = new TabPage();
+            pnlNetworkMap = new PharmacyLogistics.UI.NetworkMapPanel();
+            tabRouteDetails = new TabControl();
+            tabRouteSheet = new TabPage();
+            dgvRouteSheet = new DataGridView();
+            colLegNumber = new DataGridViewTextBoxColumn();
+            colLegFrom = new DataGridViewTextBoxColumn();
+            colLegTo = new DataGridViewTextBoxColumn();
+            colLegNodeType = new DataGridViewTextBoxColumn();
+            colLegKm = new DataGridViewTextBoxColumn();
+            colLegCumulativeKm = new DataGridViewTextBoxColumn();
+            colLegCumulativeMinutes = new DataGridViewTextBoxColumn();
+            tabDijkstraTrace = new TabPage();
+            dgvDijkstraTrace = new DataGridView();
+            colTraceStep = new DataGridViewTextBoxColumn();
+            colTraceAction = new DataGridViewTextBoxColumn();
+            colTraceNode = new DataGridViewTextBoxColumn();
+            colTraceNodeDistance = new DataGridViewTextBoxColumn();
+            colTraceNeighbor = new DataGridViewTextBoxColumn();
+            colTraceWeight = new DataGridViewTextBoxColumn();
+            colTracePrevious = new DataGridViewTextBoxColumn();
+            colTraceCandidate = new DataGridViewTextBoxColumn();
+            colTraceHeapSize = new DataGridViewTextBoxColumn();
+            tabRoadClosures = new TabPage();
+            dgvClosedRoads = new DataGridView();
+            colClosedFrom = new DataGridViewTextBoxColumn();
+            colClosedTo = new DataGridViewTextBoxColumn();
+            colClosedKm = new DataGridViewTextBoxColumn();
+            pnlRoadClosureActions = new Panel();
+            btnReopenRoad = new Button();
+            btnReopenAllRoads = new Button();
+            pnlRouteControls = new Panel();
+            lblOrigin = new Label();
+            cmbOrigin = new ComboBox();
+            lblDestination = new Label();
+            cmbDestination = new ComboBox();
+            btnCalculateRoute = new Button();
+            btnAnimateTrace = new Button();
+            btnCancelAnimation = new Button();
+            lblAnimationSpeed = new Label();
+            trkAnimationSpeed = new TrackBar();
+            btnCloseRoad = new Button();
+            lblSelectedRoad = new Label();
+            lblRouteSummary = new Label();
             tabSortingBenchmarks = new TabPage();
             lblScenarioSummary = new Label();
             tabMain.SuspendLayout();
@@ -146,6 +189,17 @@
             ((System.ComponentModel.ISupportInitialize)nudPrice).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudBatchQuantity).BeginInit();
             grpTrackingSearch.SuspendLayout();
+            tabRoutes.SuspendLayout();
+            tabRouteDetails.SuspendLayout();
+            tabRouteSheet.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvRouteSheet).BeginInit();
+            tabDijkstraTrace.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvDijkstraTrace).BeginInit();
+            tabRoadClosures.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvClosedRoads).BeginInit();
+            pnlRoadClosureActions.SuspendLayout();
+            pnlRouteControls.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trkAnimationSpeed).BeginInit();
             SuspendLayout();
             //
             // tabMain
@@ -1053,6 +1107,9 @@
             //
             // tabRoutes
             //
+            tabRoutes.Controls.Add(pnlNetworkMap);
+            tabRoutes.Controls.Add(tabRouteDetails);
+            tabRoutes.Controls.Add(pnlRouteControls);
             tabRoutes.Location = new Point(4, 24);
             tabRoutes.Name = "tabRoutes";
             tabRoutes.Padding = new Padding(3);
@@ -1060,6 +1117,421 @@
             tabRoutes.TabIndex = 2;
             tabRoutes.Text = "Rutas";
             tabRoutes.UseVisualStyleBackColor = true;
+            //
+            // pnlNetworkMap
+            //
+            pnlNetworkMap.BackColor = Color.White;
+            pnlNetworkMap.BorderStyle = BorderStyle.FixedSingle;
+            pnlNetworkMap.Dock = DockStyle.Fill;
+            pnlNetworkMap.Location = new Point(3, 79);
+            pnlNetworkMap.Name = "pnlNetworkMap";
+            pnlNetworkMap.Size = new Size(726, 612);
+            pnlNetworkMap.TabIndex = 1;
+            pnlNetworkMap.NodeClicked += pnlNetworkMap_NodeClicked;
+            pnlNetworkMap.RoadClicked += pnlNetworkMap_RoadClicked;
+            //
+            // tabRouteDetails
+            //
+            tabRouteDetails.Controls.Add(tabRouteSheet);
+            tabRouteDetails.Controls.Add(tabDijkstraTrace);
+            tabRouteDetails.Controls.Add(tabRoadClosures);
+            tabRouteDetails.Dock = DockStyle.Right;
+            tabRouteDetails.Location = new Point(729, 79);
+            tabRouteDetails.Name = "tabRouteDetails";
+            tabRouteDetails.SelectedIndex = 0;
+            tabRouteDetails.Size = new Size(460, 612);
+            tabRouteDetails.TabIndex = 2;
+            //
+            // tabRouteSheet
+            //
+            tabRouteSheet.Controls.Add(dgvRouteSheet);
+            tabRouteSheet.Location = new Point(4, 24);
+            tabRouteSheet.Name = "tabRouteSheet";
+            tabRouteSheet.Padding = new Padding(3);
+            tabRouteSheet.Size = new Size(452, 584);
+            tabRouteSheet.TabIndex = 0;
+            tabRouteSheet.Text = "Hoja de ruta";
+            tabRouteSheet.UseVisualStyleBackColor = true;
+            //
+            // dgvRouteSheet
+            //
+            dgvRouteSheet.AllowUserToAddRows = false;
+            dgvRouteSheet.AllowUserToDeleteRows = false;
+            dgvRouteSheet.AllowUserToResizeRows = false;
+            dgvRouteSheet.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvRouteSheet.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvRouteSheet.Columns.AddRange(new DataGridViewColumn[] { colLegNumber, colLegFrom, colLegTo, colLegNodeType, colLegKm, colLegCumulativeKm, colLegCumulativeMinutes });
+            dgvRouteSheet.Dock = DockStyle.Fill;
+            dgvRouteSheet.Location = new Point(3, 3);
+            dgvRouteSheet.MultiSelect = false;
+            dgvRouteSheet.Name = "dgvRouteSheet";
+            dgvRouteSheet.ReadOnly = true;
+            dgvRouteSheet.RowHeadersVisible = false;
+            dgvRouteSheet.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvRouteSheet.Size = new Size(446, 578);
+            dgvRouteSheet.TabIndex = 0;
+            //
+            // colLegNumber
+            //
+            colLegNumber.FillWeight = 30F;
+            colLegNumber.HeaderText = "N.º";
+            colLegNumber.Name = "colLegNumber";
+            colLegNumber.ReadOnly = true;
+            //
+            // colLegFrom
+            //
+            colLegFrom.FillWeight = 70F;
+            colLegFrom.HeaderText = "Desde";
+            colLegFrom.Name = "colLegFrom";
+            colLegFrom.ReadOnly = true;
+            //
+            // colLegTo
+            //
+            colLegTo.FillWeight = 70F;
+            colLegTo.HeaderText = "Hasta";
+            colLegTo.Name = "colLegTo";
+            colLegTo.ReadOnly = true;
+            //
+            // colLegNodeType
+            //
+            colLegNodeType.FillWeight = 100F;
+            colLegNodeType.HeaderText = "Tipo de destino";
+            colLegNodeType.Name = "colLegNodeType";
+            colLegNodeType.ReadOnly = true;
+            //
+            // colLegKm
+            //
+            colLegKm.FillWeight = 55F;
+            colLegKm.HeaderText = "Km tramo";
+            colLegKm.Name = "colLegKm";
+            colLegKm.ReadOnly = true;
+            //
+            // colLegCumulativeKm
+            //
+            colLegCumulativeKm.FillWeight = 60F;
+            colLegCumulativeKm.HeaderText = "Km acum.";
+            colLegCumulativeKm.Name = "colLegCumulativeKm";
+            colLegCumulativeKm.ReadOnly = true;
+            //
+            // colLegCumulativeMinutes
+            //
+            colLegCumulativeMinutes.FillWeight = 60F;
+            colLegCumulativeMinutes.HeaderText = "Min. acum.*";
+            colLegCumulativeMinutes.Name = "colLegCumulativeMinutes";
+            colLegCumulativeMinutes.ReadOnly = true;
+            //
+            // tabDijkstraTrace
+            //
+            tabDijkstraTrace.Controls.Add(dgvDijkstraTrace);
+            tabDijkstraTrace.Location = new Point(4, 24);
+            tabDijkstraTrace.Name = "tabDijkstraTrace";
+            tabDijkstraTrace.Padding = new Padding(3);
+            tabDijkstraTrace.Size = new Size(452, 584);
+            tabDijkstraTrace.TabIndex = 1;
+            tabDijkstraTrace.Text = "Traza de Dijkstra";
+            tabDijkstraTrace.UseVisualStyleBackColor = true;
+            //
+            // dgvDijkstraTrace
+            //
+            dgvDijkstraTrace.AllowUserToAddRows = false;
+            dgvDijkstraTrace.AllowUserToDeleteRows = false;
+            dgvDijkstraTrace.AllowUserToResizeRows = false;
+            dgvDijkstraTrace.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvDijkstraTrace.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvDijkstraTrace.Columns.AddRange(new DataGridViewColumn[] { colTraceStep, colTraceAction, colTraceNode, colTraceNodeDistance, colTraceNeighbor, colTraceWeight, colTracePrevious, colTraceCandidate, colTraceHeapSize });
+            dgvDijkstraTrace.Dock = DockStyle.Fill;
+            dgvDijkstraTrace.Location = new Point(3, 3);
+            dgvDijkstraTrace.MultiSelect = false;
+            dgvDijkstraTrace.Name = "dgvDijkstraTrace";
+            dgvDijkstraTrace.ReadOnly = true;
+            dgvDijkstraTrace.RowHeadersVisible = false;
+            dgvDijkstraTrace.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvDijkstraTrace.Size = new Size(446, 578);
+            dgvDijkstraTrace.TabIndex = 0;
+            //
+            // colTraceStep
+            //
+            colTraceStep.FillWeight = 28F;
+            colTraceStep.HeaderText = "#";
+            colTraceStep.Name = "colTraceStep";
+            colTraceStep.ReadOnly = true;
+            //
+            // colTraceAction
+            //
+            colTraceAction.FillWeight = 85F;
+            colTraceAction.HeaderText = "Acción";
+            colTraceAction.Name = "colTraceAction";
+            colTraceAction.ReadOnly = true;
+            //
+            // colTraceNode
+            //
+            colTraceNode.FillWeight = 58F;
+            colTraceNode.HeaderText = "Nodo";
+            colTraceNode.Name = "colTraceNode";
+            colTraceNode.ReadOnly = true;
+            //
+            // colTraceNodeDistance
+            //
+            colTraceNodeDistance.FillWeight = 40F;
+            colTraceNodeDistance.HeaderText = "Dist.";
+            colTraceNodeDistance.Name = "colTraceNodeDistance";
+            colTraceNodeDistance.ReadOnly = true;
+            //
+            // colTraceNeighbor
+            //
+            colTraceNeighbor.FillWeight = 58F;
+            colTraceNeighbor.HeaderText = "Vecino";
+            colTraceNeighbor.Name = "colTraceNeighbor";
+            colTraceNeighbor.ReadOnly = true;
+            //
+            // colTraceWeight
+            //
+            colTraceWeight.FillWeight = 38F;
+            colTraceWeight.HeaderText = "Peso";
+            colTraceWeight.Name = "colTraceWeight";
+            colTraceWeight.ReadOnly = true;
+            //
+            // colTracePrevious
+            //
+            colTracePrevious.FillWeight = 40F;
+            colTracePrevious.HeaderText = "Antes";
+            colTracePrevious.Name = "colTracePrevious";
+            colTracePrevious.ReadOnly = true;
+            //
+            // colTraceCandidate
+            //
+            colTraceCandidate.FillWeight = 42F;
+            colTraceCandidate.HeaderText = "Nueva";
+            colTraceCandidate.Name = "colTraceCandidate";
+            colTraceCandidate.ReadOnly = true;
+            //
+            // colTraceHeapSize
+            //
+            colTraceHeapSize.FillWeight = 38F;
+            colTraceHeapSize.HeaderText = "Heap";
+            colTraceHeapSize.Name = "colTraceHeapSize";
+            colTraceHeapSize.ReadOnly = true;
+            //
+            // tabRoadClosures
+            //
+            tabRoadClosures.Controls.Add(dgvClosedRoads);
+            tabRoadClosures.Controls.Add(pnlRoadClosureActions);
+            tabRoadClosures.Location = new Point(4, 24);
+            tabRoadClosures.Name = "tabRoadClosures";
+            tabRoadClosures.Padding = new Padding(3);
+            tabRoadClosures.Size = new Size(452, 584);
+            tabRoadClosures.TabIndex = 2;
+            tabRoadClosures.Text = "Tramos cerrados";
+            tabRoadClosures.UseVisualStyleBackColor = true;
+            //
+            // dgvClosedRoads
+            //
+            dgvClosedRoads.AllowUserToAddRows = false;
+            dgvClosedRoads.AllowUserToDeleteRows = false;
+            dgvClosedRoads.AllowUserToResizeRows = false;
+            dgvClosedRoads.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvClosedRoads.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvClosedRoads.Columns.AddRange(new DataGridViewColumn[] { colClosedFrom, colClosedTo, colClosedKm });
+            dgvClosedRoads.Dock = DockStyle.Fill;
+            dgvClosedRoads.Location = new Point(3, 3);
+            dgvClosedRoads.MultiSelect = false;
+            dgvClosedRoads.Name = "dgvClosedRoads";
+            dgvClosedRoads.ReadOnly = true;
+            dgvClosedRoads.RowHeadersVisible = false;
+            dgvClosedRoads.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvClosedRoads.Size = new Size(446, 534);
+            dgvClosedRoads.TabIndex = 0;
+            //
+            // colClosedFrom
+            //
+            colClosedFrom.HeaderText = "Desde";
+            colClosedFrom.Name = "colClosedFrom";
+            colClosedFrom.ReadOnly = true;
+            //
+            // colClosedTo
+            //
+            colClosedTo.HeaderText = "Hasta";
+            colClosedTo.Name = "colClosedTo";
+            colClosedTo.ReadOnly = true;
+            //
+            // colClosedKm
+            //
+            colClosedKm.HeaderText = "Km";
+            colClosedKm.Name = "colClosedKm";
+            colClosedKm.ReadOnly = true;
+            //
+            // pnlRoadClosureActions
+            //
+            pnlRoadClosureActions.Controls.Add(btnReopenRoad);
+            pnlRoadClosureActions.Controls.Add(btnReopenAllRoads);
+            pnlRoadClosureActions.Dock = DockStyle.Bottom;
+            pnlRoadClosureActions.Location = new Point(3, 537);
+            pnlRoadClosureActions.Name = "pnlRoadClosureActions";
+            pnlRoadClosureActions.Size = new Size(446, 44);
+            pnlRoadClosureActions.TabIndex = 1;
+            //
+            // btnReopenRoad
+            //
+            btnReopenRoad.Location = new Point(6, 8);
+            btnReopenRoad.Name = "btnReopenRoad";
+            btnReopenRoad.Size = new Size(160, 28);
+            btnReopenRoad.TabIndex = 0;
+            btnReopenRoad.Text = "Reabrir seleccionado";
+            btnReopenRoad.UseVisualStyleBackColor = true;
+            btnReopenRoad.Click += btnReopenRoad_Click;
+            //
+            // btnReopenAllRoads
+            //
+            btnReopenAllRoads.Location = new Point(174, 8);
+            btnReopenAllRoads.Name = "btnReopenAllRoads";
+            btnReopenAllRoads.Size = new Size(160, 28);
+            btnReopenAllRoads.TabIndex = 1;
+            btnReopenAllRoads.Text = "Reabrir todos";
+            btnReopenAllRoads.UseVisualStyleBackColor = true;
+            btnReopenAllRoads.Click += btnReopenAllRoads_Click;
+            //
+            // pnlRouteControls
+            //
+            pnlRouteControls.Controls.Add(lblOrigin);
+            pnlRouteControls.Controls.Add(cmbOrigin);
+            pnlRouteControls.Controls.Add(lblDestination);
+            pnlRouteControls.Controls.Add(cmbDestination);
+            pnlRouteControls.Controls.Add(btnCalculateRoute);
+            pnlRouteControls.Controls.Add(btnAnimateTrace);
+            pnlRouteControls.Controls.Add(btnCancelAnimation);
+            pnlRouteControls.Controls.Add(lblAnimationSpeed);
+            pnlRouteControls.Controls.Add(trkAnimationSpeed);
+            pnlRouteControls.Controls.Add(btnCloseRoad);
+            pnlRouteControls.Controls.Add(lblSelectedRoad);
+            pnlRouteControls.Controls.Add(lblRouteSummary);
+            pnlRouteControls.Dock = DockStyle.Top;
+            pnlRouteControls.Location = new Point(3, 3);
+            pnlRouteControls.Name = "pnlRouteControls";
+            pnlRouteControls.Size = new Size(1186, 76);
+            pnlRouteControls.TabIndex = 0;
+            //
+            // lblOrigin
+            //
+            lblOrigin.AutoSize = true;
+            lblOrigin.Location = new Point(6, 13);
+            lblOrigin.Name = "lblOrigin";
+            lblOrigin.Size = new Size(46, 15);
+            lblOrigin.TabIndex = 0;
+            lblOrigin.Text = "Origen:";
+            //
+            // cmbOrigin
+            //
+            cmbOrigin.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbOrigin.FormattingEnabled = true;
+            cmbOrigin.Location = new Point(58, 9);
+            cmbOrigin.Name = "cmbOrigin";
+            cmbOrigin.Size = new Size(220, 23);
+            cmbOrigin.TabIndex = 1;
+            cmbOrigin.Format += cmbRouteNode_Format;
+            //
+            // lblDestination
+            //
+            lblDestination.AutoSize = true;
+            lblDestination.Location = new Point(288, 13);
+            lblDestination.Name = "lblDestination";
+            lblDestination.Size = new Size(50, 15);
+            lblDestination.TabIndex = 2;
+            lblDestination.Text = "Destino:";
+            //
+            // cmbDestination
+            //
+            cmbDestination.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDestination.FormattingEnabled = true;
+            cmbDestination.Location = new Point(344, 9);
+            cmbDestination.Name = "cmbDestination";
+            cmbDestination.Size = new Size(220, 23);
+            cmbDestination.TabIndex = 3;
+            cmbDestination.Format += cmbRouteNode_Format;
+            //
+            // btnCalculateRoute
+            //
+            btnCalculateRoute.Location = new Point(574, 7);
+            btnCalculateRoute.Name = "btnCalculateRoute";
+            btnCalculateRoute.Size = new Size(120, 28);
+            btnCalculateRoute.TabIndex = 4;
+            btnCalculateRoute.Text = "Calcular ruta";
+            btnCalculateRoute.UseVisualStyleBackColor = true;
+            btnCalculateRoute.Click += btnCalculateRoute_Click;
+            //
+            // btnAnimateTrace
+            //
+            btnAnimateTrace.Enabled = false;
+            btnAnimateTrace.Location = new Point(702, 7);
+            btnAnimateTrace.Name = "btnAnimateTrace";
+            btnAnimateTrace.Size = new Size(120, 28);
+            btnAnimateTrace.TabIndex = 5;
+            btnAnimateTrace.Text = "Animar traza";
+            btnAnimateTrace.UseVisualStyleBackColor = true;
+            btnAnimateTrace.Click += btnAnimateTrace_Click;
+            //
+            // btnCancelAnimation
+            //
+            btnCancelAnimation.Enabled = false;
+            btnCancelAnimation.Location = new Point(828, 7);
+            btnCancelAnimation.Name = "btnCancelAnimation";
+            btnCancelAnimation.Size = new Size(90, 28);
+            btnCancelAnimation.TabIndex = 6;
+            btnCancelAnimation.Text = "Cancelar";
+            btnCancelAnimation.UseVisualStyleBackColor = true;
+            btnCancelAnimation.Click += btnCancelAnimation_Click;
+            //
+            // lblAnimationSpeed
+            //
+            lblAnimationSpeed.AutoSize = true;
+            lblAnimationSpeed.Location = new Point(928, 13);
+            lblAnimationSpeed.Name = "lblAnimationSpeed";
+            lblAnimationSpeed.Size = new Size(60, 15);
+            lblAnimationSpeed.TabIndex = 7;
+            lblAnimationSpeed.Text = "Velocidad:";
+            //
+            // trkAnimationSpeed
+            //
+            trkAnimationSpeed.AutoSize = false;
+            trkAnimationSpeed.LargeChange = 2;
+            trkAnimationSpeed.Location = new Point(992, 7);
+            trkAnimationSpeed.Minimum = 1;
+            trkAnimationSpeed.Name = "trkAnimationSpeed";
+            trkAnimationSpeed.Size = new Size(150, 30);
+            trkAnimationSpeed.TabIndex = 8;
+            trkAnimationSpeed.Value = 6;
+            //
+            // btnCloseRoad
+            //
+            btnCloseRoad.Enabled = false;
+            btnCloseRoad.Location = new Point(6, 42);
+            btnCloseRoad.Name = "btnCloseRoad";
+            btnCloseRoad.Size = new Size(170, 28);
+            btnCloseRoad.TabIndex = 9;
+            btnCloseRoad.Text = "Cerrar tramo seleccionado";
+            btnCloseRoad.UseVisualStyleBackColor = true;
+            btnCloseRoad.Click += btnCloseRoad_Click;
+            //
+            // lblSelectedRoad
+            //
+            lblSelectedRoad.AutoEllipsis = true;
+            lblSelectedRoad.Location = new Point(182, 42);
+            lblSelectedRoad.Name = "lblSelectedRoad";
+            lblSelectedRoad.Size = new Size(382, 28);
+            lblSelectedRoad.TabIndex = 10;
+            lblSelectedRoad.Text = "Clic en un tramo del mapa para seleccionarlo. Clic izq./der. en un nodo: origen/destino.";
+            lblSelectedRoad.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // lblRouteSummary
+            //
+            lblRouteSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblRouteSummary.AutoEllipsis = true;
+            lblRouteSummary.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblRouteSummary.Location = new Point(574, 42);
+            lblRouteSummary.Name = "lblRouteSummary";
+            lblRouteSummary.Size = new Size(606, 28);
+            lblRouteSummary.TabIndex = 11;
+            lblRouteSummary.Text = "Elige origen y destino y presiona \"Calcular ruta\".";
+            lblRouteSummary.TextAlign = ContentAlignment.MiddleLeft;
             //
             // tabSortingBenchmarks
             //
@@ -1122,6 +1594,18 @@
             ((System.ComponentModel.ISupportInitialize)nudBatchQuantity).EndInit();
             grpTrackingSearch.ResumeLayout(false);
             grpTrackingSearch.PerformLayout();
+            tabRoutes.ResumeLayout(false);
+            tabRouteDetails.ResumeLayout(false);
+            tabRouteSheet.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvRouteSheet).EndInit();
+            tabDijkstraTrace.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvDijkstraTrace).EndInit();
+            tabRoadClosures.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvClosedRoads).EndInit();
+            pnlRoadClosureActions.ResumeLayout(false);
+            pnlRouteControls.ResumeLayout(false);
+            pnlRouteControls.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trkAnimationSpeed).EndInit();
             ResumeLayout(false);
         }
 
@@ -1220,5 +1704,48 @@
         private Label lblExpiration;
         private DateTimePicker dtpExpiration;
         private Button btnAddMedicine;
+        private Panel pnlRouteControls;
+        private Label lblOrigin;
+        private ComboBox cmbOrigin;
+        private Label lblDestination;
+        private ComboBox cmbDestination;
+        private Button btnCalculateRoute;
+        private Button btnAnimateTrace;
+        private Button btnCancelAnimation;
+        private Label lblAnimationSpeed;
+        private TrackBar trkAnimationSpeed;
+        private Button btnCloseRoad;
+        private Label lblSelectedRoad;
+        private Label lblRouteSummary;
+        private PharmacyLogistics.UI.NetworkMapPanel pnlNetworkMap;
+        private TabControl tabRouteDetails;
+        private TabPage tabRouteSheet;
+        private DataGridView dgvRouteSheet;
+        private DataGridViewTextBoxColumn colLegNumber;
+        private DataGridViewTextBoxColumn colLegFrom;
+        private DataGridViewTextBoxColumn colLegTo;
+        private DataGridViewTextBoxColumn colLegNodeType;
+        private DataGridViewTextBoxColumn colLegKm;
+        private DataGridViewTextBoxColumn colLegCumulativeKm;
+        private DataGridViewTextBoxColumn colLegCumulativeMinutes;
+        private TabPage tabDijkstraTrace;
+        private DataGridView dgvDijkstraTrace;
+        private DataGridViewTextBoxColumn colTraceStep;
+        private DataGridViewTextBoxColumn colTraceAction;
+        private DataGridViewTextBoxColumn colTraceNode;
+        private DataGridViewTextBoxColumn colTraceNodeDistance;
+        private DataGridViewTextBoxColumn colTraceNeighbor;
+        private DataGridViewTextBoxColumn colTraceWeight;
+        private DataGridViewTextBoxColumn colTracePrevious;
+        private DataGridViewTextBoxColumn colTraceCandidate;
+        private DataGridViewTextBoxColumn colTraceHeapSize;
+        private TabPage tabRoadClosures;
+        private DataGridView dgvClosedRoads;
+        private DataGridViewTextBoxColumn colClosedFrom;
+        private DataGridViewTextBoxColumn colClosedTo;
+        private DataGridViewTextBoxColumn colClosedKm;
+        private Panel pnlRoadClosureActions;
+        private Button btnReopenRoad;
+        private Button btnReopenAllRoads;
     }
 }
