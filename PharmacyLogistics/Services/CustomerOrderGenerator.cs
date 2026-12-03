@@ -1,0 +1,139 @@
+using PharmacyLogistics.Domain;
+
+namespace PharmacyLogistics.Services
+{
+    /// <summary>
+    /// Genera clientes ficticios (uno por domicilio de entrega), pedidos con 1 a 4 medicamentos distintos
+    /// y un paquete con número de guía único por pedido.
+    /// </summary>
+    public sealed class CustomerOrderGenerator
+    {
+        public const int OrderCount = 80;
+
+        // [SUPUESTO] Proporción de pedidos con servicio Express.
+        private const double ExpressProbability = 0.30;
+        private const int MaxLinesPerOrder = 4;
+        private const int MaxQuantityPerLine = 5;
+
+        private static readonly string[] FirstNames =
+        [
+            "María", "José", "Guadalupe", "Juan", "Ana", "Luis", "Rosa", "Carlos", "Laura", "Jorge",
+            "Patricia", "Miguel", "Elena", "Fernando", "Sofía", "Ricardo", "Adriana", "Héctor", "Lucía", "Andrés"
+        ];
+
+        private static readonly string[] LastNames =
+        [
+            "Hernández", "García", "Martínez", "López", "González", "Pérez", "Rodríguez", "Sánchez", "Ramírez",
+            "Cruz", "Flores", "Gómez", "Morales", "Vázquez", "Reyes", "Jiménez", "Torres", "Díaz", "Ruiz", "Mendoza"
+        ];
+
+        private readonly Random random;
+
+        public CustomerOrderGenerator(Random random)
+        {
+            this.random = random ?? throw new ArgumentNullException(
+                nameof(random), "El generador de pedidos necesita una fuente de números aleatorios.");
+        }
+
+        /// <summary>Crea un cliente por cada domicilio de entrega. Tiempo O(V), espacio O(V).</summary>
+        public Customer[] CreateCustomers(DistributionNode[] nodes)
+        {
+            var customers = new Customer[CountDeliveryAddresses(nodes)];
+            int next = 0;
+            foreach (DistributionNode node in nodes)
+            {
+                if (node.NodeType == NodeType.DeliveryAddress)
+                {
+                    customers[next] = new Customer($"CLI-{next + 1:00}", CreatePersonName(), node);
+                    next++;
+                }
+            }
+
+            return customers;
+        }
+
+        /// <summary>Crea 80 pedidos con orden de llegada 1..80. Tiempo O(p), espacio O(p).</summary>
+        public Order[] CreateOrders(Customer[] customers, Medicine[] catalog)
+        {
+            var orders = new Order[OrderCount];
+            for (int index = 0; index < OrderCount; index++)
+            {
+                orders[index] = new Order
+                {
+                    Id = $"PED-{index + 1:0000}",
+                    Customer = customers[random.Next(customers.Length)],
+                    ServiceLevel = NextServiceLevel(),
+                    ArrivalSequence = index + 1
+                };
+                AddLines(orders[index], catalog);
+            }
+
+            return orders;
+        }
+
+        /// <summary>Crea un paquete por pedido con guías PL-000001, PL-000002, … Tiempo O(p), espacio O(p).</summary>
+        public static Package[] CreatePackages(Order[] orders)
+        {
+            var packages = new Package[orders.Length];
+            for (int index = 0; index < orders.Length; index++)
+            {
+                packages[index] = new Package($"PL-{index + 1:000000}", orders[index]);
+            }
+
+            return packages;
+        }
+
+        private ServiceLevel NextServiceLevel()
+        {
+            return random.NextDouble() < ExpressProbability ? ServiceLevel.Express : ServiceLevel.Standard;
+        }
+
+        private void AddLines(Order order, Medicine[] catalog)
+        {
+            int lineCount = random.Next(1, MaxLinesPerOrder + 1);
+            while (order.LineCount < lineCount)
+            {
+                Medicine medicine = catalog[random.Next(catalog.Length)];
+                if (!ContainsMedicine(order, medicine))
+                {
+                    order.AddLine(new OrderLine(medicine, random.Next(1, MaxQuantityPerLine + 1)));
+                }
+            }
+        }
+
+        private static bool ContainsMedicine(Order order, Medicine medicine)
+        {
+            foreach (OrderLine line in order.GetLines())
+            {
+                if (ReferenceEquals(line.Medicine, medicine))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static int CountDeliveryAddresses(DistributionNode[] nodes)
+        {
+            int count = 0;
+            foreach (DistributionNode node in nodes)
+            {
+                if (node.NodeType == NodeType.DeliveryAddress)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private string CreatePersonName()
+        {
+            string firstName = FirstNames[random.Next(FirstNames.Length)];
+            string lastName = LastNames[random.Next(LastNames.Length)];
+            string secondLastName = LastNames[random.Next(LastNames.Length)];
+            return $"{firstName} {lastName} {secondLastName}";
+        }
+    }
+}
