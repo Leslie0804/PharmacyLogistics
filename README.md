@@ -53,7 +53,7 @@ También puede abrirse `PharmacyLogistics.slnx` en Visual Studio 2026 y ejecutar
 | Fase | Contenido | Estado | Documento |
 |---|---|---|---|
 | 0 | Preparación de la solución, proyecto de pruebas y documentación | ✅ | [docs/fase-0-preparacion.md](docs/fase-0-preparacion.md) |
-| 1 | Ingeniería Informática (viabilidad, costo/beneficio, riesgos, Gantt, requerimientos y casos de uso) | ✅ | [docs/fase-1-ingenieria-de-software.md](docs/fase-1-ingenieria-de-software.md) |
+| 1 | Ingeniería Informática (viabilidad, costo/beneficio, riesgos, Gantt, requerimientos y casos de uso) | ✅ | [docs/fase-1-ingenieria-informatica.md](docs/fase-1-ingenieria-informatica.md) |
 | 2 | Arquitectura y TDAs | ⏳ | — |
 | 3 | Despacho priorizado y auditoría | ⏳ | — |
 | 4 | Catálogo e indexación | ⏳ | — |
