@@ -1,4 +1,4 @@
-# Fase 1 — Ingeniería de Software
+# Fase 1 — Ingeniería Informática
 
 **Proyecto:** PharmacyLogistics — Sistema de gestión logística y ruteo dinámico de envíos para una cadena de farmacias
 **Materias:** Ingeniería de Software (IFE-1015) · Estructura de Datos (AED-1026)
@@ -240,7 +240,7 @@ planeación por etapas del apartado 4 y con la priorización de las reglas oblig
 
 | Fase | Nombre | Dependencia lógica | Horas [SUPUESTO] | Inicio | Fin |
 |---|---|---|---|---|---|
-| 1 | Ingeniería de Software | — | 10 | 20-11-2026 | 21-11-2026 |
+| 1 | Ingeniería Informática | — | 10 | 20-11-2026 | 21-11-2026 |
 | 2 | Arquitectura y TDAs | Fase 1 | 14 | 22-11-2026 | 23-11-2026 |
 | 3 | Despacho priorizado y auditoría | Fase 2 | 12 | 24-11-2026 | 25-11-2026 |
 | 4 | Catálogo e indexación | Fase 2 | 14 | 26-11-2026 | 27-11-2026 |
@@ -258,7 +258,7 @@ gantt
     axisFormat %d-%m
 
     section Planeación
-    Fase 1 Ingeniería de Software (10 h)           :f1, 2026-11-20, 2d
+    Fase 1 Ingeniería Informática (10 h)           :f1, 2026-11-20, 2d
 
     section Construcción
     Fase 2 Arquitectura y TDAs (14 h)              :f2, after f1, 2d
