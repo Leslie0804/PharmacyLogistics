@@ -23,7 +23,7 @@ namespace PharmacyLogistics.Services
         /// <summary>Dato de la estructura que explica el resultado (altura, cadena más larga…).</summary>
         public required string StructureDetail { get; init; }
 
-        /// <summary>Indica si todas las búsquedas devolvieron el resultado esperado en todas las repeticiones.</summary>
+        /// <summary>Indica si todas las búsquedas dieron el resultado esperado en todas las repeticiones.</summary>
         public required bool IsVerified { get; init; }
 
         /// <summary>Tiempo promedio por búsqueda, en microsegundos.</summary>

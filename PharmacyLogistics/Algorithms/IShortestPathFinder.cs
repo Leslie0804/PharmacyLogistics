@@ -36,5 +36,12 @@ namespace PharmacyLogistics.Algorithms
 
         /// <summary>Intenta obtener el camino mínimo; devuelve <c>false</c> si el destino es inalcanzable.</summary>
         bool TryGetPath(TVertex target, [MaybeNullWhen(false)] out TVertex[] path);
+
+        /// <summary>
+        /// Copia de la traza paso a paso del último cálculo (extracciones del heap y relajaciones).
+        /// Tiempo O(V + E), espacio O(V + E).
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Si no se ha ejecutado <see cref="Compute"/>.</exception>
+        ShortestPathTraceStep<TVertex>[] GetTrace();
     }
 }
