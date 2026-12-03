@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using PharmacyLogistics.DataStructures;
 using PharmacyLogistics.Domain;
 
@@ -18,7 +19,11 @@ namespace PharmacyLogistics.Services
         private readonly IReceptionBuffer<Order> reception;
         private readonly IPriorityQueue<Order> pending;
         private readonly IStack<IReversibleOperation> auditLog = new LinkedStack<IReversibleOperation>();
-        private readonly LinkedSequence<Package> packages = new();
+        // Dos índices hash sobre los mismos paquetes: por guía (búsqueda de envíos, RF-10) y por pedido (despacho).
+        private readonly IHashTable<string, Package> packagesByTracking =
+            new ChainedHashTable<string, Package>(new PolynomialStringHash());
+        private readonly IHashTable<string, Package> packagesByOrderId =
+            new ChainedHashTable<string, Package>(new PolynomialStringHash());
         private readonly LinkedSequence<DispatchRecord> dispatched = new();
         private readonly Vehicle[] fleet;
         private int nextOrderNumber;
@@ -74,7 +79,7 @@ namespace PharmacyLogistics.Services
         {
             EnsureCanRegister(draft);
             Order order = CreateOrder(customer, serviceLevel, draft);
-            packages.Add(new Package($"PL-{nextTrackingNumber:000000}", order));
+            AddPackage(new Package($"PL-{nextTrackingNumber:000000}", order));
             reception.Receive(order);
             nextOrderNumber++;
             nextArrivalSequence++;
@@ -108,8 +113,8 @@ namespace PharmacyLogistics.Services
 
         /// <summary>
         /// Despacha el pedido de mayor prioridad en el primer vehículo compatible (RN-01 y RN-02). Si ninguno
-        /// sirve, el pedido se queda en la cola. Tiempo O(log n + v·p + q), espacio O(1),
-        /// v = vehículos, p = paquetes por vehículo, q = paquetes registrados.
+        /// sirve, el pedido se queda en la cola. Tiempo O(log n + v·p), espacio O(1), v = vehículos,
+        /// p = paquetes por vehículo (el paquete del pedido se localiza en O(1) promedio con la tabla hash).
         /// </summary>
         /// <exception cref="DispatchException">Si la cola está vacía o ningún vehículo es compatible.</exception>
         public DispatchRecord DispatchNext()
@@ -152,6 +157,37 @@ namespace PharmacyLogistics.Services
             return operation.Description;
         }
 
+        /// <summary>
+        /// Busca un envío por número de guía (sin distinguir mayúsculas ni espacios) e informa su etapa.
+        /// Tiempo O(1) promedio para localizar el paquete, más O(d + k) para saber su etapa; espacio O(k).
+        /// </summary>
+        /// <exception cref="DispatchException">Si la guía no existe.</exception>
+        public ShipmentReport TrackShipment(string trackingNumber)
+        {
+            if (!TryTrackShipment(trackingNumber, out ShipmentReport? report))
+            {
+                throw new DispatchException("buscar el envío", $"no existe la guía '{trackingNumber}'");
+            }
+
+            return report;
+        }
+
+        /// <summary>
+        /// Intenta buscar un envío por número de guía. Tiempo O(1) promedio + O(d + k), espacio O(k).
+        /// </summary>
+        public bool TryTrackShipment(string trackingNumber, [MaybeNullWhen(false)] out ShipmentReport report)
+        {
+            report = null;
+            if (string.IsNullOrWhiteSpace(trackingNumber)
+                || !packagesByTracking.TryGet(trackingNumber.Trim().ToUpperInvariant(), out Package? package))
+            {
+                return false;
+            }
+
+            report = DescribeShipment(package);
+            return true;
+        }
+
         /// <summary>Pedidos del buffer en orden de llegada. Tiempo O(k), espacio O(k).</summary>
         public Order[] GetReceived() => reception.ToArray();
 
@@ -189,7 +225,9 @@ namespace PharmacyLogistics.Services
                     $"revertir el registro del pedido {order.Id}", "el pedido ya no está en el buffer de recepción");
             }
 
-            packages.Remove(FindPackage(order));
+            Package package = FindPackage(order);
+            packagesByTracking.Remove(package.TrackingNumber);
+            packagesByOrderId.Remove(order.Id);
             nextOrderNumber--;
             nextArrivalSequence--;
             nextTrackingNumber--;
@@ -292,7 +330,7 @@ namespace PharmacyLogistics.Services
 
         private Package FindPackage(Order order)
         {
-            if (!packages.TryFind(package => ReferenceEquals(package.Order, order), out Package? found))
+            if (!packagesByOrderId.TryGet(order.Id, out Package? found))
             {
                 throw new DispatchException(
                     $"localizar el paquete del pedido {order.Id}", "el pedido no tiene paquete");
@@ -305,8 +343,46 @@ namespace PharmacyLogistics.Services
         {
             foreach (Package package in scenarioPackages)
             {
-                packages.Add(package);
+                AddPackage(package);
             }
+        }
+
+        // Los dos índices deben quedar sincronizados: primero se comprueba el pedido y luego se inserta; si la
+        // guía está repetida, Add lanza DuplicateKeyException antes de tocar el segundo índice.
+        private void AddPackage(Package package)
+        {
+            if (packagesByOrderId.ContainsKey(package.Order.Id))
+            {
+                throw new DuplicateKeyException(package.Order.Id, "el índice de paquetes por pedido");
+            }
+
+            packagesByTracking.Add(package.TrackingNumber, package);
+            packagesByOrderId.Add(package.Order.Id, package);
+        }
+
+        // La etapa se deduce de dónde está el paquete: en un vehículo, en el buffer o (si no) en la cola.
+        private ShipmentReport DescribeShipment(Package package)
+        {
+            if (dispatched.TryFind(record => ReferenceEquals(record.Package, package), out DispatchRecord? record))
+            {
+                return ShipmentReport.Dispatched(package, record.Vehicle);
+            }
+
+            ShipmentStatus status = IsInReception(package.Order) ? ShipmentStatus.InReception : ShipmentStatus.Pending;
+            return ShipmentReport.Waiting(package, status);
+        }
+
+        private bool IsInReception(Order order)
+        {
+            foreach (Order received in reception.ToArray())
+            {
+                if (ReferenceEquals(received, order))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static long FindHighestArrival(Order[] orders)
