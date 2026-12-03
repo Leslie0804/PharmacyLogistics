@@ -91,5 +91,30 @@ namespace PharmacyLogistics.DataStructures
             Count--;
             return true;
         }
+
+        /// <inheritdoc />
+        public bool CanReceive(int count)
+        {
+            if (count < 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(count), count, "La cantidad de elementos por recibir no puede ser negativa.");
+            }
+
+            return count <= slots.Length - Count;
+        }
+
+        /// <inheritdoc />
+        public T[] ToArray()
+        {
+            // Se recorre desde el frente dando la vuelta al arreglo, igual que al retirar.
+            var items = new T[Count];
+            for (int offset = 0; offset < Count; offset++)
+            {
+                items[offset] = slots[(front + offset) % slots.Length];
+            }
+
+            return items;
+        }
     }
 }

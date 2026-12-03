@@ -28,5 +28,8 @@ namespace PharmacyLogistics.DataStructures
         /// <summary>Consulta, sin retirarlo, el elemento de la cima. Tiempo O(1), espacio O(1).</summary>
         /// <exception cref="EmptyStructureException">Si la pila está vacía.</exception>
         T Peek();
+
+        /// <summary>Copia los elementos de la cima al fondo sin modificar la pila. Tiempo O(n), espacio O(n).</summary>
+        T[] ToArray();
     }
 }

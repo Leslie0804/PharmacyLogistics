@@ -76,6 +76,27 @@ namespace PharmacyLogistics.Tests.DataStructures
         }
 
         [Fact]
+        public void ToArray_ReturnsArrivalOrderWithoutModifyingBuffer()
+        {
+            IReceptionBuffer<int> buffer = CreateBuffer<int>();
+            buffer.Receive(1);
+            buffer.Receive(2);
+            buffer.Receive(3);
+            buffer.TakeNext();
+
+            Assert.Equal(new[] { 2, 3 }, buffer.ToArray());
+            Assert.Equal(2, buffer.Count);
+        }
+
+        [Fact]
+        public void CanReceive_NegativeCount_ThrowsArgumentOutOfRangeException()
+        {
+            IReceptionBuffer<int> buffer = CreateBuffer<int>();
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => buffer.CanReceive(-1));
+        }
+
+        [Fact]
         public void Receive_Null_ThrowsArgumentNullException()
         {
             IReceptionBuffer<string> buffer = CreateBuffer<string>();

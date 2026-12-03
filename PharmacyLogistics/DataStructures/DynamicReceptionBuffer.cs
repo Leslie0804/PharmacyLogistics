@@ -75,6 +75,32 @@ namespace PharmacyLogistics.DataStructures
             return true;
         }
 
+        /// <summary>Siempre es <c>true</c> para una cantidad válida: el buffer dinámico no tiene límite.</summary>
+        /// <exception cref="ArgumentOutOfRangeException">Si <paramref name="count"/> es negativo.</exception>
+        public bool CanReceive(int count)
+        {
+            if (count < 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(count), count, "La cantidad de elementos por recibir no puede ser negativa.");
+            }
+
+            return true;
+        }
+
+        /// <inheritdoc />
+        public T[] ToArray()
+        {
+            var items = new T[Count];
+            int index = 0;
+            for (BufferNode? current = head; current is not null; current = current.Next)
+            {
+                items[index++] = current.Item;
+            }
+
+            return items;
+        }
+
         private T DetachHead(BufferNode taken)
         {
             T item = taken.Item;

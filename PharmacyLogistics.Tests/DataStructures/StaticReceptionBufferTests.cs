@@ -47,6 +47,30 @@ namespace PharmacyLogistics.Tests.DataStructures
         }
 
         [Fact]
+        public void ToArray_AfterWrapAround_ReturnsArrivalOrder()
+        {
+            var buffer = new StaticReceptionBuffer<int>(3);
+            buffer.Receive(1);
+            buffer.Receive(2);
+            buffer.Receive(3);
+            buffer.TakeNext();
+            buffer.Receive(4);
+
+            Assert.Equal(new[] { 2, 3, 4 }, buffer.ToArray());
+        }
+
+        [Fact]
+        public void CanReceive_ReportsRemainingSpace()
+        {
+            var buffer = new StaticReceptionBuffer<int>(4);
+            buffer.Receive(1);
+
+            Assert.True(buffer.CanReceive(3));
+            Assert.False(buffer.CanReceive(4));
+            Assert.True(buffer.CanReceive(0));
+        }
+
+        [Fact]
         public void Capacity_DoesNotChangeWithUse()
         {
             var buffer = new StaticReceptionBuffer<int>(3);

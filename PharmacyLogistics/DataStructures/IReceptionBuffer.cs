@@ -29,5 +29,17 @@ namespace PharmacyLogistics.DataStructures
 
         /// <summary>Intenta retirar el elemento más antiguo. Tiempo O(1), espacio O(1).</summary>
         bool TryTakeNext([MaybeNullWhen(false)] out T item);
+
+        /// <summary>
+        /// Indica si caben <paramref name="count"/> elementos más sin superar la capacidad; permite que una
+        /// operación que recibe varios elementos sea atómica. Tiempo O(1), espacio O(1).
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">Si <paramref name="count"/> es negativo.</exception>
+        bool CanReceive(int count);
+
+        /// <summary>
+        /// Copia los elementos en orden de llegada (FIFO) sin modificar el buffer. Tiempo O(n), espacio O(n).
+        /// </summary>
+        T[] ToArray();
     }
 }

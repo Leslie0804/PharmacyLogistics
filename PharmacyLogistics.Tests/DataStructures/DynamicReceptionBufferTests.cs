@@ -20,5 +20,13 @@ namespace PharmacyLogistics.Tests.DataStructures
             Assert.Equal(0, buffer.TakeNext());
             Assert.Equal(1, buffer.TakeNext());
         }
+
+        [Fact]
+        public void CanReceive_AnyCount_IsAlwaysTrue()
+        {
+            var buffer = new DynamicReceptionBuffer<int>();
+
+            Assert.True(buffer.CanReceive(1_000_000));
+        }
     }
 }
