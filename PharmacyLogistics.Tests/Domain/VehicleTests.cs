@@ -78,5 +78,29 @@ namespace PharmacyLogistics.Tests.Domain
 
             Assert.Throws<DomainValidationException>(() => vehicle.Unload(package));
         }
+
+        [Fact]
+        public void CanLoad_AppliesColdChainCapacityAndDuplicateRules()
+        {
+            Vehicle standard = Vehicle.CreateStandard("ABC-123", 10);
+            Package ambient = TestEntities.CreatePackage("PL-1", 4, StorageType.Ambient);
+            Package cold = TestEntities.CreatePackage("PL-2", 1, StorageType.Refrigerated);
+            Package heavy = TestEntities.CreatePackage("PL-3", 7, StorageType.Ambient);
+
+            Assert.True(standard.CanLoad(ambient));
+            Assert.False(standard.CanLoad(cold));
+            standard.Load(ambient);
+            Assert.False(standard.CanLoad(ambient));
+            Assert.False(standard.CanLoad(heavy));
+            Assert.True(Vehicle.CreateRefrigerated("REF-1", 10).CanLoad(cold));
+        }
+
+        [Fact]
+        public void CanLoad_NullPackage_ThrowsDomainValidationException()
+        {
+            Vehicle vehicle = Vehicle.CreateStandard("ABC-123", 10);
+
+            Assert.Throws<DomainValidationException>(() => vehicle.CanLoad(null!));
+        }
     }
 }

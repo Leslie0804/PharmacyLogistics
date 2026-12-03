@@ -65,6 +65,17 @@ namespace PharmacyLogistics.Domain
             CurrentLoadKg -= package.WeightKg;
         }
 
+        /// <summary>
+        /// Indica si el paquete puede cargarse sin violar RN-01 (cadena de frío), RN-02 (capacidad) ni RN-03
+        /// (paquete repetido). Tiempo O(p), espacio O(1).
+        /// </summary>
+        public bool CanLoad(Package package)
+        {
+            DomainRules.RequireNotNull(package, "paquete a evaluar");
+            bool meetsColdChain = !package.RequiresColdChain || IsRefrigerated;
+            return meetsColdChain && package.WeightKg <= AvailableCapacityKg && !load.Contains(package);
+        }
+
         /// <summary>Copia de los paquetes cargados en orden de carga. Tiempo O(p), espacio O(p).</summary>
         public Package[] GetLoad() => load.ToArray();
 
