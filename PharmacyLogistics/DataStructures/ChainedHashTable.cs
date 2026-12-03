@@ -21,6 +21,7 @@ namespace PharmacyLogistics.DataStructures
         private const string StructureDescription = "la tabla hash";
 
         private readonly IHashFunction<TKey> hashFunction;
+        private readonly IEqualityComparer<TKey> keyComparer;
         private HashEntry?[] buckets;
 
         /// <summary>Crea una tabla vacía con 16 cubetas. Tiempo O(1), espacio O(1).</summary>
@@ -34,9 +35,23 @@ namespace PharmacyLogistics.DataStructures
         /// <exception cref="ArgumentNullException">Si la función hash es nula.</exception>
         /// <exception cref="ArgumentOutOfRangeException">Si la capacidad no es mayor que cero.</exception>
         public ChainedHashTable(IHashFunction<TKey> hashFunction, int initialCapacity)
+            : this(hashFunction, initialCapacity, EqualityComparer<TKey>.Default)
+        {
+        }
+
+        /// <summary>
+        /// Crea una tabla vacía que decide la igualdad de claves con el comparador indicado (por ejemplo, uno que
+        /// cuenta comparaciones para un benchmark). Tiempo O(m), espacio O(m).
+        /// </summary>
+        /// <exception cref="ArgumentNullException">Si la función hash o el comparador son nulos.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Si la capacidad no es mayor que cero.</exception>
+        public ChainedHashTable(
+            IHashFunction<TKey> hashFunction, int initialCapacity, IEqualityComparer<TKey> keyComparer)
         {
             this.hashFunction = hashFunction ?? throw new ArgumentNullException(
                 nameof(hashFunction), "La tabla hash necesita una función hash.");
+            this.keyComparer = keyComparer ?? throw new ArgumentNullException(
+                nameof(keyComparer), "La tabla hash necesita un comparador de igualdad de claves.");
             if (initialCapacity <= 0)
             {
                 throw new ArgumentOutOfRangeException(
@@ -199,7 +214,7 @@ namespace PharmacyLogistics.DataStructures
 
         private int IndexFor(TKey key, int capacity) => hashFunction.ComputeHash(key) % capacity;
 
-        private static bool AreEqual(TKey first, TKey second) => EqualityComparer<TKey>.Default.Equals(first, second);
+        private bool AreEqual(TKey first, TKey second) => keyComparer.Equals(first, second);
 
         private static int CountChain(HashEntry? head)
         {

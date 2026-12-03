@@ -80,6 +80,44 @@
             btnRemoveLine = new Button();
             btnRegisterOrder = new Button();
             tabCatalogSearch = new TabPage();
+            grpCatalog = new GroupBox();
+            dgvCatalog = new DataGridView();
+            colCatalogCode = new DataGridViewTextBoxColumn();
+            colCatalogName = new DataGridViewTextBoxColumn();
+            colCatalogStorage = new DataGridViewTextBoxColumn();
+            colCatalogWeight = new DataGridViewTextBoxColumn();
+            colCatalogPrice = new DataGridViewTextBoxColumn();
+            colCatalogStock = new DataGridViewTextBoxColumn();
+            pnlCatalogSearch = new Panel();
+            lblMedicineCode = new Label();
+            txtMedicineCode = new TextBox();
+            btnSearchMedicine = new Button();
+            lblCatalogInfo = new Label();
+            grpMedicineDetail = new GroupBox();
+            dgvBatches = new DataGridView();
+            colBatchNumber = new DataGridViewTextBoxColumn();
+            colBatchExpiration = new DataGridViewTextBoxColumn();
+            colBatchQuantity = new DataGridViewTextBoxColumn();
+            btnRemoveMedicine = new Button();
+            grpNewMedicine = new GroupBox();
+            lblMedicineName = new Label();
+            txtMedicineName = new TextBox();
+            lblStorageType = new Label();
+            cmbStorageType = new ComboBox();
+            lblWeight = new Label();
+            nudWeightKg = new NumericUpDown();
+            lblPrice = new Label();
+            nudPrice = new NumericUpDown();
+            lblBatchQuantity = new Label();
+            nudBatchQuantity = new NumericUpDown();
+            lblExpiration = new Label();
+            dtpExpiration = new DateTimePicker();
+            btnAddMedicine = new Button();
+            grpTrackingSearch = new GroupBox();
+            lblTrackingNumber = new Label();
+            txtTrackingNumber = new TextBox();
+            btnSearchTracking = new Button();
+            lblTrackingResult = new Label();
             tabRoutes = new TabPage();
             tabSortingBenchmarks = new TabPage();
             lblScenarioSummary = new Label();
@@ -97,6 +135,17 @@
             grpNewOrder.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)nudQuantity).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvOrderLines).BeginInit();
+            tabCatalogSearch.SuspendLayout();
+            grpCatalog.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).BeginInit();
+            pnlCatalogSearch.SuspendLayout();
+            grpMedicineDetail.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvBatches).BeginInit();
+            grpNewMedicine.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)nudWeightKg).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudPrice).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudBatchQuantity).BeginInit();
+            grpTrackingSearch.SuspendLayout();
             SuspendLayout();
             //
             // tabMain
@@ -609,6 +658,10 @@
             //
             // tabCatalogSearch
             //
+            tabCatalogSearch.Controls.Add(grpCatalog);
+            tabCatalogSearch.Controls.Add(grpMedicineDetail);
+            tabCatalogSearch.Controls.Add(grpNewMedicine);
+            tabCatalogSearch.Controls.Add(grpTrackingSearch);
             tabCatalogSearch.Location = new Point(4, 24);
             tabCatalogSearch.Name = "tabCatalogSearch";
             tabCatalogSearch.Padding = new Padding(3);
@@ -616,6 +669,387 @@
             tabCatalogSearch.TabIndex = 1;
             tabCatalogSearch.Text = "Catálogo y Búsqueda";
             tabCatalogSearch.UseVisualStyleBackColor = true;
+            //
+            // grpCatalog
+            //
+            grpCatalog.Controls.Add(dgvCatalog);
+            grpCatalog.Controls.Add(pnlCatalogSearch);
+            grpCatalog.Dock = DockStyle.Fill;
+            grpCatalog.Location = new Point(3, 113);
+            grpCatalog.Name = "grpCatalog";
+            grpCatalog.Size = new Size(886, 408);
+            grpCatalog.TabIndex = 1;
+            grpCatalog.TabStop = false;
+            grpCatalog.Text = "Catálogo (recorrido in-order del ABB)";
+            //
+            // dgvCatalog
+            //
+            dgvCatalog.AllowUserToAddRows = false;
+            dgvCatalog.AllowUserToDeleteRows = false;
+            dgvCatalog.AllowUserToResizeRows = false;
+            dgvCatalog.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvCatalog.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvCatalog.Columns.AddRange(new DataGridViewColumn[] { colCatalogCode, colCatalogName, colCatalogStorage, colCatalogWeight, colCatalogPrice, colCatalogStock });
+            dgvCatalog.Dock = DockStyle.Fill;
+            dgvCatalog.Location = new Point(3, 59);
+            dgvCatalog.MultiSelect = false;
+            dgvCatalog.Name = "dgvCatalog";
+            dgvCatalog.ReadOnly = true;
+            dgvCatalog.RowHeadersVisible = false;
+            dgvCatalog.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvCatalog.Size = new Size(880, 346);
+            dgvCatalog.TabIndex = 1;
+            dgvCatalog.SelectionChanged += dgvCatalog_SelectionChanged;
+            //
+            // colCatalogCode
+            //
+            colCatalogCode.FillWeight = 60F;
+            colCatalogCode.HeaderText = "Clave";
+            colCatalogCode.Name = "colCatalogCode";
+            colCatalogCode.ReadOnly = true;
+            //
+            // colCatalogName
+            //
+            colCatalogName.FillWeight = 220F;
+            colCatalogName.HeaderText = "Nombre genérico";
+            colCatalogName.Name = "colCatalogName";
+            colCatalogName.ReadOnly = true;
+            //
+            // colCatalogStorage
+            //
+            colCatalogStorage.FillWeight = 80F;
+            colCatalogStorage.HeaderText = "Almacenamiento";
+            colCatalogStorage.Name = "colCatalogStorage";
+            colCatalogStorage.ReadOnly = true;
+            //
+            // colCatalogWeight
+            //
+            colCatalogWeight.FillWeight = 55F;
+            colCatalogWeight.HeaderText = "Peso (kg)";
+            colCatalogWeight.Name = "colCatalogWeight";
+            colCatalogWeight.ReadOnly = true;
+            //
+            // colCatalogPrice
+            //
+            colCatalogPrice.FillWeight = 60F;
+            colCatalogPrice.HeaderText = "Precio ($)";
+            colCatalogPrice.Name = "colCatalogPrice";
+            colCatalogPrice.ReadOnly = true;
+            //
+            // colCatalogStock
+            //
+            colCatalogStock.FillWeight = 60F;
+            colCatalogStock.HeaderText = "Existencias";
+            colCatalogStock.Name = "colCatalogStock";
+            colCatalogStock.ReadOnly = true;
+            //
+            // pnlCatalogSearch
+            //
+            pnlCatalogSearch.Controls.Add(lblMedicineCode);
+            pnlCatalogSearch.Controls.Add(txtMedicineCode);
+            pnlCatalogSearch.Controls.Add(btnSearchMedicine);
+            pnlCatalogSearch.Controls.Add(lblCatalogInfo);
+            pnlCatalogSearch.Dock = DockStyle.Top;
+            pnlCatalogSearch.Location = new Point(3, 19);
+            pnlCatalogSearch.Name = "pnlCatalogSearch";
+            pnlCatalogSearch.Size = new Size(880, 40);
+            pnlCatalogSearch.TabIndex = 0;
+            //
+            // lblMedicineCode
+            //
+            lblMedicineCode.AutoSize = true;
+            lblMedicineCode.Location = new Point(6, 12);
+            lblMedicineCode.Name = "lblMedicineCode";
+            lblMedicineCode.Size = new Size(39, 15);
+            lblMedicineCode.TabIndex = 0;
+            lblMedicineCode.Text = "Clave:";
+            //
+            // txtMedicineCode
+            //
+            txtMedicineCode.Location = new Point(52, 8);
+            txtMedicineCode.Name = "txtMedicineCode";
+            txtMedicineCode.PlaceholderText = "MED-0001";
+            txtMedicineCode.Size = new Size(120, 23);
+            txtMedicineCode.TabIndex = 1;
+            //
+            // btnSearchMedicine
+            //
+            btnSearchMedicine.Location = new Point(180, 7);
+            btnSearchMedicine.Name = "btnSearchMedicine";
+            btnSearchMedicine.Size = new Size(130, 27);
+            btnSearchMedicine.TabIndex = 2;
+            btnSearchMedicine.Text = "Buscar por clave";
+            btnSearchMedicine.UseVisualStyleBackColor = true;
+            btnSearchMedicine.Click += btnSearchMedicine_Click;
+            //
+            // lblCatalogInfo
+            //
+            lblCatalogInfo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblCatalogInfo.AutoEllipsis = true;
+            lblCatalogInfo.Location = new Point(320, 8);
+            lblCatalogInfo.Name = "lblCatalogInfo";
+            lblCatalogInfo.Size = new Size(554, 24);
+            lblCatalogInfo.TabIndex = 3;
+            lblCatalogInfo.Text = "Selecciona un medicamento para ver sus lotes.";
+            lblCatalogInfo.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // grpMedicineDetail
+            //
+            grpMedicineDetail.Controls.Add(dgvBatches);
+            grpMedicineDetail.Controls.Add(btnRemoveMedicine);
+            grpMedicineDetail.Dock = DockStyle.Bottom;
+            grpMedicineDetail.Location = new Point(3, 521);
+            grpMedicineDetail.Name = "grpMedicineDetail";
+            grpMedicineDetail.Size = new Size(886, 170);
+            grpMedicineDetail.TabIndex = 2;
+            grpMedicineDetail.TabStop = false;
+            grpMedicineDetail.Text = "Lotes del medicamento";
+            //
+            // dgvBatches
+            //
+            dgvBatches.AllowUserToAddRows = false;
+            dgvBatches.AllowUserToDeleteRows = false;
+            dgvBatches.AllowUserToResizeRows = false;
+            dgvBatches.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvBatches.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvBatches.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvBatches.Columns.AddRange(new DataGridViewColumn[] { colBatchNumber, colBatchExpiration, colBatchQuantity });
+            dgvBatches.Location = new Point(12, 22);
+            dgvBatches.MultiSelect = false;
+            dgvBatches.Name = "dgvBatches";
+            dgvBatches.ReadOnly = true;
+            dgvBatches.RowHeadersVisible = false;
+            dgvBatches.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvBatches.Size = new Size(700, 136);
+            dgvBatches.TabIndex = 0;
+            //
+            // colBatchNumber
+            //
+            colBatchNumber.HeaderText = "Lote";
+            colBatchNumber.Name = "colBatchNumber";
+            colBatchNumber.ReadOnly = true;
+            //
+            // colBatchExpiration
+            //
+            colBatchExpiration.HeaderText = "Caducidad";
+            colBatchExpiration.Name = "colBatchExpiration";
+            colBatchExpiration.ReadOnly = true;
+            //
+            // colBatchQuantity
+            //
+            colBatchQuantity.HeaderText = "Cantidad";
+            colBatchQuantity.Name = "colBatchQuantity";
+            colBatchQuantity.ReadOnly = true;
+            //
+            // btnRemoveMedicine
+            //
+            btnRemoveMedicine.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnRemoveMedicine.Location = new Point(724, 22);
+            btnRemoveMedicine.Name = "btnRemoveMedicine";
+            btnRemoveMedicine.Size = new Size(150, 32);
+            btnRemoveMedicine.TabIndex = 1;
+            btnRemoveMedicine.Text = "Dar de baja";
+            btnRemoveMedicine.UseVisualStyleBackColor = true;
+            btnRemoveMedicine.Click += btnRemoveMedicine_Click;
+            //
+            // grpNewMedicine
+            //
+            grpNewMedicine.Controls.Add(lblMedicineName);
+            grpNewMedicine.Controls.Add(txtMedicineName);
+            grpNewMedicine.Controls.Add(lblStorageType);
+            grpNewMedicine.Controls.Add(cmbStorageType);
+            grpNewMedicine.Controls.Add(lblWeight);
+            grpNewMedicine.Controls.Add(nudWeightKg);
+            grpNewMedicine.Controls.Add(lblPrice);
+            grpNewMedicine.Controls.Add(nudPrice);
+            grpNewMedicine.Controls.Add(lblBatchQuantity);
+            grpNewMedicine.Controls.Add(nudBatchQuantity);
+            grpNewMedicine.Controls.Add(lblExpiration);
+            grpNewMedicine.Controls.Add(dtpExpiration);
+            grpNewMedicine.Controls.Add(btnAddMedicine);
+            grpNewMedicine.Dock = DockStyle.Right;
+            grpNewMedicine.Location = new Point(889, 113);
+            grpNewMedicine.Name = "grpNewMedicine";
+            grpNewMedicine.Size = new Size(300, 578);
+            grpNewMedicine.TabIndex = 3;
+            grpNewMedicine.TabStop = false;
+            grpNewMedicine.Text = "Alta de medicamento";
+            //
+            // lblMedicineName
+            //
+            lblMedicineName.AutoSize = true;
+            lblMedicineName.Location = new Point(12, 26);
+            lblMedicineName.Name = "lblMedicineName";
+            lblMedicineName.Size = new Size(98, 15);
+            lblMedicineName.TabIndex = 0;
+            lblMedicineName.Text = "Nombre genérico:";
+            //
+            // txtMedicineName
+            //
+            txtMedicineName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtMedicineName.Location = new Point(12, 46);
+            txtMedicineName.Name = "txtMedicineName";
+            txtMedicineName.Size = new Size(276, 23);
+            txtMedicineName.TabIndex = 1;
+            //
+            // lblStorageType
+            //
+            lblStorageType.AutoSize = true;
+            lblStorageType.Location = new Point(12, 78);
+            lblStorageType.Name = "lblStorageType";
+            lblStorageType.Size = new Size(97, 15);
+            lblStorageType.TabIndex = 2;
+            lblStorageType.Text = "Almacenamiento:";
+            //
+            // cmbStorageType
+            //
+            cmbStorageType.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cmbStorageType.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStorageType.FormattingEnabled = true;
+            cmbStorageType.Location = new Point(12, 98);
+            cmbStorageType.Name = "cmbStorageType";
+            cmbStorageType.Size = new Size(276, 23);
+            cmbStorageType.TabIndex = 3;
+            cmbStorageType.Format += cmbStorageType_Format;
+            //
+            // lblWeight
+            //
+            lblWeight.AutoSize = true;
+            lblWeight.Location = new Point(12, 130);
+            lblWeight.Name = "lblWeight";
+            lblWeight.Size = new Size(61, 15);
+            lblWeight.TabIndex = 4;
+            lblWeight.Text = "Peso (kg):";
+            //
+            // nudWeightKg
+            //
+            nudWeightKg.DecimalPlaces = 2;
+            nudWeightKg.Increment = new decimal(new int[] { 5, 0, 0, 131072 });
+            nudWeightKg.Location = new Point(12, 150);
+            nudWeightKg.Maximum = new decimal(new int[] { 50, 0, 0, 0 });
+            nudWeightKg.Minimum = new decimal(new int[] { 1, 0, 0, 131072 });
+            nudWeightKg.Name = "nudWeightKg";
+            nudWeightKg.Size = new Size(130, 23);
+            nudWeightKg.TabIndex = 5;
+            nudWeightKg.Value = new decimal(new int[] { 25, 0, 0, 131072 });
+            //
+            // lblPrice
+            //
+            lblPrice.AutoSize = true;
+            lblPrice.Location = new Point(150, 130);
+            lblPrice.Name = "lblPrice";
+            lblPrice.Size = new Size(63, 15);
+            lblPrice.TabIndex = 6;
+            lblPrice.Text = "Precio ($):";
+            //
+            // nudPrice
+            //
+            nudPrice.DecimalPlaces = 2;
+            nudPrice.Location = new Point(150, 150);
+            nudPrice.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            nudPrice.Minimum = new decimal(new int[] { 1, 0, 0, 131072 });
+            nudPrice.Name = "nudPrice";
+            nudPrice.Size = new Size(138, 23);
+            nudPrice.TabIndex = 7;
+            nudPrice.Value = new decimal(new int[] { 100, 0, 0, 0 });
+            //
+            // lblBatchQuantity
+            //
+            lblBatchQuantity.AutoSize = true;
+            lblBatchQuantity.Location = new Point(12, 182);
+            lblBatchQuantity.Name = "lblBatchQuantity";
+            lblBatchQuantity.Size = new Size(104, 15);
+            lblBatchQuantity.TabIndex = 8;
+            lblBatchQuantity.Text = "Cantidad del lote:";
+            //
+            // nudBatchQuantity
+            //
+            nudBatchQuantity.Location = new Point(12, 202);
+            nudBatchQuantity.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            nudBatchQuantity.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            nudBatchQuantity.Name = "nudBatchQuantity";
+            nudBatchQuantity.Size = new Size(130, 23);
+            nudBatchQuantity.TabIndex = 9;
+            nudBatchQuantity.Value = new decimal(new int[] { 100, 0, 0, 0 });
+            //
+            // lblExpiration
+            //
+            lblExpiration.AutoSize = true;
+            lblExpiration.Location = new Point(150, 182);
+            lblExpiration.Name = "lblExpiration";
+            lblExpiration.Size = new Size(110, 15);
+            lblExpiration.TabIndex = 10;
+            lblExpiration.Text = "Caducidad del lote:";
+            //
+            // dtpExpiration
+            //
+            dtpExpiration.Format = DateTimePickerFormat.Short;
+            dtpExpiration.Location = new Point(150, 202);
+            dtpExpiration.Name = "dtpExpiration";
+            dtpExpiration.Size = new Size(138, 23);
+            dtpExpiration.TabIndex = 11;
+            //
+            // btnAddMedicine
+            //
+            btnAddMedicine.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            btnAddMedicine.Location = new Point(12, 240);
+            btnAddMedicine.Name = "btnAddMedicine";
+            btnAddMedicine.Size = new Size(276, 32);
+            btnAddMedicine.TabIndex = 12;
+            btnAddMedicine.Text = "Dar de alta";
+            btnAddMedicine.UseVisualStyleBackColor = true;
+            btnAddMedicine.Click += btnAddMedicine_Click;
+            //
+            // grpTrackingSearch
+            //
+            grpTrackingSearch.Controls.Add(lblTrackingNumber);
+            grpTrackingSearch.Controls.Add(txtTrackingNumber);
+            grpTrackingSearch.Controls.Add(btnSearchTracking);
+            grpTrackingSearch.Controls.Add(lblTrackingResult);
+            grpTrackingSearch.Dock = DockStyle.Top;
+            grpTrackingSearch.Location = new Point(3, 3);
+            grpTrackingSearch.Name = "grpTrackingSearch";
+            grpTrackingSearch.Size = new Size(1186, 110);
+            grpTrackingSearch.TabIndex = 0;
+            grpTrackingSearch.TabStop = false;
+            grpTrackingSearch.Text = "Buscar envío por número de guía (tabla hash)";
+            //
+            // lblTrackingNumber
+            //
+            lblTrackingNumber.AutoSize = true;
+            lblTrackingNumber.Location = new Point(12, 30);
+            lblTrackingNumber.Name = "lblTrackingNumber";
+            lblTrackingNumber.Size = new Size(95, 15);
+            lblTrackingNumber.TabIndex = 0;
+            lblTrackingNumber.Text = "Número de guía:";
+            //
+            // txtTrackingNumber
+            //
+            txtTrackingNumber.Location = new Point(120, 26);
+            txtTrackingNumber.Name = "txtTrackingNumber";
+            txtTrackingNumber.PlaceholderText = "PL-000001";
+            txtTrackingNumber.Size = new Size(160, 23);
+            txtTrackingNumber.TabIndex = 1;
+            //
+            // btnSearchTracking
+            //
+            btnSearchTracking.Location = new Point(290, 25);
+            btnSearchTracking.Name = "btnSearchTracking";
+            btnSearchTracking.Size = new Size(130, 27);
+            btnSearchTracking.TabIndex = 2;
+            btnSearchTracking.Text = "Buscar envío";
+            btnSearchTracking.UseVisualStyleBackColor = true;
+            btnSearchTracking.Click += btnSearchTracking_Click;
+            //
+            // lblTrackingResult
+            //
+            lblTrackingResult.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblTrackingResult.AutoEllipsis = true;
+            lblTrackingResult.Location = new Point(12, 60);
+            lblTrackingResult.Name = "lblTrackingResult";
+            lblTrackingResult.Size = new Size(1162, 40);
+            lblTrackingResult.TabIndex = 3;
+            lblTrackingResult.Text = "Escribe una guía (por ejemplo, PL-000001) y presiona \"Buscar envío\".";
             //
             // tabRoutes
             //
@@ -674,6 +1108,20 @@
             grpNewOrder.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudQuantity).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvOrderLines).EndInit();
+            tabCatalogSearch.ResumeLayout(false);
+            grpCatalog.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).EndInit();
+            pnlCatalogSearch.ResumeLayout(false);
+            pnlCatalogSearch.PerformLayout();
+            grpMedicineDetail.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvBatches).EndInit();
+            grpNewMedicine.ResumeLayout(false);
+            grpNewMedicine.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)nudWeightKg).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudPrice).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudBatchQuantity).EndInit();
+            grpTrackingSearch.ResumeLayout(false);
+            grpTrackingSearch.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -734,5 +1182,43 @@
         private DataGridViewTextBoxColumn colPendingArrival;
         private DataGridViewTextBoxColumn colPendingWeight;
         private DataGridViewTextBoxColumn colPendingColdChain;
+        private GroupBox grpTrackingSearch;
+        private Label lblTrackingNumber;
+        private TextBox txtTrackingNumber;
+        private Button btnSearchTracking;
+        private Label lblTrackingResult;
+        private GroupBox grpCatalog;
+        private Panel pnlCatalogSearch;
+        private Label lblMedicineCode;
+        private TextBox txtMedicineCode;
+        private Button btnSearchMedicine;
+        private Label lblCatalogInfo;
+        private DataGridView dgvCatalog;
+        private DataGridViewTextBoxColumn colCatalogCode;
+        private DataGridViewTextBoxColumn colCatalogName;
+        private DataGridViewTextBoxColumn colCatalogStorage;
+        private DataGridViewTextBoxColumn colCatalogWeight;
+        private DataGridViewTextBoxColumn colCatalogPrice;
+        private DataGridViewTextBoxColumn colCatalogStock;
+        private GroupBox grpMedicineDetail;
+        private DataGridView dgvBatches;
+        private DataGridViewTextBoxColumn colBatchNumber;
+        private DataGridViewTextBoxColumn colBatchExpiration;
+        private DataGridViewTextBoxColumn colBatchQuantity;
+        private Button btnRemoveMedicine;
+        private GroupBox grpNewMedicine;
+        private Label lblMedicineName;
+        private TextBox txtMedicineName;
+        private Label lblStorageType;
+        private ComboBox cmbStorageType;
+        private Label lblWeight;
+        private NumericUpDown nudWeightKg;
+        private Label lblPrice;
+        private NumericUpDown nudPrice;
+        private Label lblBatchQuantity;
+        private NumericUpDown nudBatchQuantity;
+        private Label lblExpiration;
+        private DateTimePicker dtpExpiration;
+        private Button btnAddMedicine;
     }
 }
