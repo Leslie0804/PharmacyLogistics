@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Copia local de las instrucciones del proyecto (no se versiona)
+\# FarmaRuta — Instrucciones permane.txt

@@ -2,7 +2,7 @@ namespace PharmacyLogistics.Algorithms
 {
     /// <summary>
     /// Contrato de un algoritmo de ordenamiento en sitio y sin estado: cada llamada devuelve las operaciones
-    /// que realizó. Implementación prevista: QuickSort con mediana de tres (Fase 6).
+    /// que realizó. Implementación: <see cref="QuickSorter{T}"/> (mediana de tres y partición de Hoare).
     /// </summary>
     /// <typeparam name="T">Tipo de los elementos a ordenar.</typeparam>
     public interface ISorter<T>
