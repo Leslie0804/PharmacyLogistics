@@ -22,6 +22,7 @@ namespace PharmacyLogistics.UI
 
         public int SeriesCount => series.Length;
 
+        /// <summary>Serie en la posición indicada (0 = la primera). Tiempo O(1).</summary>
         public ChartSeries SeriesAt(int index) => series[index];
     }
 }

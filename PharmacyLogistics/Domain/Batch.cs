@@ -3,6 +3,9 @@ namespace PharmacyLogistics.Domain
     /// <summary>Lote de un medicamento: unidades con la misma fecha de caducidad.</summary>
     public sealed class Batch
     {
+        /// <summary>Crea un lote con número, caducidad y cantidad. Tiempo O(1), espacio O(1).</summary>
+        /// <exception cref="DomainValidationException">Si el número está vacío o la cantidad no es positiva.
+        /// </exception>
         public Batch(string batchNumber, DateOnly expirationDate, int quantity)
         {
             BatchNumber = DomainRules.RequireText(batchNumber, "número de lote");

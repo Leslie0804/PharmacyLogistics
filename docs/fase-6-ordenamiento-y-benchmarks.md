@@ -432,7 +432,7 @@ solo corren con `PHARMACYLOGISTICS_BENCHMARKS=1`), 0 con error.
 | CP-6-29 | `Run_SmallSizes_ReturnsVerifiedResultsBySizeAndDataKind` | 6 resultados verificados, en orden de tamaño y tipo | ✅ |
 | CP-6-30 | `Run_TimeSummary_MedianAndAverageBetweenMinimumAndMaximum` | mín ≤ mediana, promedio ≤ máx | ✅ |
 | CP-6-31 | `Run_Twice_CountsSameComparisonsAndSwaps` | Conteos deterministas | ✅ |
-| CP-6-32 | `Run_SortedData_FewSwapsAndComparisonsCloseToNLogN` | Ordenado: muchos menos intercambios que aleatorio | ✅ |
+| CP-6-32 | `Run_SortedInput_FewSwapsAndComparisonsCloseToNLogN` | Ordenado: muchos menos intercambios que aleatorio | ✅ |
 | CP-6-33 | `Run_ReportsEachResultAsSoonAsItIsMeasured` | Un reporte por resultado, el último igual al final | ✅ |
 | CP-6-34 | `Run_SorterThatDoesNothing_IsMarkedAsNotVerified` | Aleatorio e inverso no verificados; ordenado sí | ✅ |
 | CP-6-35 | `Run_SorterThatLosesElements_IsMarkedAsNotVerified` | Todo marcado como no verificado | ✅ |

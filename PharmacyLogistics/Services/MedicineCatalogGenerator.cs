@@ -62,6 +62,8 @@ namespace PharmacyLogistics.Services
         private readonly Random random;
         private readonly DateOnly referenceDate;
 
+        /// <summary>Crea el generador; las caducidades se calculan desde la fecha de referencia. Tiempo O(1).</summary>
+        /// <exception cref="ArgumentNullException">Si la fuente aleatoria es nula.</exception>
         public MedicineCatalogGenerator(Random random, DateOnly referenceDate)
         {
             this.random = random ?? throw new ArgumentNullException(

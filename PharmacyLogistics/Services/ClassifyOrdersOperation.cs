@@ -11,14 +11,17 @@ namespace PharmacyLogistics.Services
         private readonly DispatchService service;
         private readonly Order[] classifiedOrders;
 
+        /// <summary>Recuerda qué pedidos se clasificaron para poder devolverlos al buffer.</summary>
         public ClassifyOrdersOperation(DispatchService service, Order[] classifiedOrders)
         {
             this.service = service;
             this.classifiedOrders = classifiedOrders;
         }
 
+        /// <inheritdoc />
         public string Description => $"Clasificación de {classifiedOrders.Length} pedido(s) recibido(s)";
 
+        /// <inheritdoc />
         public void Undo() => service.ReturnToReception(classifiedOrders);
     }
 }

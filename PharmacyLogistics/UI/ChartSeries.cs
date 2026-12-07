@@ -19,8 +19,10 @@ namespace PharmacyLogistics.UI
         /// <summary>Puntos dibujables: si los arreglos difieren en tamaño, se usa el menor.</summary>
         public int PointCount => Math.Min(xValues.Length, yValues.Length);
 
+        /// <summary>Coordenada x del punto indicado. Tiempo O(1).</summary>
         public double XAt(int index) => xValues[index];
 
+        /// <summary>Coordenada y del punto indicado. Tiempo O(1).</summary>
         public double YAt(int index) => yValues[index];
 
         private static double[] CopyOf(double[] values) => (double[])(values ?? throw new ArgumentNullException(

@@ -10,7 +10,7 @@ namespace PharmacyLogistics.Services
 
         private ShipmentReport(Package package, ShipmentStatus status, Vehicle? vehicle)
         {
-            Package = package;
+            Package = package ?? throw new ArgumentNullException(nameof(package), "El reporte necesita el paquete.");
             Status = status;
             this.vehicle = vehicle;
         }
@@ -26,7 +26,9 @@ namespace PharmacyLogistics.Services
 
         /// <summary>Envío ya cargado en un vehículo.</summary>
         public static ShipmentReport Dispatched(Package package, Vehicle vehicle) =>
-            new(package, ShipmentStatus.Dispatched, vehicle);
+            new(package, ShipmentStatus.Dispatched,
+                vehicle ?? throw new ArgumentNullException(
+                    nameof(vehicle), "Un envío despachado necesita su vehículo."));
 
         /// <summary>Devuelve el vehículo si el envío ya se despachó. Tiempo O(1), espacio O(1).</summary>
         public bool TryGetVehicle([MaybeNullWhen(false)] out Vehicle assignedVehicle)

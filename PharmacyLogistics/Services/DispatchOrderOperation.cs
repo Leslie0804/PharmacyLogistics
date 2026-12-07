@@ -8,6 +8,7 @@ namespace PharmacyLogistics.Services
         private readonly DispatchService service;
         private readonly DispatchRecord record;
 
+        /// <summary>Recuerda el despacho para poder regresar el pedido a la cola.</summary>
         public DispatchOrderOperation(DispatchService service, DispatchRecord record)
         {
             this.service = service;
@@ -16,6 +17,7 @@ namespace PharmacyLogistics.Services
 
         public string Description => $"Despacho del pedido {record.Order.Id} en el vehículo {record.Vehicle.Plate}";
 
+        /// <inheritdoc />
         public void Undo() => service.ReturnToQueue(record);
     }
 }

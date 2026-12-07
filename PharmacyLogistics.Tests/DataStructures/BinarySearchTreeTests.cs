@@ -104,16 +104,7 @@ namespace PharmacyLogistics.Tests.DataStructures
         [Fact]
         public void RandomInsertion_ThousandKeys_StaysShallowAndSorted()
         {
-            var random = new Random(2026);
-            var tree = new BinarySearchTree<int, int>(Comparer<int>.Default);
-            while (tree.Count < 1_000)
-            {
-                int key = random.Next(1_000_000);
-                if (!tree.TryFind(key, out _))
-                {
-                    tree.Insert(key, key);
-                }
-            }
+            BinarySearchTree<int, int> tree = CreateRandomTree(1_000, new Random(2026));
 
             int[] ordered = tree.ToInOrderArray();
             for (int i = 1; i < ordered.Length; i++)
@@ -122,6 +113,22 @@ namespace PharmacyLogistics.Tests.DataStructures
             }
 
             Assert.True(tree.Height < 40, $"altura: {tree.Height}");
+        }
+
+        // Inserta claves aleatorias distintas hasta tener la cantidad pedida (las repetidas se descartan).
+        private static BinarySearchTree<int, int> CreateRandomTree(int count, Random random)
+        {
+            var tree = new BinarySearchTree<int, int>(Comparer<int>.Default);
+            while (tree.Count < count)
+            {
+                int key = random.Next(1_000_000);
+                if (!tree.TryFind(key, out _))
+                {
+                    tree.Insert(key, key);
+                }
+            }
+
+            return tree;
         }
 
         [Fact]

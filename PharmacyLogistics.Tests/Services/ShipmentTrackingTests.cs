@@ -19,6 +19,18 @@ namespace PharmacyLogistics.Tests.Services
                 DispatchTestScenario.CreateDraft(StorageType.Ambient));
         }
 
+        // Auditoría de la Fase 7: el reporte no acepta un paquete ni un vehículo nulos.
+        [Fact]
+        public void ShipmentReportFactories_RejectNulls()
+        {
+            Package package = new SampleScenarioGenerator().Generate().Packages[0];
+
+            Assert.Throws<ArgumentNullException>(() => ShipmentReport.Waiting(null!, ShipmentStatus.InReception));
+            Vehicle vehicle = Vehicle.CreateStandard("X", 1);
+            Assert.Throws<ArgumentNullException>(() => ShipmentReport.Dispatched(null!, vehicle));
+            Assert.Throws<ArgumentNullException>(() => ShipmentReport.Dispatched(package, null!));
+        }
+
         [Fact]
         public void TrackShipment_OrderInQueue_IsPendingIgnoringCaseAndSpaces()
         {

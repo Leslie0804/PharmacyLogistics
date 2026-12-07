@@ -15,9 +15,10 @@ namespace PharmacyLogistics.Services
 
         private RoutePlan(DistributionNode[] nodes, RouteLeg[] legs, ShortestPathTraceStep<string>[] trace)
         {
-            this.nodes = nodes;
-            this.legs = legs;
-            this.trace = trace;
+            this.nodes = nodes ?? throw new ArgumentNullException(nameof(nodes), "La ruta necesita sus nodos.");
+            this.legs = legs ?? throw new ArgumentNullException(nameof(legs), "La ruta necesita su hoja de ruta.");
+            this.trace = trace ?? throw new ArgumentNullException(
+                nameof(trace), "La ruta necesita la traza de Dijkstra.");
         }
 
         public required DistributionNode Origin { get; init; }
@@ -41,15 +42,27 @@ namespace PharmacyLogistics.Services
         /// <exception cref="RouteException">Si el destino es inalcanzable.</exception>
         public double EstimatedMinutes => RoutingService.ToMinutes(TotalKm);
 
-        /// <summary>Ruta encontrada: el primer nodo es el origen y el último el destino.</summary>
+        /// <summary>Ruta encontrada: el primer nodo es el origen y el último el destino. Tiempo O(1).</summary>
+        /// <exception cref="ArgumentNullException">Si algún arreglo es nulo.</exception>
+        /// <exception cref="ArgumentException">Si la ruta no tiene nodos.</exception>
         public static RoutePlan Reachable(
-            DistributionNode[] nodes, RouteLeg[] legs, ShortestPathTraceStep<string>[] trace) =>
-            new(nodes, legs, trace) { Origin = nodes[0], Destination = nodes[^1] };
+            DistributionNode[] nodes, RouteLeg[] legs, ShortestPathTraceStep<string>[] trace)
+        {
+            return new RoutePlan(nodes, legs, trace) { Origin = FirstOf(nodes), Destination = nodes[^1] };
+        }
 
-        /// <summary>No existe ningún camino abierto entre el origen y el destino.</summary>
+        /// <summary>No existe ningún camino abierto entre el origen y el destino. Tiempo O(1).</summary>
+        /// <exception cref="ArgumentNullException">Si el origen, el destino o la traza son nulos.</exception>
         public static RoutePlan Unreachable(
-            DistributionNode origin, DistributionNode destination, ShortestPathTraceStep<string>[] trace) =>
-            new([], [], trace) { Origin = origin, Destination = destination };
+            DistributionNode origin, DistributionNode destination, ShortestPathTraceStep<string>[] trace)
+        {
+            return new RoutePlan([], [], trace)
+            {
+                Origin = origin ?? throw new ArgumentNullException(nameof(origin), "La ruta necesita un origen."),
+                Destination = destination ?? throw new ArgumentNullException(
+                    nameof(destination), "La ruta necesita un destino.")
+            };
+        }
 
         /// <summary>Copia de los nodos de la ruta (vacía si es inalcanzable). Tiempo O(L), espacio O(L).</summary>
         public DistributionNode[] GetNodes() => (DistributionNode[])nodes.Clone();
@@ -59,6 +72,17 @@ namespace PharmacyLogistics.Services
 
         /// <summary>Copia de la traza de Dijkstra. Tiempo O(V + E), espacio O(V + E).</summary>
         public ShortestPathTraceStep<string>[] GetTrace() => (ShortestPathTraceStep<string>[])trace.Clone();
+
+        // Se llama después del constructor, que ya validó que el arreglo no es nulo.
+        private static DistributionNode FirstOf(DistributionNode[] nodes)
+        {
+            if (nodes.Length == 0)
+            {
+                throw new ArgumentException("Una ruta alcanzable necesita al menos un nodo.", nameof(nodes));
+            }
+
+            return nodes[0];
+        }
 
         private void RequireReachable(string operation)
         {

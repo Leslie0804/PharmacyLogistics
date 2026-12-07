@@ -61,7 +61,7 @@ namespace PharmacyLogistics.Tests.Services
         // Los datos ordenados traen algunos valores repetidos y Hoare intercambia los iguales al pivote (así balancea
         // la partición), por eso no son 0 intercambios, pero sí muchos menos que con datos aleatorios.
         [Fact]
-        public void Run_SortedData_FewSwapsAndComparisonsCloseToNLogN()
+        public void Run_SortedInput_FewSwapsAndComparisonsCloseToNLogN()
         {
             SortBenchmarkResult[] results = RunWith(new QuickSorter<int>(), new RecordingProgress());
 

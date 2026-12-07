@@ -52,6 +52,16 @@ namespace PharmacyLogistics.Tests.Services
             Assert.Equal((Warehouse, Address), (plan.Origin.Id, plan.Destination.Id));
             Assert.Equal((Warehouse, Address), (nodes[0].Id, nodes[^1].Id));
             Assert.Equal(nodes.Length - 1, legs.Length);
+            double totalKm = AssertLegsFollowTheNodes(legs, nodes);
+            Assert.Equal(totalKm, plan.TotalKm, DistancePrecision);
+            Assert.Equal(plan.TotalKm * 60 / RoutingService.AverageSpeedKmPerHour, plan.EstimatedMinutes, 9);
+            Assert.NotEmpty(plan.GetTrace());
+        }
+
+        // Cada tramo une dos nodos consecutivos del camino, con su distancia real y acumulados correctos.
+        // Devuelve la suma de las distancias de los tramos.
+        private static double AssertLegsFollowTheNodes(RouteLeg[] legs, DistributionNode[] nodes)
+        {
             double runningKm = 0;
             for (int index = 0; index < legs.Length; index++)
             {
@@ -63,9 +73,7 @@ namespace PharmacyLogistics.Tests.Services
                 Assert.Equal(leg.CumulativeKm * 2, leg.CumulativeMinutes, DistancePrecision);
             }
 
-            Assert.Equal(runningKm, plan.TotalKm, DistancePrecision);
-            Assert.Equal(plan.TotalKm * 60 / RoutingService.AverageSpeedKmPerHour, plan.EstimatedMinutes, 9);
-            Assert.NotEmpty(plan.GetTrace());
+            return runningKm;
         }
 
         [Fact]
@@ -172,6 +180,22 @@ namespace PharmacyLogistics.Tests.Services
             Assert.Throws<ArgumentNullException>(() => service.PlanRoute(null!, Address));
             Assert.Throws<ArgumentNullException>(() => service.CloseRoad(Warehouse, null!));
             Assert.Throws<ArgumentNullException>(() => service.GetNode(null!));
+        }
+
+        // Auditoría de la Fase 7: las fábricas de RoutePlan validan sus datos en lugar de fallar con
+        // NullReferenceException o aceptar nulos en silencio.
+        [Fact]
+        public void RoutePlanFactories_RejectNullOrEmptyData()
+        {
+            DistributionNode node = Scenario.Nodes[0];
+
+            Assert.Throws<ArgumentNullException>(() => RoutePlan.Reachable(null!, [], []));
+            Assert.Throws<ArgumentNullException>(() => RoutePlan.Reachable([node], null!, []));
+            Assert.Throws<ArgumentNullException>(() => RoutePlan.Reachable([node], [], null!));
+            Assert.Throws<ArgumentException>(() => RoutePlan.Reachable([], [], []));
+            Assert.Throws<ArgumentNullException>(() => RoutePlan.Unreachable(null!, node, []));
+            Assert.Throws<ArgumentNullException>(() => RoutePlan.Unreachable(node, null!, []));
+            Assert.Throws<ArgumentNullException>(() => RoutePlan.Unreachable(node, node, null!));
         }
 
         [Fact]

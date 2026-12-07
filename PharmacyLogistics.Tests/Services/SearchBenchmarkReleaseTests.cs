@@ -33,14 +33,20 @@ namespace PharmacyLogistics.Tests.Services
 
             for (int sizeIndex = 0; sizeIndex < results.Length; sizeIndex += 3)
             {
-                double sequential = results[sizeIndex + 2].AverageMilliseconds;
-                double hashSpeedup = sequential / results[sizeIndex].AverageMilliseconds;
-                double treeSpeedup = sequential / results[sizeIndex + 1].AverageMilliseconds;
-                output.WriteLine($"n = {results[sizeIndex].Size:N0}: hash {hashSpeedup:0.0}x y " +
-                                 $"ABB {treeSpeedup:0.0}x más rápidos que secuencial");
-                Assert.True(hashSpeedup > 1);
-                Assert.True(treeSpeedup > 1);
+                AssertHashAndTreeBeatSequential(results, sizeIndex);
             }
+        }
+
+        // Los resultados de cada tamaño vienen en el orden: tabla hash, ABB, secuencial.
+        private void AssertHashAndTreeBeatSequential(SearchBenchmarkResult[] results, int sizeIndex)
+        {
+            double sequential = results[sizeIndex + 2].AverageMilliseconds;
+            double hashSpeedup = sequential / results[sizeIndex].AverageMilliseconds;
+            double treeSpeedup = sequential / results[sizeIndex + 1].AverageMilliseconds;
+            output.WriteLine($"n = {results[sizeIndex].Size:N0}: hash {hashSpeedup:0.0}x y " +
+                             $"ABB {treeSpeedup:0.0}x más rápidos que secuencial");
+            Assert.True(hashSpeedup > 1);
+            Assert.True(treeSpeedup > 1);
         }
 
         private void WriteResult(SearchBenchmarkResult result)

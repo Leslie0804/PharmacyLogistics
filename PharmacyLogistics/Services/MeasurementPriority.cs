@@ -24,6 +24,7 @@ namespace PharmacyLogistics.Services
         /// <summary>Sube la prioridad; al liberar el objeto devuelto se restaura la anterior. Tiempo O(1).</summary>
         public static MeasurementPriority Raise() => new();
 
+        /// <summary>Restaura las prioridades anteriores del hilo y del proceso. Tiempo O(1).</summary>
         public void Dispose()
         {
             Thread.CurrentThread.Priority = previousThreadPriority;

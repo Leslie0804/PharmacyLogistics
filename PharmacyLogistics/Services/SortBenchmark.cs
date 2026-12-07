@@ -89,47 +89,42 @@ namespace PharmacyLogistics.Services
         private void WarmUpJit(CancellationToken cancellationToken)
         {
             var workload = new SortWorkload(WarmUpSize, settings.Seed);
-            int[] buffer = new int[WarmUpSize];
             long started = Stopwatch.GetTimestamp();
             for (int round = 0; Stopwatch.GetElapsedTime(started) < settings.JitWarmUpDuration; round++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                workload.CopyTo(DataKinds[round % DataKinds.Length], buffer);
-                sorter.Sort(buffer, Ascending);
+                sorter.Sort(workload.PrepareCopy(DataKinds[round % DataKinds.Length]), Ascending);
             }
         }
 
-        // La primera corrida es el calentamiento de este tamaño: se verifica, pero su tiempo no se cuenta.
+        // La primera corrida es el calentamiento de este tamaño: se verifica, pero su tiempo no se cuenta. Sus
+        // comparaciones e intercambios son los de todas las corridas, porque el ordenamiento es determinista.
         private SortBenchmarkResult Measure(
             SortWorkload workload, SortDataKind dataKind, CancellationToken cancellationToken)
         {
-            int[] buffer = new int[workload.Size];
-            TimedRun run = RunOnce(workload, dataKind, buffer);
-            bool verified = run.IsVerified;
+            TimedRun warmUp = RunOnce(workload, dataKind);
+            bool verified = warmUp.IsVerified;
             double[] milliseconds = new double[settings.Repetitions];
             for (int repetition = 0; repetition < milliseconds.Length; repetition++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                run = RunOnce(workload, dataKind, buffer);
+                TimedRun run = RunOnce(workload, dataKind);
                 milliseconds[repetition] = run.Milliseconds;
                 verified &= run.IsVerified;
             }
 
             return CreateResult(new Measurement
             {
-                Size = workload.Size,
-                DataKind = dataKind,
-                Milliseconds = milliseconds,
-                Statistics = run.Statistics,
-                IsVerified = verified
+                Size = workload.Size, DataKind = dataKind, Milliseconds = milliseconds,
+                Statistics = warmUp.Statistics, IsVerified = verified
             });
         }
 
         // Solo se mide la llamada a Sort: la copia de los datos, la limpieza de memoria y la verificación quedan
         // fuera del cronómetro.
-        private TimedRun RunOnce(SortWorkload workload, SortDataKind dataKind, int[] buffer)
+        private TimedRun RunOnce(SortWorkload workload, SortDataKind dataKind)
         {
-            workload.CopyTo(dataKind, buffer);
+            int[] buffer = workload.PrepareCopy(dataKind);
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
@@ -258,26 +253,32 @@ namespace PharmacyLogistics.Services
             private readonly int[] shuffled;
             private readonly int[] reversed;
 
+            // Arreglo de trabajo que recibe cada copia: se reutiliza para no crear 100,000 enteros por corrida.
+            private readonly int[] buffer;
+
             public SortWorkload(int size, int seed)
             {
                 var random = new Random(seed);
                 sorted = CreateSorted(size, random);
                 shuffled = CreateShuffled(sorted, random);
                 reversed = CreateReversed(sorted);
+                buffer = new int[size];
             }
 
             public int Size => sorted.Length;
 
-            public void CopyTo(SortDataKind dataKind, int[] buffer)
+            // Copia los datos originales del tipo pedido al arreglo de trabajo y lo devuelve para ordenarlo.
+            public int[] PrepareCopy(SortDataKind dataKind)
             {
                 Array.Copy(SourceOf(dataKind), buffer, Size);
+                return buffer;
             }
 
-            public bool MatchesSorted(int[] buffer)
+            public bool MatchesSorted(int[] result)
             {
                 for (int i = 0; i < Size; i++)
                 {
-                    if (buffer[i] != sorted[i])
+                    if (result[i] != sorted[i])
                     {
                         return false;
                     }

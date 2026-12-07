@@ -24,6 +24,7 @@ namespace PharmacyLogistics.UI
         private readonly Font labelFont = new("Segoe UI", 8F);
         private ChartDefinition? chart;
 
+        /// <summary>Crea el panel con doble búfer (sin parpadeo) y redibujado al cambiar de tamaño.</summary>
         public ComplexityChartPanel()
         {
             DoubleBuffered = true;
@@ -243,7 +244,7 @@ namespace PharmacyLogistics.UI
             private readonly double yMax;
             private readonly ChartScale scale;
 
-            private ChartAxes(Rectangle plot, DataExtent extent, ChartScale scale)
+            private ChartAxes(Rectangle plot, ValueExtent extent, ChartScale scale)
             {
                 Plot = plot;
                 this.scale = scale;
@@ -272,7 +273,7 @@ namespace PharmacyLogistics.UI
 
             public static ChartAxes Create(ChartDefinition definition, Rectangle plot)
             {
-                return new ChartAxes(plot, DataExtent.Of(definition), definition.YScale);
+                return new ChartAxes(plot, ValueExtent.Of(definition), definition.YScale);
             }
 
             public float ToScreenX(double x) => Plot.Left + (float)(x / xMax * Plot.Width);
@@ -361,11 +362,11 @@ namespace PharmacyLogistics.UI
         }
 
         /// <summary>Valores extremos de todas las series: definen hasta dónde llegan los ejes.</summary>
-        private readonly record struct DataExtent(double MaximumX, double MaximumY, double MinimumPositiveY)
+        private readonly record struct ValueExtent(double MaximumX, double MaximumY, double MinimumPositiveY)
         {
-            public static DataExtent Of(ChartDefinition definition)
+            public static ValueExtent Of(ChartDefinition definition)
             {
-                var extent = new DataExtent(0, 0, double.PositiveInfinity);
+                var extent = new ValueExtent(0, 0, double.PositiveInfinity);
                 for (int index = 0; index < definition.SeriesCount; index++)
                 {
                     extent = extent.Include(definition.SeriesAt(index));
@@ -377,14 +378,14 @@ namespace PharmacyLogistics.UI
                     : extent;
             }
 
-            private DataExtent Include(ChartSeries series)
+            private ValueExtent Include(ChartSeries series)
             {
-                DataExtent extent = this;
+                ValueExtent extent = this;
                 for (int i = 0; i < series.PointCount; i++)
                 {
                     double y = series.YAt(i);
                     double minimumPositive = y > 0 ? Math.Min(extent.MinimumPositiveY, y) : extent.MinimumPositiveY;
-                    extent = new DataExtent(Math.Max(extent.MaximumX, series.XAt(i)), Math.Max(extent.MaximumY, y),
+                    extent = new ValueExtent(Math.Max(extent.MaximumX, series.XAt(i)), Math.Max(extent.MaximumY, y),
                         minimumPositive);
                 }
 

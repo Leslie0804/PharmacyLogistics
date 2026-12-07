@@ -51,6 +51,7 @@ namespace PharmacyLogistics.UI
         private float offsetX;
         private float offsetY;
 
+        /// <summary>Crea el mapa vacío con doble búfer (sin parpadeo); la red se carga con ShowNetwork.</summary>
         public NetworkMapPanel()
         {
             DoubleBuffered = true;
@@ -67,8 +68,8 @@ namespace PharmacyLogistics.UI
         /// <summary>Carga la red a dibujar y borra cualquier marca anterior. Tiempo O(V·E), espacio O(V + E).</summary>
         public void ShowNetwork(DistributionNode[] networkNodes, RoadEdge[] networkRoads)
         {
-            nodes = (DistributionNode[])networkNodes.Clone();
-            roads = (RoadEdge[])networkRoads.Clone();
+            nodes = (DistributionNode[])RequireValue(networkNodes, nameof(networkNodes)).Clone();
+            roads = (RoadEdge[])RequireValue(networkRoads, nameof(networkRoads)).Clone();
             roadFromIndex = new int[roads.Length];
             roadToIndex = new int[roads.Length];
             for (int road = 0; road < roads.Length; road++)
@@ -89,7 +90,7 @@ namespace PharmacyLogistics.UI
         public void ShowClosedRoads(RoadEdge[] closedRoads)
         {
             Array.Clear(isRoadClosed);
-            foreach (RoadEdge closed in closedRoads)
+            foreach (RoadEdge closed in RequireValue(closedRoads, nameof(closedRoads)))
             {
                 int index = Array.IndexOf(roads, closed);
                 if (index >= 0)
@@ -104,6 +105,7 @@ namespace PharmacyLogistics.UI
         /// <summary>Resalta una ruta (vacía = ninguna) y marca su origen y destino. Tiempo O(L·E).</summary>
         public void ShowRoute(DistributionNode[] routeNodes)
         {
+            RequireValue(routeNodes, nameof(routeNodes));
             Array.Clear(isRoadOnRoute);
             Array.Clear(isNodeOnRoute);
             for (int position = 0; position < routeNodes.Length; position++)
@@ -117,18 +119,19 @@ namespace PharmacyLogistics.UI
         /// <summary>Marca el origen y el destino elegidos (también cuando no hay ruta). Tiempo O(V).</summary>
         public void ShowEndpoints(DistributionNode origin, DistributionNode destination)
         {
-            originIndex = IndexOfNode(origin.Id);
-            destinationIndex = IndexOfNode(destination.Id);
+            originIndex = IndexOfNode(RequireValue(origin, nameof(origin)).Id);
+            destinationIndex = IndexOfNode(RequireValue(destination, nameof(destination)).Id);
             Invalidate();
         }
 
         /// <summary>Resalta el tramo seleccionado para cerrarlo. Tiempo O(E).</summary>
         public void SelectRoad(RoadEdge road)
         {
-            selectedRoadIndex = Array.IndexOf(roads, road);
+            selectedRoadIndex = Array.IndexOf(roads, RequireValue(road, nameof(road)));
             Invalidate();
         }
 
+        /// <summary>Quita el resaltado del tramo seleccionado. Tiempo O(1).</summary>
         public void ClearRoadSelection()
         {
             selectedRoadIndex = -1;
@@ -157,7 +160,7 @@ namespace PharmacyLogistics.UI
         /// <summary>Marca el nodo que Dijkstra está procesando y quita el tramo en relajación. Tiempo O(V).</summary>
         public void MarkCurrent(string nodeId)
         {
-            currentIndex = IndexOfNode(nodeId);
+            currentIndex = IndexOfNode(RequireValue(nodeId, nameof(nodeId)));
             relaxingRoadIndex = -1;
             Invalidate();
         }
@@ -165,9 +168,16 @@ namespace PharmacyLogistics.UI
         /// <summary>Resalta el tramo que se está relajando. Tiempo O(V + E).</summary>
         public void MarkRelaxation(string fromId, string toId)
         {
-            currentIndex = IndexOfNode(fromId);
-            relaxingRoadIndex = IndexOfRoad(currentIndex, IndexOfNode(toId));
+            currentIndex = IndexOfNode(RequireValue(fromId, nameof(fromId)));
+            relaxingRoadIndex = IndexOfRoad(currentIndex, IndexOfNode(RequireValue(toId, nameof(toId))));
             Invalidate();
+        }
+
+        // Los métodos públicos no aceptan nulos: el nombre del parámetro en la excepción indica cuál faltó.
+        private static T RequireValue<T>(T? value, string parameterName)
+            where T : class
+        {
+            return value ?? throw new ArgumentNullException(parameterName, "El mapa de la red no admite datos nulos.");
         }
 
         protected override void OnResize(EventArgs eventargs)

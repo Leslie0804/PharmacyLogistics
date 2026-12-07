@@ -13,25 +13,26 @@ namespace PharmacyLogistics.Tests.Algorithms
             Array.Fill(distances, double.PositiveInfinity);
             var settled = new bool[count];
             distances[source] = 0;
-            for (int round = 0; round < count; round++)
+            // Cada vuelta fija el nodo pendiente más cercano; termina cuando ya no queda ninguno alcanzable.
+            int nearest;
+            while ((nearest = FindNearestPending(distances, settled)) >= 0)
             {
-                int nearest = FindNearestPending(distances, settled);
-                if (nearest < 0)
-                {
-                    break;
-                }
-
                 settled[nearest] = true;
-                for (int vertex = 0; vertex < count; vertex++)
-                {
-                    if (weights[nearest, vertex] > 0)
-                    {
-                        distances[vertex] = Math.Min(distances[vertex], distances[nearest] + weights[nearest, vertex]);
-                    }
-                }
+                RelaxNeighbors(weights, distances, nearest);
             }
 
             return distances;
+        }
+
+        private static void RelaxNeighbors(double[,] weights, double[] distances, int nearest)
+        {
+            for (int vertex = 0; vertex < distances.Length; vertex++)
+            {
+                if (weights[nearest, vertex] > 0)
+                {
+                    distances[vertex] = Math.Min(distances[vertex], distances[nearest] + weights[nearest, vertex]);
+                }
+            }
         }
 
         private static int FindNearestPending(double[] distances, bool[] settled)

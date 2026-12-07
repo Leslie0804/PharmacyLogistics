@@ -29,6 +29,8 @@ namespace PharmacyLogistics.Services
 
         private readonly Random random;
 
+        /// <summary>Crea el generador con la fuente aleatoria del escenario (semilla fija). Tiempo O(1).</summary>
+        /// <exception cref="ArgumentNullException">Si la fuente aleatoria es nula.</exception>
         public CustomerOrderGenerator(Random random)
         {
             this.random = random ?? throw new ArgumentNullException(
@@ -36,8 +38,10 @@ namespace PharmacyLogistics.Services
         }
 
         /// <summary>Crea un cliente por cada domicilio de entrega. Tiempo O(V), espacio O(V).</summary>
+        /// <exception cref="ArgumentNullException">Si los nodos son nulos.</exception>
         public Customer[] CreateCustomers(DistributionNode[] nodes)
         {
+            RequireArray(nodes, nameof(nodes));
             var customers = new Customer[CountDeliveryAddresses(nodes)];
             int next = 0;
             foreach (DistributionNode node in nodes)
@@ -53,18 +57,15 @@ namespace PharmacyLogistics.Services
         }
 
         /// <summary>Crea 80 pedidos con orden de llegada 1..80. Tiempo O(p), espacio O(p).</summary>
+        /// <exception cref="ArgumentNullException">Si los clientes o el catálogo son nulos.</exception>
         public Order[] CreateOrders(Customer[] customers, Medicine[] catalog)
         {
+            RequireArray(customers, nameof(customers));
+            RequireArray(catalog, nameof(catalog));
             var orders = new Order[OrderCount];
             for (int index = 0; index < OrderCount; index++)
             {
-                orders[index] = new Order
-                {
-                    Id = $"PED-{index + 1:0000}",
-                    Customer = customers[random.Next(customers.Length)],
-                    ServiceLevel = NextServiceLevel(),
-                    ArrivalSequence = index + 1
-                };
+                orders[index] = CreateOrder(index, customers);
                 AddLines(orders[index], catalog);
             }
 
@@ -72,8 +73,10 @@ namespace PharmacyLogistics.Services
         }
 
         /// <summary>Crea un paquete por pedido con guías PL-000001, PL-000002, … Tiempo O(p), espacio O(p).</summary>
+        /// <exception cref="ArgumentNullException">Si los pedidos son nulos.</exception>
         public static Package[] CreatePackages(Order[] orders)
         {
+            RequireArray(orders, nameof(orders));
             var packages = new Package[orders.Length];
             for (int index = 0; index < orders.Length; index++)
             {
@@ -81,6 +84,25 @@ namespace PharmacyLogistics.Services
             }
 
             return packages;
+        }
+
+        private static void RequireArray<T>(T[] values, string parameterName)
+        {
+            if (values is null)
+            {
+                throw new ArgumentNullException(parameterName, "El generador de pedidos no admite arreglos nulos.");
+            }
+        }
+
+        private Order CreateOrder(int index, Customer[] customers)
+        {
+            return new Order
+            {
+                Id = $"PED-{index + 1:0000}",
+                Customer = customers[random.Next(customers.Length)],
+                ServiceLevel = NextServiceLevel(),
+                ArrivalSequence = index + 1
+            };
         }
 
         private ServiceLevel NextServiceLevel()

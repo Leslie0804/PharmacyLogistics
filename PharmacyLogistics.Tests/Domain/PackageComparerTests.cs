@@ -165,24 +165,28 @@ namespace PharmacyLogistics.Tests.Domain
 
         private static Package CreatePackage(PackageSpec spec)
         {
-            var node = new DistributionNode
-            {
-                Id = "DOM-01",
-                Name = "Domicilio de prueba",
-                NodeType = NodeType.DeliveryAddress,
-                PostalCode = spec.PostalCode,
-                X = 10,
-                Y = 20
-            };
             var order = new Order
             {
                 Id = $"PED-{spec.TrackingNumber}",
-                Customer = new Customer("CLI-01", "Cliente de prueba", node),
+                Customer = new Customer("CLI-01", "Cliente de prueba", CreateDeliveryNode(spec.PostalCode)),
                 ServiceLevel = spec.ServiceLevel,
                 ArrivalSequence = 1
             };
             order.AddLine(new OrderLine(TestEntities.CreateMedicine("MED-X", spec.StorageType, spec.WeightKg), 1));
             return new Package(spec.TrackingNumber, order);
+        }
+
+        private static DistributionNode CreateDeliveryNode(string postalCode)
+        {
+            return new DistributionNode
+            {
+                Id = "DOM-01",
+                Name = "Domicilio de prueba",
+                NodeType = NodeType.DeliveryAddress,
+                PostalCode = postalCode,
+                X = 10,
+                Y = 20
+            };
         }
     }
 }

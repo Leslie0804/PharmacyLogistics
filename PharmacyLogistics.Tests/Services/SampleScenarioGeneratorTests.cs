@@ -17,6 +17,19 @@ namespace PharmacyLogistics.Tests.Services
             Assert.Equal(DescribeOrders(Scenario), DescribeOrders(other));
         }
 
+        // Auditoría de la Fase 7: los generadores validan sus arreglos de entrada.
+        [Fact]
+        public void Generators_NullArrays_ThrowArgumentNullException()
+        {
+            var orderGenerator = new CustomerOrderGenerator(new Random(1));
+
+            Assert.Throws<ArgumentNullException>(() => orderGenerator.CreateCustomers(null!));
+            Assert.Throws<ArgumentNullException>(() => orderGenerator.CreateOrders(null!, Scenario.Medicines));
+            Assert.Throws<ArgumentNullException>(() => orderGenerator.CreateOrders(Scenario.Customers, null!));
+            Assert.Throws<ArgumentNullException>(() => CustomerOrderGenerator.CreatePackages(null!));
+            Assert.Throws<ArgumentNullException>(() => new LogisticsNetworkGenerator(new Random(1)).CreateEdges(null!));
+        }
+
         [Fact]
         public void Network_HasOneWarehouseNineCentersAndFiftyAddresses()
         {

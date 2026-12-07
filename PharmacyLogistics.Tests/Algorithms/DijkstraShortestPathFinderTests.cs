@@ -119,7 +119,13 @@ namespace PharmacyLogistics.Tests.Algorithms
 
             ShortestPathTraceStep<string> staleB = trace[12];
             Assert.Equal(("B", 4.0), (staleB.Vertex, staleB.VertexDistance));
-            int[] stepNumbers = StepNumbersOf(trace);
+        }
+
+        [Fact]
+        public void VerificationTrace_StepNumbersAreConsecutiveFromOne()
+        {
+            int[] stepNumbers = StepNumbersOf(ComputeFromA().GetTrace());
+
             for (int index = 0; index < stepNumbers.Length; index++)
             {
                 Assert.Equal(index + 1, stepNumbers[index]);
@@ -190,18 +196,9 @@ namespace PharmacyLogistics.Tests.Algorithms
         public void LongChain_FiveThousandVertices_RecursivePathDoesNotOverflow()
         {
             const int length = 5_000;
-            var graph = GraphTestFactory.CreateWithVertices();
-            for (int index = 0; index < length; index++)
-            {
-                graph.AddVertex($"V{index}");
-                if (index > 0)
-                {
-                    graph.AddEdge($"V{index - 1}", $"V{index}", 1);
-                }
-            }
-
             var finder = CreateFinder();
-            finder.Compute(graph, "V0");
+
+            finder.Compute(CreateChain(length), "V0");
             string[] path = finder.GetPath($"V{length - 1}");
 
             Assert.Equal(length, path.Length);
@@ -213,14 +210,67 @@ namespace PharmacyLogistics.Tests.Algorithms
         public void RandomGraph_MatchesReferenceAndEveryPathIsConsistent()
         {
             const int vertexCount = 200;
-            var random = new Random(2026);
-            var graph = GraphTestFactory.CreateWithVertices();
-            var weights = new double[vertexCount, vertexCount];
-            for (int index = 0; index < vertexCount; index++)
+            double[,] weights = CreateRandomWeights(vertexCount, new Random(2026));
+            var reference = new ReferenceCase(weights, ReferenceShortestPaths.Distances(weights, 0));
+            var finder = CreateFinder();
+
+            finder.Compute(CreateGraph(weights), "V0");
+
+            for (int target = 0; target < vertexCount; target++)
             {
-                graph.AddVertex($"V{index}");
+                AssertMatchesReference(finder, reference, target);
+            }
+        }
+
+        // Pesos de la matriz de referencia y las distancias que calculó el Dijkstra de referencia O(V²).
+        private sealed record ReferenceCase(double[,] Weights, double[] Distances);
+
+        private static void AssertMatchesReference(
+            DijkstraShortestPathFinder<string> finder, ReferenceCase reference, int target)
+        {
+            string name = $"V{target}";
+            double expected = reference.Distances[target];
+            Assert.Equal(!double.IsPositiveInfinity(expected), finder.IsReachable(name));
+            if (!finder.TryGetPath(name, out string[]? path))
+            {
+                return;
             }
 
+            Assert.Equal(expected, finder.GetDistance(name));
+            Assert.Equal(expected, SumOfPathWeights(reference.Weights, path));
+        }
+
+        // Suma los pesos de la matriz a lo largo del camino; falla si el camino usa una arista inexistente.
+        private static double SumOfPathWeights(double[,] weights, string[] path)
+        {
+            double total = 0;
+            for (int index = 1; index < path.Length; index++)
+            {
+                double weight = weights[int.Parse(path[index - 1][1..]), int.Parse(path[index][1..])];
+                Assert.True(weight > 0, $"El camino a {path[^1]} usa una arista que no existe.");
+                total += weight;
+            }
+
+            return total;
+        }
+
+        // Cadena V0 – V1 – … – V(length-1) con pesos 1: el camino más largo posible para la reconstrucción recursiva.
+        private static AdjacencyListGraph<string> CreateChain(int length)
+        {
+            var graph = GraphTestFactory.CreateWithVertices("V0");
+            for (int index = 1; index < length; index++)
+            {
+                graph.AddVertex($"V{index}");
+                graph.AddEdge($"V{index - 1}", $"V{index}", 1);
+            }
+
+            return graph;
+        }
+
+        // Hasta 600 aristas aleatorias con pesos de 1 a 20 (0 en la matriz = sin arista); puede quedar no conexo.
+        private static double[,] CreateRandomWeights(int vertexCount, Random random)
+        {
+            var weights = new double[vertexCount, vertexCount];
             for (int edge = 0; edge < 600; edge++)
             {
                 int first = random.Next(vertexCount);
@@ -228,39 +278,39 @@ namespace PharmacyLogistics.Tests.Algorithms
                 if (first != second && weights[first, second] == 0)
                 {
                     weights[first, second] = weights[second, first] = random.Next(1, 21);
-                    graph.AddEdge($"V{first}", $"V{second}", weights[first, second]);
                 }
             }
 
-            var finder = CreateFinder();
-            finder.Compute(graph, "V0");
-            double[] expected = ReferenceShortestPaths.Distances(weights, 0);
-            for (int target = 0; target < vertexCount; target++)
-            {
-                AssertMatchesReference(finder, weights, target, expected[target]);
-            }
+            return weights;
         }
 
-        private static void AssertMatchesReference(
-            DijkstraShortestPathFinder<string> finder, double[,] weights, int target, double expected)
+        private static AdjacencyListGraph<string> CreateGraph(double[,] weights)
         {
-            string name = $"V{target}";
-            Assert.Equal(!double.IsPositiveInfinity(expected), finder.IsReachable(name));
-            if (!finder.TryGetPath(name, out string[]? path))
+            int count = weights.GetLength(0);
+            var graph = GraphTestFactory.CreateWithVertices();
+            for (int index = 0; index < count; index++)
             {
-                return;
+                graph.AddVertex($"V{index}");
             }
 
-            double total = 0;
-            for (int index = 1; index < path.Length; index++)
+            for (int first = 0; first < count; first++)
             {
-                double weight = weights[int.Parse(path[index - 1][1..]), int.Parse(path[index][1..])];
-                Assert.True(weight > 0, $"El camino a {name} usa una arista que no existe.");
-                total += weight;
+                AddEdgesFrom(graph, weights, first);
             }
 
-            Assert.Equal(expected, finder.GetDistance(name));
-            Assert.Equal(expected, total);
+            return graph;
+        }
+
+        // Cada arista se agrega una sola vez (second > first), porque el grafo es no dirigido.
+        private static void AddEdgesFrom(AdjacencyListGraph<string> graph, double[,] weights, int first)
+        {
+            for (int second = first + 1; second < weights.GetLength(0); second++)
+            {
+                if (weights[first, second] > 0)
+                {
+                    graph.AddEdge($"V{first}", $"V{second}", weights[first, second]);
+                }
+            }
         }
 
         private static ShortestPathTraceAction[] ActionsOf(ShortestPathTraceStep<string>[] trace) =>

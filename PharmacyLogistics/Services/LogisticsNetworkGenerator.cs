@@ -25,6 +25,8 @@ namespace PharmacyLogistics.Services
 
         private readonly Random random;
 
+        /// <summary>Crea el generador con la fuente aleatoria del escenario (semilla fija). Tiempo O(1).</summary>
+        /// <exception cref="ArgumentNullException">Si la fuente aleatoria es nula.</exception>
         public LogisticsNetworkGenerator(Random random)
         {
             this.random = random ?? throw new ArgumentNullException(
@@ -53,9 +55,11 @@ namespace PharmacyLogistics.Services
         /// Crea los tramos viales: almacén–centros, anillo de centros, cada domicilio con su centro más
         /// cercano y con su domicilio vecino más cercano. Tiempo O(V²), espacio O(V²) por la matriz de control.
         /// </summary>
+        /// <exception cref="ArgumentNullException">Si los nodos son nulos.</exception>
         public RoadEdge[] CreateEdges(DistributionNode[] nodes)
         {
-            var network = new RoadNetwork(nodes);
+            var network = new RoadNetwork(nodes ?? throw new ArgumentNullException(
+                nameof(nodes), "Se necesitan los nodos para crear los tramos."));
             for (int center = 1; center <= CollectionCenterCount; center++)
             {
                 network.Connect(0, center);

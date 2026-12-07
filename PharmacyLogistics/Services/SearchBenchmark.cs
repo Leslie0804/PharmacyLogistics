@@ -129,10 +129,7 @@ namespace PharmacyLogistics.Services
         private SearchBenchmarkResult Measure(
             ISearchCandidate candidate, SearchWorkload workload, CancellationToken cancellationToken)
         {
-            // Se recolecta la basura que dejó construir las estructuras, para que el GC no interrumpa la medición.
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
+            CollectConstructionGarbage();
             bool verified = RunQueries(candidate, workload);
             double totalMilliseconds = 0;
             long totalComparisons = 0;
@@ -147,6 +144,14 @@ namespace PharmacyLogistics.Services
             }
 
             return CreateResult(candidate, workload, new Measurement(totalMilliseconds, totalComparisons, verified));
+        }
+
+        // Se recolecta la basura que dejó construir las estructuras, para que el GC no interrumpa la medición.
+        private static void CollectConstructionGarbage()
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
         }
 
         private SearchBenchmarkResult CreateResult(

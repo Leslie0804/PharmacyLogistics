@@ -5,6 +5,7 @@ namespace PharmacyLogistics.Domain
     /// </summary>
     public sealed class CapacityExceededException : Exception
     {
+        /// <summary>Crea el error de capacidad excedida con la placa y los kilos pedidos y disponibles.</summary>
         public CapacityExceededException(string plate, double requestedKg, double availableKg)
             : base($"No se puede cargar el vehículo {plate}: el paquete pesa {requestedKg:0.##} kg " +
                    $"y solo quedan {availableKg:0.##} kg disponibles.")

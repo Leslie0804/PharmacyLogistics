@@ -10,6 +10,8 @@ namespace PharmacyLogistics.Services
 
         private readonly Random random;
 
+        /// <summary>Crea el generador con la fuente aleatoria del escenario (semilla fija). Tiempo O(1).</summary>
+        /// <exception cref="ArgumentNullException">Si la fuente aleatoria es nula.</exception>
         public FleetGenerator(Random random)
         {
             this.random = random ?? throw new ArgumentNullException(

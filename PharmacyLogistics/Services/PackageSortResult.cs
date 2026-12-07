@@ -8,6 +8,8 @@ namespace PharmacyLogistics.Services
     {
         private readonly Package[] packages;
 
+        /// <summary>Guarda los paquetes ya ordenados, el criterio y los conteos. Tiempo O(1), espacio O(1).</summary>
+        /// <exception cref="ArgumentNullException">Si los paquetes son nulos.</exception>
         public PackageSortResult(PackageSortCriterion criterion, Package[] packages, SortStatistics statistics)
         {
             this.packages = packages ?? throw new ArgumentNullException(

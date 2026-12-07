@@ -10,12 +10,7 @@ namespace PharmacyLogistics.Tests.Services
     {
         public static int[] Label(DistributionNode[] nodes, RoadEdge[] edges)
         {
-            int[] parent = new int[nodes.Length];
-            for (int i = 0; i < parent.Length; i++)
-            {
-                parent[i] = i;
-            }
-
+            int[] parent = CreateSingletons(nodes.Length);
             foreach (RoadEdge edge in edges)
             {
                 int first = FindRoot(parent, IndexOf(nodes, edge.From));
@@ -30,6 +25,18 @@ namespace PharmacyLogistics.Tests.Services
             }
 
             return labels;
+        }
+
+        // Al inicio cada nodo es su propia componente (su propio padre).
+        private static int[] CreateSingletons(int count)
+        {
+            int[] parent = new int[count];
+            for (int i = 0; i < count; i++)
+            {
+                parent[i] = i;
+            }
+
+            return parent;
         }
 
         private static int FindRoot(int[] parent, int index)

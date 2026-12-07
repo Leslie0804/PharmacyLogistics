@@ -20,6 +20,38 @@ namespace PharmacyLogistics.UI
         private static readonly SearchStructureKind[] SearchKinds =
             [SearchStructureKind.HashTable, SearchStructureKind.BinarySearchTree, SearchStructureKind.Sequential];
 
+        private static readonly ChartLabels SortTimesLabels = new()
+        {
+            Title = "Tiempo medido (mediana) vs c·n·log₂ n ajustada por mínimos cuadrados",
+            XAxisTitle = "n (elementos)",
+            YAxisTitle = "Tiempo (ms)",
+            YScale = ChartScale.Linear
+        };
+
+        private static readonly ChartLabels SortComparisonsLabels = new()
+        {
+            Title = "Comparaciones contadas vs n·log₂ n (sin ajuste)",
+            XAxisTitle = "n (elementos)",
+            YAxisTitle = "Comparaciones",
+            YScale = ChartScale.Linear
+        };
+
+        private static readonly ChartLabels SearchTimesLabels = new()
+        {
+            Title = "Tiempo por búsqueda vs c·f(n) ajustada por mínimos cuadrados (escala logarítmica)",
+            XAxisTitle = "n (claves cargadas)",
+            YAxisTitle = "Microsegundos por búsqueda",
+            YScale = ChartScale.Logarithmic
+        };
+
+        private static readonly ChartLabels SearchComparisonsLabels = new()
+        {
+            Title = "Comparaciones por búsqueda vs f(n) teórica, sin ajuste (escala logarítmica)",
+            XAxisTitle = "n (claves cargadas)",
+            YAxisTitle = "Comparaciones por búsqueda",
+            YScale = ChartScale.Logarithmic
+        };
+
         /// <summary>Función n·log₂ n (vale 0 para n ≤ 1). Tiempo O(1).</summary>
         public static double NLogN(double size) => size <= 1 ? 0 : size * Math.Log2(size);
 
@@ -35,14 +67,7 @@ namespace PharmacyLogistics.UI
                 AddFittedSeries(series, new SeriesPoints(Describe(kind), SeriesColors[index], ToPoints(points)));
             }
 
-            return new ChartDefinition
-            {
-                Title = "Tiempo medido (mediana) vs c·n·log₂ n ajustada por mínimos cuadrados",
-                XAxisTitle = "n (elementos)",
-                YAxisTitle = "Tiempo (ms)",
-                YScale = ChartScale.Linear,
-                Series = series.ToArray()
-            };
+            return CreateChart(SortTimesLabels, series);
         }
 
         /// <summary>Comparaciones contadas por tipo de datos y la función n·log₂ n sin ajuste. Tiempo O(k).</summary>
@@ -60,14 +85,7 @@ namespace PharmacyLogistics.UI
             }
 
             AddReferenceCurve(series, new CurveRange(0, largest));
-            return new ChartDefinition
-            {
-                Title = "Comparaciones contadas vs n·log₂ n (sin ajuste)",
-                XAxisTitle = "n (elementos)",
-                YAxisTitle = "Comparaciones",
-                YScale = ChartScale.Linear,
-                Series = series.ToArray()
-            };
+            return CreateChart(SortComparisonsLabels, series);
         }
 
         /// <summary>
@@ -86,14 +104,7 @@ namespace PharmacyLogistics.UI
                 AddFittedSeries(series, measured);
             }
 
-            return new ChartDefinition
-            {
-                Title = "Tiempo por búsqueda vs c·f(n) ajustada por mínimos cuadrados (escala logarítmica)",
-                XAxisTitle = "n (claves cargadas)",
-                YAxisTitle = "Microsegundos por búsqueda",
-                YScale = ChartScale.Logarithmic,
-                Series = series.ToArray()
-            };
+            return CreateChart(SearchTimesLabels, series);
         }
 
         /// <summary>
@@ -112,12 +123,17 @@ namespace PharmacyLogistics.UI
                 AddUnfittedCurve(series, measured);
             }
 
+            return CreateChart(SearchComparisonsLabels, series);
+        }
+
+        private static ChartDefinition CreateChart(ChartLabels labels, LinkedSequence<ChartSeries> series)
+        {
             return new ChartDefinition
             {
-                Title = "Comparaciones por búsqueda vs f(n) teórica, sin ajuste (escala logarítmica)",
-                XAxisTitle = "n (claves cargadas)",
-                YAxisTitle = "Comparaciones por búsqueda",
-                YScale = ChartScale.Logarithmic,
+                Title = labels.Title,
+                XAxisTitle = labels.XAxisTitle,
+                YAxisTitle = labels.YAxisTitle,
+                YScale = labels.YScale,
                 Series = series.ToArray()
             };
         }
@@ -294,6 +310,18 @@ namespace PharmacyLogistics.UI
             nameof(results), "La gráfica necesita los resultados del benchmark.");
 
         /// <summary>Rango de n en el que se dibuja una curva teórica.</summary>
+        /// <summary>Textos y escala de una gráfica: lo único que cambia entre las cuatro gráficas.</summary>
+        private sealed class ChartLabels
+        {
+            public required string Title { get; init; }
+
+            public required string XAxisTitle { get; init; }
+
+            public required string YAxisTitle { get; init; }
+
+            public required ChartScale YScale { get; init; }
+        }
+
         private readonly record struct CurveRange(double From, double To);
 
         private readonly record struct CurvePoints(double[] X, double[] Y);
