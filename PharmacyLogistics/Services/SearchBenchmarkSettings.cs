@@ -15,6 +15,12 @@ namespace PharmacyLogistics.Services
         /// <summary>Repeticiones medidas (además de una corrida de calentamiento que no cuenta).</summary>
         public int Repetitions { get; init; } = 5;
 
+        /// <summary>
+        /// Tiempo que se busca en un conjunto pequeño con cada estructura antes de medir, para que .NET termine de
+        /// optimizar el código. Las pruebas funcionales, que no miden tiempos, usan cero.
+        /// </summary>
+        public TimeSpan JitWarmUpDuration { get; init; } = TimeSpan.FromSeconds(1);
+
         /// <summary>Semilla fija para que todas las ejecuciones usen los mismos datos.</summary>
         public int Seed { get; init; } = 12345;
     }

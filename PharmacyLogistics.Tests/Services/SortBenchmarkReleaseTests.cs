@@ -23,7 +23,7 @@ namespace PharmacyLogistics.Tests.Services
         public void QuickSort_AllSizesAndDataKinds_AreVerifiedAndGrowLikeNLogN()
         {
             var benchmark = new SortBenchmark(new SortBenchmarkSettings(), new QuickSorter<int>());
-            SortBenchmarkResult[] results = benchmark.Run(new Progress<int>(), CancellationToken.None);
+            SortBenchmarkResult[] results = benchmark.Run(new Progress<SortBenchmarkResult>(), CancellationToken.None);
 
             WriteEnvironment();
             foreach (SortBenchmarkResult result in results)

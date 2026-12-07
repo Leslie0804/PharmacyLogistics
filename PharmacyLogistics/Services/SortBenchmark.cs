@@ -45,12 +45,12 @@ namespace PharmacyLogistics.Services
         /// Ejecuta el benchmark completo. Tiempo O(r · Σ n log n) promedio; espacio O(n) del tamaño mayor.
         /// </summary>
         /// <param name="progress">
-        /// Recibe cuántas mediciones van terminadas (de 1 a <see cref="MeasurementCount"/>).
+        /// Recibe cada resultado en cuanto termina su medición, para mostrarlo sin esperar al final.
         /// </param>
         /// <returns>Tres resultados por tamaño, en el orden aleatorio, ordenado e inverso.</returns>
         /// <exception cref="ArgumentNullException">Si <paramref name="progress"/> es nulo.</exception>
         /// <exception cref="OperationCanceledException">Si se cancela; se revisa antes de cada corrida.</exception>
-        public SortBenchmarkResult[] Run(IProgress<int> progress, CancellationToken cancellationToken)
+        public SortBenchmarkResult[] Run(IProgress<SortBenchmarkResult> progress, CancellationToken cancellationToken)
         {
             if (progress is null)
             {
@@ -64,7 +64,8 @@ namespace PharmacyLogistics.Services
             }
         }
 
-        private SortBenchmarkResult[] MeasureAll(IProgress<int> progress, CancellationToken cancellationToken)
+        private SortBenchmarkResult[] MeasureAll(
+            IProgress<SortBenchmarkResult> progress, CancellationToken cancellationToken)
         {
             var results = new SortBenchmarkResult[MeasurementCount];
             int completed = 0;
@@ -73,8 +74,8 @@ namespace PharmacyLogistics.Services
                 var workload = new SortWorkload(size, settings.Seed);
                 foreach (SortDataKind dataKind in DataKinds)
                 {
-                    results[completed++] = Measure(workload, dataKind, cancellationToken);
-                    progress.Report(completed);
+                    results[completed] = Measure(workload, dataKind, cancellationToken);
+                    progress.Report(results[completed++]);
                 }
             }
 
@@ -179,35 +180,6 @@ namespace PharmacyLogistics.Services
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(value), value, $"El {description} del benchmark debe ser al menos {minimum}.");
-            }
-        }
-
-        /// <summary>
-        /// Sube la prioridad del proceso y del hilo mientras se mide, y la restaura al terminar (aunque se cancele o
-        /// falle). En un procesador híbrido (núcleos de rendimiento y de eficiencia), Windows tiende a dejar los hilos
-        /// de mayor prioridad en los núcleos rápidos; sin esto, un hilo que cambia de núcleo a mitad de la medición
-        /// llegó a tardar el triple.
-        /// </summary>
-        private sealed class MeasurementPriority : IDisposable
-        {
-            private readonly Process process = Process.GetCurrentProcess();
-            private readonly ProcessPriorityClass previousProcessPriority;
-            private readonly ThreadPriority previousThreadPriority = Thread.CurrentThread.Priority;
-
-            private MeasurementPriority()
-            {
-                previousProcessPriority = process.PriorityClass;
-                process.PriorityClass = ProcessPriorityClass.High;
-                Thread.CurrentThread.Priority = ThreadPriority.Highest;
-            }
-
-            public static MeasurementPriority Raise() => new();
-
-            public void Dispose()
-            {
-                Thread.CurrentThread.Priority = previousThreadPriority;
-                process.PriorityClass = previousProcessPriority;
-                process.Dispose();
             }
         }
 

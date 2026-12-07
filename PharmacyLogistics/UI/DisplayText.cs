@@ -67,5 +67,26 @@ namespace PharmacyLogistics.UI
         public static string Describe(DistributionNode node) => $"{node.Id} — {node.Name}";
 
         public static string Describe(RoadEdge road) => $"{road.From.Id} – {road.To.Id} ({road.DistanceKm:0.0} km)";
+
+        public static string Describe(PackageSortCriterion criterion) => criterion switch
+        {
+            PackageSortCriterion.Weight => "Peso (ligero → pesado)",
+            PackageSortCriterion.PostalCode => "Código postal",
+            _ => "Urgencia (Express → Estándar)"
+        };
+
+        public static string Describe(SortDataKind dataKind) => dataKind switch
+        {
+            SortDataKind.Sorted => "Ordenado",
+            SortDataKind.Reversed => "Inverso",
+            _ => "Aleatorio"
+        };
+
+        public static string Describe(SearchStructureKind structure) => structure switch
+        {
+            SearchStructureKind.HashTable => "Tabla hash",
+            SearchStructureKind.BinarySearchTree => "ABB",
+            _ => "Secuencial"
+        };
     }
 }

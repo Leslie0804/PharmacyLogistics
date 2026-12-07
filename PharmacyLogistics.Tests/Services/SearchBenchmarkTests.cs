@@ -9,7 +9,8 @@ namespace PharmacyLogistics.Tests.Services
         {
             Sizes = [200, 1_000],
             QueryCount = 100,
-            Repetitions = 2
+            Repetitions = 2,
+            JitWarmUpDuration = TimeSpan.Zero
         };
 
         [Fact]
@@ -41,6 +42,24 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
+        public void RunWithProgress_ReportsEachResultInOrder()
+        {
+            var progress = new RecordingProgress();
+            var benchmark = new SearchBenchmark(SmallSettings);
+
+            SearchBenchmarkResult[] results = benchmark.Run(progress, CancellationToken.None);
+
+            Assert.Equal(6, benchmark.MeasurementCount);
+            Assert.Equal(results.Length, progress.Count);
+            for (int i = 0; i < results.Length; i++)
+            {
+                Assert.Same(results[i], progress.Reported[i]);
+            }
+
+            Assert.Throws<ArgumentNullException>(() => benchmark.Run(null!, CancellationToken.None));
+        }
+
+        [Fact]
         public void Run_CancelledToken_ThrowsOperationCanceledException()
         {
             using var cancellation = new CancellationTokenSource();
@@ -58,6 +77,16 @@ namespace PharmacyLogistics.Tests.Services
                 () => new SearchBenchmark(new SearchBenchmarkSettings { Sizes = [0] }));
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => new SearchBenchmark(new SearchBenchmarkSettings { Repetitions = 0 }));
+        }
+
+        /// <summary>Guarda los resultados reportados en el mismo hilo, en orden.</summary>
+        private sealed class RecordingProgress : IProgress<SearchBenchmarkResult>
+        {
+            public SearchBenchmarkResult[] Reported { get; } = new SearchBenchmarkResult[6];
+
+            public int Count { get; private set; }
+
+            public void Report(SearchBenchmarkResult value) => Reported[Count++] = value;
         }
     }
 }

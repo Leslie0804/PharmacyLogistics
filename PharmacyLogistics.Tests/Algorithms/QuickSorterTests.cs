@@ -11,14 +11,17 @@ namespace PharmacyLogistics.Tests.Algorithms
 
         private readonly QuickSorter<int> sorter = new();
 
+        // Los conteos coinciden con la prueba de escritorio de docs/fase-6-ordenamiento-y-benchmarks.md (sección 3.3).
         [Fact]
         public void VerificationValues_FiveElements_AreSorted()
         {
             int[] items = [5, 1, 4, 2, 3];
 
-            sorter.Sort(items, Ascending);
+            SortStatistics statistics = sorter.Sort(items, Ascending);
 
             Assert.Equal([1, 2, 3, 4, 5], items);
+            Assert.Equal(16, statistics.Comparisons);
+            Assert.Equal(6, statistics.Swaps);
         }
 
         [Fact]

@@ -73,16 +73,16 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
-        public void Run_ReportsProgressOncePerMeasurement()
+        public void Run_ReportsEachResultAsSoonAsItIsMeasured()
         {
             var progress = new RecordingProgress();
             var benchmark = new SortBenchmark(SmallSettings, new QuickSorter<int>());
 
-            benchmark.Run(progress, CancellationToken.None);
+            SortBenchmarkResult[] results = benchmark.Run(progress, CancellationToken.None);
 
             Assert.Equal(6, benchmark.MeasurementCount);
             Assert.Equal(6, progress.ReportCount);
-            Assert.Equal(6, progress.LastValue);
+            Assert.Same(results[^1], progress.LastResult);
         }
 
         // Un "ordenamiento" que no hace nada solo acierta cuando los datos ya venían ordenados.
@@ -138,16 +138,16 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         /// <summary>Guarda los avances en el mismo hilo (Progress&lt;T&gt; los enviaría a otro hilo).</summary>
-        private sealed class RecordingProgress : IProgress<int>
+        private sealed class RecordingProgress : IProgress<SortBenchmarkResult>
         {
             public int ReportCount { get; private set; }
 
-            public int LastValue { get; private set; }
+            public SortBenchmarkResult? LastResult { get; private set; }
 
-            public void Report(int value)
+            public void Report(SortBenchmarkResult value)
             {
                 ReportCount++;
-                LastValue = value;
+                LastResult = value;
             }
         }
 

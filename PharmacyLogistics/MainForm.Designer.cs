@@ -28,6 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             tabMain = new TabControl();
             tabOrdersDispatch = new TabPage();
             grpPending = new GroupBox();
@@ -163,6 +165,40 @@
             lblSelectedRoad = new Label();
             lblRouteSummary = new Label();
             tabSortingBenchmarks = new TabPage();
+            splCharts = new SplitContainer();
+            pnlTimeChart = new PharmacyLogistics.UI.ComplexityChartPanel();
+            pnlOperationsChart = new PharmacyLogistics.UI.ComplexityChartPanel();
+            tabSortingDetails = new TabControl();
+            tabSortedPackages = new TabPage();
+            dgvSortedPackages = new DataGridView();
+            colSortedPosition = new DataGridViewTextBoxColumn();
+            colSortedTracking = new DataGridViewTextBoxColumn();
+            colSortedUrgency = new DataGridViewTextBoxColumn();
+            colSortedWeight = new DataGridViewTextBoxColumn();
+            colSortedPostalCode = new DataGridViewTextBoxColumn();
+            colSortedDestination = new DataGridViewTextBoxColumn();
+            tabBenchmarkResults = new TabPage();
+            dgvBenchmarkResults = new DataGridView();
+            colResultAlgorithm = new DataGridViewTextBoxColumn();
+            colResultSize = new DataGridViewTextBoxColumn();
+            colResultDataKind = new DataGridViewTextBoxColumn();
+            colResultTime = new DataGridViewTextBoxColumn();
+            colResultComparisons = new DataGridViewTextBoxColumn();
+            colResultSwaps = new DataGridViewTextBoxColumn();
+            colResultComplexity = new DataGridViewTextBoxColumn();
+            colResultVerified = new DataGridViewTextBoxColumn();
+            pnlSortingControls = new Panel();
+            lblSortCriterion = new Label();
+            cmbSortCriterion = new ComboBox();
+            btnSortPackages = new Button();
+            lblSortSummary = new Label();
+            lblBenchmarkKind = new Label();
+            rdbSortingBenchmark = new RadioButton();
+            rdbSearchBenchmark = new RadioButton();
+            btnStartBenchmark = new Button();
+            btnCancelBenchmark = new Button();
+            prgBenchmark = new ProgressBar();
+            lblBenchmarkStatus = new Label();
             lblScenarioSummary = new Label();
             tabMain.SuspendLayout();
             tabOrdersDispatch.SuspendLayout();
@@ -200,6 +236,17 @@
             pnlRoadClosureActions.SuspendLayout();
             pnlRouteControls.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trkAnimationSpeed).BeginInit();
+            tabSortingBenchmarks.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)splCharts).BeginInit();
+            splCharts.Panel1.SuspendLayout();
+            splCharts.Panel2.SuspendLayout();
+            splCharts.SuspendLayout();
+            tabSortingDetails.SuspendLayout();
+            tabSortedPackages.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvSortedPackages).BeginInit();
+            tabBenchmarkResults.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvBenchmarkResults).BeginInit();
+            pnlSortingControls.SuspendLayout();
             SuspendLayout();
             //
             // tabMain
@@ -1535,6 +1582,9 @@
             //
             // tabSortingBenchmarks
             //
+            tabSortingBenchmarks.Controls.Add(splCharts);
+            tabSortingBenchmarks.Controls.Add(tabSortingDetails);
+            tabSortingBenchmarks.Controls.Add(pnlSortingControls);
             tabSortingBenchmarks.Location = new Point(4, 24);
             tabSortingBenchmarks.Name = "tabSortingBenchmarks";
             tabSortingBenchmarks.Padding = new Padding(3);
@@ -1542,6 +1592,348 @@
             tabSortingBenchmarks.TabIndex = 3;
             tabSortingBenchmarks.Text = "Ordenamiento y Benchmarks";
             tabSortingBenchmarks.UseVisualStyleBackColor = true;
+            //
+            // splCharts
+            //
+            splCharts.Dock = DockStyle.Fill;
+            splCharts.Location = new Point(623, 79);
+            splCharts.Name = "splCharts";
+            splCharts.Orientation = Orientation.Horizontal;
+            //
+            // splCharts.Panel1
+            //
+            splCharts.Panel1.Controls.Add(pnlTimeChart);
+            //
+            // splCharts.Panel2
+            //
+            splCharts.Panel2.Controls.Add(pnlOperationsChart);
+            splCharts.Size = new Size(566, 612);
+            splCharts.SplitterDistance = 304;
+            splCharts.TabIndex = 2;
+            //
+            // pnlTimeChart
+            //
+            pnlTimeChart.BackColor = Color.White;
+            pnlTimeChart.BorderStyle = BorderStyle.FixedSingle;
+            pnlTimeChart.Dock = DockStyle.Fill;
+            pnlTimeChart.Location = new Point(0, 0);
+            pnlTimeChart.Name = "pnlTimeChart";
+            pnlTimeChart.Size = new Size(566, 304);
+            pnlTimeChart.TabIndex = 0;
+            //
+            // pnlOperationsChart
+            //
+            pnlOperationsChart.BackColor = Color.White;
+            pnlOperationsChart.BorderStyle = BorderStyle.FixedSingle;
+            pnlOperationsChart.Dock = DockStyle.Fill;
+            pnlOperationsChart.Location = new Point(0, 0);
+            pnlOperationsChart.Name = "pnlOperationsChart";
+            pnlOperationsChart.Size = new Size(566, 304);
+            pnlOperationsChart.TabIndex = 0;
+            //
+            // tabSortingDetails
+            //
+            tabSortingDetails.Controls.Add(tabSortedPackages);
+            tabSortingDetails.Controls.Add(tabBenchmarkResults);
+            tabSortingDetails.Dock = DockStyle.Left;
+            tabSortingDetails.Location = new Point(3, 79);
+            tabSortingDetails.Name = "tabSortingDetails";
+            tabSortingDetails.SelectedIndex = 0;
+            tabSortingDetails.Size = new Size(620, 612);
+            tabSortingDetails.TabIndex = 1;
+            //
+            // tabSortedPackages
+            //
+            tabSortedPackages.Controls.Add(dgvSortedPackages);
+            tabSortedPackages.Location = new Point(4, 24);
+            tabSortedPackages.Name = "tabSortedPackages";
+            tabSortedPackages.Padding = new Padding(3);
+            tabSortedPackages.Size = new Size(612, 584);
+            tabSortedPackages.TabIndex = 0;
+            tabSortedPackages.Text = "Paquetes ordenados";
+            tabSortedPackages.UseVisualStyleBackColor = true;
+            //
+            // dgvSortedPackages
+            //
+            dgvSortedPackages.AllowUserToAddRows = false;
+            dgvSortedPackages.AllowUserToDeleteRows = false;
+            dgvSortedPackages.AllowUserToResizeRows = false;
+            dgvSortedPackages.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvSortedPackages.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvSortedPackages.Columns.AddRange(new DataGridViewColumn[] { colSortedPosition, colSortedTracking, colSortedUrgency, colSortedWeight, colSortedPostalCode, colSortedDestination });
+            dgvSortedPackages.Dock = DockStyle.Fill;
+            dgvSortedPackages.Location = new Point(3, 3);
+            dgvSortedPackages.MultiSelect = false;
+            dgvSortedPackages.Name = "dgvSortedPackages";
+            dgvSortedPackages.ReadOnly = true;
+            dgvSortedPackages.RowHeadersVisible = false;
+            dgvSortedPackages.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvSortedPackages.Size = new Size(606, 578);
+            dgvSortedPackages.TabIndex = 0;
+            //
+            // colSortedPosition
+            //
+            colSortedPosition.FillWeight = 30F;
+            colSortedPosition.HeaderText = "#";
+            colSortedPosition.Name = "colSortedPosition";
+            colSortedPosition.ReadOnly = true;
+            //
+            // colSortedTracking
+            //
+            colSortedTracking.FillWeight = 85F;
+            colSortedTracking.HeaderText = "Guía";
+            colSortedTracking.Name = "colSortedTracking";
+            colSortedTracking.ReadOnly = true;
+            //
+            // colSortedUrgency
+            //
+            colSortedUrgency.FillWeight = 80F;
+            colSortedUrgency.HeaderText = "Urgencia";
+            colSortedUrgency.Name = "colSortedUrgency";
+            colSortedUrgency.ReadOnly = true;
+            //
+            // colSortedWeight
+            //
+            colSortedWeight.FillWeight = 60F;
+            colSortedWeight.HeaderText = "Peso (kg)";
+            colSortedWeight.Name = "colSortedWeight";
+            colSortedWeight.ReadOnly = true;
+            //
+            // colSortedPostalCode
+            //
+            colSortedPostalCode.FillWeight = 55F;
+            colSortedPostalCode.HeaderText = "C.P.";
+            colSortedPostalCode.Name = "colSortedPostalCode";
+            colSortedPostalCode.ReadOnly = true;
+            //
+            // colSortedDestination
+            //
+            colSortedDestination.FillWeight = 65F;
+            colSortedDestination.HeaderText = "Destino";
+            colSortedDestination.Name = "colSortedDestination";
+            colSortedDestination.ReadOnly = true;
+            //
+            // tabBenchmarkResults
+            //
+            tabBenchmarkResults.Controls.Add(dgvBenchmarkResults);
+            tabBenchmarkResults.Location = new Point(4, 24);
+            tabBenchmarkResults.Name = "tabBenchmarkResults";
+            tabBenchmarkResults.Padding = new Padding(3);
+            tabBenchmarkResults.Size = new Size(612, 584);
+            tabBenchmarkResults.TabIndex = 1;
+            tabBenchmarkResults.Text = "Resultados del benchmark";
+            tabBenchmarkResults.UseVisualStyleBackColor = true;
+            //
+            // dgvBenchmarkResults
+            //
+            dgvBenchmarkResults.AllowUserToAddRows = false;
+            dgvBenchmarkResults.AllowUserToDeleteRows = false;
+            dgvBenchmarkResults.AllowUserToResizeRows = false;
+            dgvBenchmarkResults.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvBenchmarkResults.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            dgvBenchmarkResults.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvBenchmarkResults.Columns.AddRange(new DataGridViewColumn[] { colResultAlgorithm, colResultSize, colResultDataKind, colResultTime, colResultComparisons, colResultSwaps, colResultComplexity, colResultVerified });
+            dgvBenchmarkResults.Dock = DockStyle.Fill;
+            dgvBenchmarkResults.Location = new Point(3, 3);
+            dgvBenchmarkResults.MultiSelect = false;
+            dgvBenchmarkResults.Name = "dgvBenchmarkResults";
+            dgvBenchmarkResults.ReadOnly = true;
+            dgvBenchmarkResults.RowHeadersVisible = false;
+            dgvBenchmarkResults.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvBenchmarkResults.Size = new Size(606, 578);
+            dgvBenchmarkResults.TabIndex = 0;
+            //
+            // colResultAlgorithm
+            //
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            colResultAlgorithm.DefaultCellStyle = dataGridViewCellStyle1;
+            colResultAlgorithm.FillWeight = 120F;
+            colResultAlgorithm.HeaderText = "Algoritmo / estructura";
+            colResultAlgorithm.Name = "colResultAlgorithm";
+            colResultAlgorithm.ReadOnly = true;
+            //
+            // colResultSize
+            //
+            colResultSize.FillWeight = 55F;
+            colResultSize.HeaderText = "n";
+            colResultSize.Name = "colResultSize";
+            colResultSize.ReadOnly = true;
+            //
+            // colResultDataKind
+            //
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
+            colResultDataKind.DefaultCellStyle = dataGridViewCellStyle2;
+            colResultDataKind.FillWeight = 70F;
+            colResultDataKind.HeaderText = "Datos";
+            colResultDataKind.Name = "colResultDataKind";
+            colResultDataKind.ReadOnly = true;
+            //
+            // colResultTime
+            //
+            colResultTime.FillWeight = 62F;
+            colResultTime.HeaderText = "Mediana (ms)";
+            colResultTime.Name = "colResultTime";
+            colResultTime.ReadOnly = true;
+            //
+            // colResultComparisons
+            //
+            colResultComparisons.FillWeight = 96F;
+            colResultComparisons.HeaderText = "Comparaciones";
+            colResultComparisons.Name = "colResultComparisons";
+            colResultComparisons.ReadOnly = true;
+            //
+            // colResultSwaps
+            //
+            colResultSwaps.FillWeight = 80F;
+            colResultSwaps.HeaderText = "Intercambios";
+            colResultSwaps.Name = "colResultSwaps";
+            colResultSwaps.ReadOnly = true;
+            //
+            // colResultComplexity
+            //
+            colResultComplexity.FillWeight = 75F;
+            colResultComplexity.HeaderText = "Teórica";
+            colResultComplexity.Name = "colResultComplexity";
+            colResultComplexity.ReadOnly = true;
+            //
+            // colResultVerified
+            //
+            colResultVerified.FillWeight = 62F;
+            colResultVerified.HeaderText = "Verificado";
+            colResultVerified.Name = "colResultVerified";
+            colResultVerified.ReadOnly = true;
+            //
+            // pnlSortingControls
+            //
+            pnlSortingControls.Controls.Add(lblSortCriterion);
+            pnlSortingControls.Controls.Add(cmbSortCriterion);
+            pnlSortingControls.Controls.Add(btnSortPackages);
+            pnlSortingControls.Controls.Add(lblSortSummary);
+            pnlSortingControls.Controls.Add(lblBenchmarkKind);
+            pnlSortingControls.Controls.Add(rdbSortingBenchmark);
+            pnlSortingControls.Controls.Add(rdbSearchBenchmark);
+            pnlSortingControls.Controls.Add(btnStartBenchmark);
+            pnlSortingControls.Controls.Add(btnCancelBenchmark);
+            pnlSortingControls.Controls.Add(prgBenchmark);
+            pnlSortingControls.Controls.Add(lblBenchmarkStatus);
+            pnlSortingControls.Dock = DockStyle.Top;
+            pnlSortingControls.Location = new Point(3, 3);
+            pnlSortingControls.Name = "pnlSortingControls";
+            pnlSortingControls.Size = new Size(1186, 76);
+            pnlSortingControls.TabIndex = 0;
+            //
+            // lblSortCriterion
+            //
+            lblSortCriterion.AutoSize = true;
+            lblSortCriterion.Location = new Point(6, 13);
+            lblSortCriterion.Name = "lblSortCriterion";
+            lblSortCriterion.Size = new Size(125, 15);
+            lblSortCriterion.TabIndex = 0;
+            lblSortCriterion.Text = "Ordenar paquetes por:";
+            //
+            // cmbSortCriterion
+            //
+            cmbSortCriterion.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbSortCriterion.FormattingEnabled = true;
+            cmbSortCriterion.Location = new Point(137, 9);
+            cmbSortCriterion.Name = "cmbSortCriterion";
+            cmbSortCriterion.Size = new Size(220, 23);
+            cmbSortCriterion.TabIndex = 1;
+            cmbSortCriterion.Format += cmbSortCriterion_Format;
+            //
+            // btnSortPackages
+            //
+            btnSortPackages.Location = new Point(367, 7);
+            btnSortPackages.Name = "btnSortPackages";
+            btnSortPackages.Size = new Size(130, 28);
+            btnSortPackages.TabIndex = 2;
+            btnSortPackages.Text = "Ordenar paquetes";
+            btnSortPackages.UseVisualStyleBackColor = true;
+            btnSortPackages.Click += btnSortPackages_Click;
+            //
+            // lblSortSummary
+            //
+            lblSortSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblSortSummary.AutoEllipsis = true;
+            lblSortSummary.Location = new Point(505, 7);
+            lblSortSummary.Name = "lblSortSummary";
+            lblSortSummary.Size = new Size(675, 28);
+            lblSortSummary.TabIndex = 3;
+            lblSortSummary.Text = "Elige un criterio y presiona \"Ordenar paquetes\" (QuickSort con mediana de tres).";
+            lblSortSummary.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // lblBenchmarkKind
+            //
+            lblBenchmarkKind.AutoSize = true;
+            lblBenchmarkKind.Location = new Point(6, 49);
+            lblBenchmarkKind.Name = "lblBenchmarkKind";
+            lblBenchmarkKind.Size = new Size(68, 15);
+            lblBenchmarkKind.TabIndex = 4;
+            lblBenchmarkKind.Text = "Benchmark:";
+            //
+            // rdbSortingBenchmark
+            //
+            rdbSortingBenchmark.AutoSize = true;
+            rdbSortingBenchmark.Checked = true;
+            rdbSortingBenchmark.Location = new Point(80, 47);
+            rdbSortingBenchmark.Name = "rdbSortingBenchmark";
+            rdbSortingBenchmark.Size = new Size(98, 19);
+            rdbSortingBenchmark.TabIndex = 5;
+            rdbSortingBenchmark.TabStop = true;
+            rdbSortingBenchmark.Text = "Ordenamiento";
+            rdbSortingBenchmark.UseVisualStyleBackColor = true;
+            rdbSortingBenchmark.CheckedChanged += rdbBenchmarkKind_CheckedChanged;
+            //
+            // rdbSearchBenchmark
+            //
+            rdbSearchBenchmark.AutoSize = true;
+            rdbSearchBenchmark.Location = new Point(184, 47);
+            rdbSearchBenchmark.Name = "rdbSearchBenchmark";
+            rdbSearchBenchmark.Size = new Size(73, 19);
+            rdbSearchBenchmark.TabIndex = 6;
+            rdbSearchBenchmark.Text = "Búsqueda";
+            rdbSearchBenchmark.UseVisualStyleBackColor = true;
+            rdbSearchBenchmark.CheckedChanged += rdbBenchmarkKind_CheckedChanged;
+            //
+            // btnStartBenchmark
+            //
+            btnStartBenchmark.Location = new Point(270, 42);
+            btnStartBenchmark.Name = "btnStartBenchmark";
+            btnStartBenchmark.Size = new Size(130, 28);
+            btnStartBenchmark.TabIndex = 7;
+            btnStartBenchmark.Text = "Iniciar benchmark";
+            btnStartBenchmark.UseVisualStyleBackColor = true;
+            btnStartBenchmark.Click += btnStartBenchmark_Click;
+            //
+            // btnCancelBenchmark
+            //
+            btnCancelBenchmark.Enabled = false;
+            btnCancelBenchmark.Location = new Point(406, 42);
+            btnCancelBenchmark.Name = "btnCancelBenchmark";
+            btnCancelBenchmark.Size = new Size(90, 28);
+            btnCancelBenchmark.TabIndex = 8;
+            btnCancelBenchmark.Text = "Cancelar";
+            btnCancelBenchmark.UseVisualStyleBackColor = true;
+            btnCancelBenchmark.Click += btnCancelBenchmark_Click;
+            //
+            // prgBenchmark
+            //
+            prgBenchmark.Location = new Point(504, 45);
+            prgBenchmark.Name = "prgBenchmark";
+            prgBenchmark.Size = new Size(200, 22);
+            prgBenchmark.TabIndex = 9;
+            //
+            // lblBenchmarkStatus
+            //
+            lblBenchmarkStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblBenchmarkStatus.AutoEllipsis = true;
+            lblBenchmarkStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblBenchmarkStatus.Location = new Point(712, 42);
+            lblBenchmarkStatus.Name = "lblBenchmarkStatus";
+            lblBenchmarkStatus.Size = new Size(468, 28);
+            lblBenchmarkStatus.TabIndex = 10;
+            lblBenchmarkStatus.Text = "10,000 / 50,000 / 100,000 elementos; 5 repeticiones por medición.";
+            lblBenchmarkStatus.TextAlign = ContentAlignment.MiddleLeft;
             //
             // lblScenarioSummary
             //
@@ -1606,6 +1998,18 @@
             pnlRouteControls.ResumeLayout(false);
             pnlRouteControls.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)trkAnimationSpeed).EndInit();
+            tabSortingBenchmarks.ResumeLayout(false);
+            splCharts.Panel1.ResumeLayout(false);
+            splCharts.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)splCharts).EndInit();
+            splCharts.ResumeLayout(false);
+            tabSortingDetails.ResumeLayout(false);
+            tabSortedPackages.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvSortedPackages).EndInit();
+            tabBenchmarkResults.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvBenchmarkResults).EndInit();
+            pnlSortingControls.ResumeLayout(false);
+            pnlSortingControls.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -1747,5 +2151,39 @@
         private Panel pnlRoadClosureActions;
         private Button btnReopenRoad;
         private Button btnReopenAllRoads;
+        private Panel pnlSortingControls;
+        private Label lblSortCriterion;
+        private ComboBox cmbSortCriterion;
+        private Button btnSortPackages;
+        private Label lblSortSummary;
+        private Label lblBenchmarkKind;
+        private RadioButton rdbSortingBenchmark;
+        private RadioButton rdbSearchBenchmark;
+        private Button btnStartBenchmark;
+        private Button btnCancelBenchmark;
+        private ProgressBar prgBenchmark;
+        private Label lblBenchmarkStatus;
+        private TabControl tabSortingDetails;
+        private TabPage tabSortedPackages;
+        private DataGridView dgvSortedPackages;
+        private DataGridViewTextBoxColumn colSortedPosition;
+        private DataGridViewTextBoxColumn colSortedTracking;
+        private DataGridViewTextBoxColumn colSortedUrgency;
+        private DataGridViewTextBoxColumn colSortedWeight;
+        private DataGridViewTextBoxColumn colSortedPostalCode;
+        private DataGridViewTextBoxColumn colSortedDestination;
+        private TabPage tabBenchmarkResults;
+        private DataGridView dgvBenchmarkResults;
+        private DataGridViewTextBoxColumn colResultAlgorithm;
+        private DataGridViewTextBoxColumn colResultSize;
+        private DataGridViewTextBoxColumn colResultDataKind;
+        private DataGridViewTextBoxColumn colResultTime;
+        private DataGridViewTextBoxColumn colResultComparisons;
+        private DataGridViewTextBoxColumn colResultSwaps;
+        private DataGridViewTextBoxColumn colResultComplexity;
+        private DataGridViewTextBoxColumn colResultVerified;
+        private SplitContainer splCharts;
+        private PharmacyLogistics.UI.ComplexityChartPanel pnlTimeChart;
+        private PharmacyLogistics.UI.ComplexityChartPanel pnlOperationsChart;
     }
 }

@@ -12,7 +12,6 @@ namespace PharmacyLogistics.Services
     public sealed class SearchBenchmark
     {
         private const int WarmUpSize = 1_000;
-        private static readonly TimeSpan WarmUpDuration = TimeSpan.FromMilliseconds(250);
 
         private readonly SearchBenchmarkSettings settings;
 
@@ -39,32 +38,77 @@ namespace PharmacyLogistics.Services
         /// <exception cref="OperationCanceledException">Si se cancela; se revisa entre repeticiones.</exception>
         public SearchBenchmarkResult[] Run(CancellationToken cancellationToken)
         {
-            WarmUpJit(cancellationToken);
-            var results = new SearchBenchmarkResult[settings.Sizes.Length * 3];
+            return Run(new IgnoredProgress(), cancellationToken);
+        }
+
+        /// <summary>Número de resultados que entrega <see cref="Run(CancellationToken)"/>: tamaños × 3.</summary>
+        public int MeasurementCount => settings.Sizes.Length * 3;
+
+        /// <summary>
+        /// Igual que <see cref="Run(CancellationToken)"/>, pero entrega cada resultado en cuanto termina, para que
+        /// la interfaz lo muestre sin esperar al final (y lo conserve si después se cancela).
+        /// </summary>
+        /// <exception cref="ArgumentNullException">Si <paramref name="progress"/> es nulo.</exception>
+        /// <exception cref="OperationCanceledException">Si se cancela; se revisa entre repeticiones.</exception>
+        public SearchBenchmarkResult[] Run(
+            IProgress<SearchBenchmarkResult> progress, CancellationToken cancellationToken)
+        {
+            if (progress is null)
+            {
+                throw new ArgumentNullException(nameof(progress), "El benchmark necesita dónde reportar su avance.");
+            }
+
+            using (MeasurementPriority.Raise())
+            {
+                WarmUpJit(cancellationToken);
+                return MeasureAll(progress, cancellationToken);
+            }
+        }
+
+        private SearchBenchmarkResult[] MeasureAll(
+            IProgress<SearchBenchmarkResult> progress, CancellationToken cancellationToken)
+        {
+            var results = new SearchBenchmarkResult[MeasurementCount];
             int next = 0;
             foreach (int size in settings.Sizes)
             {
                 var workload = new SearchWorkload(size, settings);
                 foreach (ISearchCandidate candidate in CreateCandidates(workload))
                 {
-                    results[next++] = Measure(candidate, workload, cancellationToken);
+                    results[next] = Measure(candidate, workload, cancellationToken);
+                    progress.Report(results[next++]);
                 }
             }
 
             return results;
         }
 
+        /// <summary>Avance que nadie escucha: lo usa la versión sin avance.</summary>
+        private sealed class IgnoredProgress : IProgress<SearchBenchmarkResult>
+        {
+            public void Report(SearchBenchmarkResult value)
+            {
+            }
+        }
+
         // .NET compila primero una versión rápida de generar pero lenta de ejecutar, y la optimiza en segundo
         // plano cuando el método se usa durante un tiempo. Sin este calentamiento, los primeros tamaños se medirían
         // con código sin optimizar. Se busca en un conjunto pequeño durante un tiempo mínimo por estructura.
+        // Fase 6: con 250 ms no alcanzaba (el ABB con 10,000 claves salía 3 veces más lento que con 100,000); por
+        // omisión ahora es 1 s por estructura (SearchBenchmarkSettings.JitWarmUpDuration).
         private void WarmUpJit(CancellationToken cancellationToken)
         {
-            var smallSettings = new SearchBenchmarkSettings { QueryCount = settings.QueryCount, Seed = settings.Seed };
+            var smallSettings = new SearchBenchmarkSettings
+            {
+                QueryCount = settings.QueryCount,
+                Seed = settings.Seed,
+                JitWarmUpDuration = TimeSpan.Zero
+            };
             var workload = new SearchWorkload(WarmUpSize, smallSettings);
             foreach (ISearchCandidate candidate in CreateCandidates(workload))
             {
                 long started = Stopwatch.GetTimestamp();
-                while (Stopwatch.GetElapsedTime(started) < WarmUpDuration)
+                while (Stopwatch.GetElapsedTime(started) < settings.JitWarmUpDuration)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     RunQueries(candidate, workload);

@@ -59,7 +59,7 @@ También puede abrirse `PharmacyLogistics.slnx` en Visual Studio 2026 y ejecutar
 | 3 | Despacho priorizado y auditoría | ✅ | [docs/fase-3-despacho-y-auditoria.md](docs/fase-3-despacho-y-auditoria.md) |
 | 4 | Catálogo e indexación | ✅ | [docs/fase-4-catalogo-e-indexacion.md](docs/fase-4-catalogo-e-indexacion.md) |
 | 5 | Red logística y ruteo | ✅ | [docs/fase-5-red-logistica-y-ruteo.md](docs/fase-5-red-logistica-y-ruteo.md) |
-| 6 | Ordenamiento masivo y benchmarks | ⏳ | — |
+| 6 | Ordenamiento masivo y benchmarks | ✅ | [docs/fase-6-ordenamiento-y-benchmarks.md](docs/fase-6-ordenamiento-y-benchmarks.md) |
 | 7 | Pruebas, refactorización y cierre | ⏳ | — |
 
 Cada fase cerrada se marca en el repositorio con el tag `fase-N`.
