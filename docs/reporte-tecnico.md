@@ -9,7 +9,7 @@ Instrucciones para convertir este documento en el reporte PDF (formato APA 7):
 4. Insertar las imágenes de docs/diagramas/ donde se indica "[Figura: ...]", con número y título arriba (APA) y
    la nota de fuente abajo. Las tablas también llevan número y título arriba.
 5. Referencias con sangría francesa de 1.27 cm y orden alfabético.
-6. Reemplazar los datos de la portada entre corchetes y las marcas [PENDIENTE: corrida final].
+6. Reemplazar los datos entre corchetes: portada, fechas de consulta de las referencias y URL de los anexos.
 7. Guardar como PDF: Archivo > Guardar como > PDF.
 -->
 
@@ -51,8 +51,9 @@ LINQ: cola de prioridad con heap binario, pila enlazada para la auditoría rever
 función hash propia, árbol binario de búsqueda, grafo con lista de adyacencia con el algoritmo de Dijkstra y
 QuickSort con mediana de tres. En los benchmarks con 100,000 elementos, la búsqueda en tabla hash necesitó en
 promedio 1.04 comparaciones, el ABB 19.83 y la búsqueda secuencial 75,074; QuickSort hizo 1.26·n·log₂ n
-comparaciones con datos aleatorios. [PENDIENTE: corrida final — tiempos en milisegundos con la mediana de varias
-corridas.]
+comparaciones con datos aleatorios. En tiempo (mediana de 5 corridas en Release), QuickSort ordenó 100,000 enteros
+aleatorios en 8.2 ms, y una búsqueda tardó 0.029 µs en la tabla hash, 0.160 µs en el ABB y 135.9 µs en forma
+secuencial: la tabla hash fue unas 4,700 veces más rápida.
 
 **Calidad.** La solución tiene 284 pruebas automatizadas (272 unitarias, 9 de integración y 3 de benchmark), todas
 correctas, y una auditoría final de las reglas de Clean Code y de las reglas de estructura de datos del proyecto.
@@ -227,17 +228,40 @@ verificación del resultado en cada corrida; configuración Release.
 | ABB: comparaciones por búsqueda | 16.52 | 19.04 | 19.83 | O(log n) promedio |
 | Secuencial: comparaciones por búsqueda | 7,494 | 37,455 | 75,074 | O(n) |
 
-**Tiempos.** [PENDIENTE: corrida final — tabla con la mediana de varias corridas completas en Release, con el
-equipo preparado (cargador, máximo rendimiento, sin otras aplicaciones).]
+**Tiempos (mediana de 5 corridas completas en Release).** Equipo conectado al cargador, modo de energía "Mejor
+rendimiento" verificado antes y después de cada corrida y sin otras aplicaciones abiertas.
 
-[Figura: tiempo de QuickSort contra c·n·log₂ n — PENDIENTE: corrida final.]
-[Figura: tiempo por búsqueda de tabla hash, ABB y secuencial — PENDIENTE: corrida final.]
+| Medición | n = 10,000 | n = 50,000 | n = 100,000 | Teórica |
+|---|---|---|---|---|
+| QuickSort, datos aleatorios (ms) | 0.694 | 3.765 | 8.236 | O(n log n) |
+| QuickSort, datos ordenados (ms) | 0.176 | 0.877 | 1.814 | O(n log n) |
+| QuickSort, datos inversos (ms) | 0.176 | 0.899 | 1.845 | O(n log n) |
+| Tabla hash (µs por búsqueda) | 0.016 | 0.028 | 0.029 | O(1) promedio |
+| ABB (µs por búsqueda) | 0.075 | 0.128 | 0.160 | O(log n) promedio |
+| Secuencial (µs por búsqueda) | 13.238 | 66.434 | 135.904 | O(n) |
+
+[Figura: `docs/diagramas/fase-7-grafica-quicksort.png` — tiempo de QuickSort contra c·n·log₂ n ajustada por
+mínimos cuadrados.]
+[Figura: `docs/diagramas/fase-7-grafica-busqueda-secuencial.png` — búsqueda secuencial contra c·n.]
+[Figura: `docs/diagramas/fase-7-grafica-busqueda-hash-abb.png` — tabla hash y ABB contra sus curvas teóricas.]
 [Figura: captura de la pestaña, `fase-6-ui-ordenamiento.png` y `fase-6-ui-busqueda.png`.]
 
-**Análisis.** Los conteos crecen exactamente como predice la teoría: de 50,000 a 100,000 elementos, las
-comparaciones de QuickSort se multiplicaron por 2.08–2.12 (teórico 2.13) y las de la búsqueda secuencial por 2.00,
-mientras que las de la tabla hash se mantuvieron cerca de 1. Los tiempos siguen la misma tendencia, con la variación
-propia de un procesador híbrido; ver el análisis del ruido en `docs/fase-7-pruebas-y-cierre.md` §9.
+**Análisis.** Los conteos crecen exactamente como predice la teoría:
+- de 50,000 a 100,000 elementos, las comparaciones de QuickSort se multiplicaron por 2.08–2.12 (teórico 2.13);
+- las de la búsqueda secuencial se multiplicaron por 2.00;
+- las de la tabla hash se mantuvieron cerca de 1.
+
+Los tiempos de QuickSort y de la búsqueda secuencial siguen la teoría casi exactamente: de 50,000 a 100,000, el
+tiempo creció ×2.05–×2.19 (teórico ×2.13 y ×2), y las curvas ajustadas pasan por los puntos medidos.
+
+En la tabla hash y el ABB, el tiempo creció más que los conteos: ×1.8 y ×2.1 de 10,000 a 100,000. Lo más probable
+es que se deba a la memoria caché: con 100,000 elementos las estructuras ya no caben en ella y cada salto entre nodos
+va a la memoria principal. El modelo O() cuenta operaciones, no el costo de cada acceso a memoria.
+
+El modo de energía también afecta mucho: una corrida preliminar en modo de eficiencia energética tardó unas 17 veces
+más en QuickSort, y algunos de sus tiempos bajaban al crecer n. Por eso los tiempos se reportan con la mediana de
+varias corridas y la evidencia principal de complejidad son los conteos. El análisis completo, con mínimos, máximos y
+la variación entre corridas, está en `docs/fase-7-pruebas-y-cierre.md` §9.
 
 ## 3.6 Gestión de memoria
 

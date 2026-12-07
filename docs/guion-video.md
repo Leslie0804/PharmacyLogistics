@@ -164,9 +164,15 @@ el resultado quede ordenado.
 
 Lo más importante son los conteos, porque no dependen de la computadora. QuickSort hace alrededor de 1.26 por
 n log n comparaciones en todos los tamaños: ese cociente constante es la prueba de que es O(n log n). En la búsqueda,
-con 100,000 elementos, la tabla hash hace una comparación, el ABB unas 20 y la búsqueda secuencial 75 mil.
-[PENDIENTE: corrida final — mencionar el tiempo por búsqueda y la gráfica con la mediana de varias corridas.]
-Los tiempos tienen ruido porque mi procesador es híbrido, por eso los reporto con mediana y me apoyo en los conteos."
+con 100,000 elementos, la tabla hash hace una comparación, el ABB unas 20 y la búsqueda secuencial 75 mil. En
+tiempo: una búsqueda tarda 0.03 microsegundos en la tabla hash, 0.16 en el ABB y 136 en forma secuencial; la tabla
+hash es unas 4,700 veces más rápida.
+
+*(Mostrar `fase-7-grafica-quicksort.png`.)* En esta gráfica, los puntos son la mediana de cinco corridas y la línea
+punteada es c por n log n ajustada: pasa prácticamente por los puntos. En la tabla hash y el ABB, el tiempo crece un
+poco más de lo que dice la teoría, aunque las comparaciones no. Lo más probable es que sea la memoria caché: con
+100,000 elementos las estructuras ya no caben en ella. Por eso me apoyo en los conteos, que no dependen de la
+computadora."
 
 ---
 

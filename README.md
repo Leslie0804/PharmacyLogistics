@@ -108,6 +108,18 @@ corridas. Por eso la evidencia principal de complejidad son los conteos de compa
 | Búsqueda en ABB: comparaciones promedio | 16.52 | 19.04 | 19.83 |
 | Búsqueda secuencial: comparaciones promedio | 7,494 | 37,455 | 75,074 |
 
+Tiempos medidos (mediana de 5 corridas completas en Release, modo de energía "Mejor rendimiento", 6 de diciembre de
+2026; detalle en [docs/fase-7-pruebas-y-cierre.md](docs/fase-7-pruebas-y-cierre.md) §9):
+
+| Tiempo medido | n = 10,000 | n = 50,000 | n = 100,000 |
+|---|---|---|---|
+| QuickSort, datos aleatorios (ms) | 0.694 | 3.765 | 8.236 |
+| Búsqueda en tabla hash (µs por búsqueda) | 0.016 | 0.028 | 0.029 |
+| Búsqueda en ABB (µs por búsqueda) | 0.075 | 0.128 | 0.160 |
+| Búsqueda secuencial (µs por búsqueda) | 13.238 | 66.434 | 135.904 |
+
+![QuickSort: tiempo medido contra c·n·log₂ n](docs/diagramas/fase-7-grafica-quicksort.png)
+
 ## Pruebas
 
 284 pruebas: 272 unitarias, 9 de integración sobre el escenario real y 3 de benchmark en Release. Los valores de
@@ -127,7 +139,7 @@ tienen cada uno una prueba `VerificationValues_*`. La matriz completa está en
 | 4 | Catálogo e indexación | ✅ | [docs/fase-4-catalogo-e-indexacion.md](docs/fase-4-catalogo-e-indexacion.md) |
 | 5 | Red logística y ruteo | ✅ | [docs/fase-5-red-logistica-y-ruteo.md](docs/fase-5-red-logistica-y-ruteo.md) |
 | 6 | Ordenamiento masivo y benchmarks | ✅ | [docs/fase-6-ordenamiento-y-benchmarks.md](docs/fase-6-ordenamiento-y-benchmarks.md) |
-| 7 | Pruebas, auditoría y cierre | ⏳ | [docs/fase-7-pruebas-y-cierre.md](docs/fase-7-pruebas-y-cierre.md) |
+| 7 | Pruebas, auditoría y cierre | ✅ | [docs/fase-7-pruebas-y-cierre.md](docs/fase-7-pruebas-y-cierre.md) |
 
 Entregables finales: [reporte técnico](docs/reporte-tecnico.md) (estructura para el PDF) y
 [guion del video](docs/guion-video.md).

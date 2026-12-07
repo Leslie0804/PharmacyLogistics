@@ -1,4 +1,4 @@
-# Fase 7 — Pruebas, auditoría y cierre
+﻿# Fase 7 — Pruebas, auditoría y cierre
 
 **Proyecto:** PharmacyLogistics · **Materias:** Estructura de Datos (AED-1026) e Ingeniería de Software (IFE-1015)
 **Fecha de la corrida documentada:** 6 de diciembre de 2026
@@ -56,7 +56,8 @@ dotnet test PharmacyLogistics.Tests -c Release --filter "Category=Benchmark" --l
 | Corrida | Configuración | Pruebas | Correctas | Con error | Omitidas | Duración |
 |---|---|---|---|---|---|---|
 | Normal (unitarias + integración) | Debug | 284 | **281** | **0** | 3 (benchmarks, por diseño) | 4 s |
-| Benchmarks | Release | 3 | **3** | **0** | 0 | 1 min 27 s |
+| Benchmarks, corrida preliminar (modo "Mejor eficiencia energética") | Release | 3 | **3** | **0** | 0 | 1 min 27 s |
+| Benchmarks, corrida final (5 corridas, modo "Mejor rendimiento") | Release | 15 | **15** | **0** | 0 | 15–19 s por corrida |
 
 `dotnet build`: **0 advertencias, 0 errores**.
 
@@ -99,6 +100,9 @@ La fase indica en qué commit se creó la clase de prueba. La duración es la su
 | 6 | Services | `SortBenchmarkReleaseTests` | Benchmark (Release) | 1 | ✅ 1/1 | 3,315 |
 | 7 | Integration | `EndToEndScenarioTests` | Integración | 9 | ✅ 9/9 | 3,245 |
 | | | **Total** | | **284** | **✅ 284/284** | |
+
+Las duraciones de las tres filas de benchmark son las de la corrida preliminar; los tiempos válidos son los de la
+corrida final (§9).
 
 Pruebas por fase: Fase 2 = 96, Fase 3 = 45, Fase 4 = 47, Fase 5 = 40, Fase 6 = 47, Fase 7 = 9.
 
@@ -180,49 +184,114 @@ lo mismo que ocurre cuando el usuario pulsa "Cancelar" a mitad del benchmark.
 | PM-04 | Cerrar la ventana durante la animación de Dijkstra o durante un benchmark no produce errores | ✅ | Verificado en las fases 5 y 6 (`OnFormClosing` cancela los procesos); el código no cambió en la división |
 | PM-05 | Los archivos parciales aparecen agrupados bajo `MainForm.cs` en el Explorador de soluciones | ⚠️ Pendiente de confirmar | No se modificó el `.csproj`; si no aparecen agrupados, se agrega `DependentUpon` con autorización |
 
-## 9. Benchmarks en Release (corrida del 6 de diciembre de 2026)
+## 9. Benchmarks en Release (corrida final)
 
-Los resultados se copiaron de la salida de las pruebas; no hay valores estimados.
+### 9.1 Condiciones de la medición
 
-### 9.1 QuickSort (mediana de tres), 5 repeticiones por punto
+Fueron 5 corridas completas y consecutivas de las 3 pruebas de benchmark, compiladas una sola vez en Release, el
+6 de diciembre de 2026. Se aseguraron estas condiciones:
 
-| n | Datos | Mediana (ms) | Comparaciones | Intercambios | Comp. / (n log₂ n) | Verificado |
+- equipo conectado al cargador;
+- modo de energía **"Mejor rendimiento"**, verificado con la API de Windows antes y después de cada corrida;
+- programa cerrado y sin otras compilaciones.
+
+Cada valor de las tablas es la **mediana de las 5 corridas** (y cada corrida ya reporta la mediana de sus 5
+repeticiones). Junto a la mediana se dan el mínimo y el máximo entre corridas. Las 15 ejecuciones de prueba pasaron y
+todos los resultados quedaron verificados. Los conteos de comparaciones fueron idénticos en las 5 corridas.
+
+Salida completa: `docs/benchmarks/fase-7-release-5-corridas.txt`.
+
+> **Corrida preliminar descartada como referencia de tiempos.** La corrida del §3 (etapa 7.2) se hizo con Windows
+> en el modo de energía "Mejor eficiencia energética". En ese modo, QuickSort aleatorio con n = 100,000 tardó
+> 142.8 ms; en la corrida final tardó 8.2 ms, unas 17 veces menos. Además, en aquella corrida algunos tiempos
+> *bajaban* al crecer n. Esto muestra cuánto afecta el modo de energía de un procesador híbrido. Los conteos de
+> comparaciones de ambas corridas son idénticos, porque no dependen del equipo.
+
+### 9.2 QuickSort (mediana de tres)
+
+| n | Datos | Mediana (ms) | Mín.–máx. entre corridas (ms) | Comparaciones | Comp. / (n log₂ n) | Verificado |
 |---|---|---|---|---|---|---|
-| 10,000 | Aleatorio | 9.613 | 170,616 | 34,577 | 1.284 | ✅ |
-| 10,000 | Ordenado | 5.245 | 148,745 | 83 | 1.119 | ✅ |
-| 10,000 | Inverso | 5.377 | 148,746 | 5,085 | 1.119 | ✅ |
-| 50,000 | Aleatorio | 50.061 | 1,004,024 | 198,342 | 1.286 | ✅ |
-| 50,000 | Ordenado | 25.468 | 825,507 | 325 | 1.058 | ✅ |
-| 50,000 | Inverso | 39.122 | 825,508 | 25,327 | 1.058 | ✅ |
-| 100,000 | Aleatorio | 142.820 | 2,091,039 | 423,791 | 1.259 | ✅ |
-| 100,000 | Ordenado | 9.885 | 1,751,152 | 666 | 1.054 | ✅ |
-| 100,000 | Inverso | 9.394 | 1,751,153 | 50,668 | 1.054 | ✅ |
+| 10,000 | Aleatorio | 0.694 | 0.683–0.714 | 170,616 | 1.284 | ✅ |
+| 50,000 | Aleatorio | 3.765 | 3.748–3.904 | 1,004,024 | 1.286 | ✅ |
+| 100,000 | Aleatorio | 8.236 | 7.988–8.535 | 2,091,039 | 1.259 | ✅ |
+| 10,000 | Ordenado | 0.176 | 0.175–0.178 | 148,745 | 1.119 | ✅ |
+| 50,000 | Ordenado | 0.877 | 0.864–0.891 | 825,507 | 1.058 | ✅ |
+| 100,000 | Ordenado | 1.814 | 1.734–1.838 | 1,751,152 | 1.054 | ✅ |
+| 10,000 | Inverso | 0.176 | 0.141–0.183 | 148,746 | 1.119 | ✅ |
+| 50,000 | Inverso | 0.899 | 0.894–0.911 | 825,508 | 1.058 | ✅ |
+| 100,000 | Inverso | 1.845 | 1.638–1.892 | 1,751,153 | 1.054 | ✅ |
 
-**Lectura honesta de esta corrida.** Los conteos crecen exactamente como n log n: de 50,000 a 100,000 las
-comparaciones se multiplican por 2.08–2.12, y lo teórico es 2.13. Los tiempos, en cambio, tienen mucho ruido: con
-datos ordenados e inversos, n = 100,000 tardó menos que n = 50,000 (×0.39 y ×0.24). Eso no puede deberse al
-algoritmo, que hizo el doble de comparaciones. Se debe a que el procesador es híbrido (núcleos de alto rendimiento y
-de eficiencia): el sistema operativo puede mover la medición de un tipo de núcleo a otro. Por eso la evidencia de
-complejidad del proyecto son los conteos de comparaciones, y los tiempos se reportan con mediana, mínimo y máximo.
+**Crecimiento teórico contra empírico** (cociente entre tamaños consecutivos):
 
-### 9.2 Búsqueda: tabla hash vs ABB vs secuencial (10,000 búsquedas por repetición, mitad inexistentes)
+| Datos | 10,000 → 50,000: tiempo | n log n teórico | 50,000 → 100,000: tiempo | n log n teórico |
+|---|---|---|---|---|
+| Aleatorio | ×5.42 | ×5.87 | ×2.19 | ×2.13 |
+| Ordenado | ×4.98 | ×5.87 | ×2.07 | ×2.13 |
+| Inverso | ×5.11 | ×5.87 | ×2.05 | ×2.13 |
 
-| n | Estructura | µs por búsqueda | Comparaciones promedio | Teórica | Verificado |
+Ajuste por mínimos cuadrados de t = c·n·log₂ n:
+- aleatorio: c = 4.94 ms por millón de n·log₂ n;
+- ordenado: c = 1.10;
+- inverso: c = 1.12.
+
+La curva ajustada pasa prácticamente por los tres puntos medidos ([Figura: `docs/diagramas/fase-7-grafica-quicksort.png`]).
+
+Con datos aleatorios, QuickSort tarda unas 4.5 veces más que con datos ordenados, aunque solo hace 1.19 veces más
+comparaciones. La diferencia está en los intercambios: 423,791 contra 666 con n = 100,000. La complejidad es la
+misma O(n log n); cambia la constante.
+
+### 9.3 Búsqueda: tabla hash, ABB y secuencial
+
+Se hicieron 10,000 búsquedas por repetición; la mitad de las claves existen y la mitad no.
+
+| n | Estructura | µs por búsqueda (mediana) | Mín.–máx. entre corridas | Comparaciones promedio | Teórica |
 |---|---|---|---|---|---|
-| 10,000 | Tabla hash | 0.443 | 0.92 | O(1) promedio | ✅ |
-| 10,000 | ABB | 0.757 | 16.52 | O(log n) promedio | ✅ |
-| 10,000 | Secuencial | 82.174 | 7,494.38 | O(n) | ✅ |
-| 50,000 | Tabla hash | 0.214 | 1.03 | O(1) promedio | ✅ |
-| 50,000 | ABB | 0.621 | 19.04 | O(log n) promedio | ✅ |
-| 50,000 | Secuencial | 433.447 | 37,454.55 | O(n) | ✅ |
-| 100,000 | Tabla hash | 0.203 | 1.04 | O(1) promedio | ✅ |
-| 100,000 | ABB | 0.983 | 19.83 | O(log n) promedio | ✅ |
-| 100,000 | Secuencial | 869.870 | 75,074.28 | O(n) | ✅ |
+| 10,000 | Tabla hash | 0.016 | 0.016–0.019 | 0.92 | O(1) promedio |
+| 50,000 | Tabla hash | 0.028 | 0.026–0.033 | 1.03 | O(1) promedio |
+| 100,000 | Tabla hash | 0.029 | 0.028–0.032 | 1.04 | O(1) promedio |
+| 10,000 | ABB | 0.075 | 0.073–0.078 | 16.52 | O(log n) promedio |
+| 50,000 | ABB | 0.128 | 0.120–0.136 | 19.04 | O(log n) promedio |
+| 100,000 | ABB | 0.160 | 0.155–0.171 | 19.83 | O(log n) promedio |
+| 10,000 | Secuencial | 13.238 | 12.972–16.920 | 7,494.38 | O(n) |
+| 50,000 | Secuencial | 66.434 | 65.506–84.268 | 37,454.55 | O(n) |
+| 100,000 | Secuencial | 135.904 | 131.772–170.435 | 75,074.28 | O(n) |
 
-Con n = 100,000, la tabla hash fue 4,286 veces más rápida que la búsqueda secuencial y el ABB, 885 veces. La búsqueda
-secuencial crece en proporción a n (×5.3 y ×2.0 en tiempo, ×5.0 y ×2.0 en comparaciones). Las comparaciones de la
-tabla hash se mantienen cerca de 1 y las del ABB crecen poco a poco, como log n.
+Con n = 100,000, la tabla hash fue **4,736 veces** más rápida que la búsqueda secuencial y el ABB **852 veces**
+(medianas de los cocientes de las 5 corridas).
 
+**Búsqueda secuencial.** El tiempo creció ×5.02 y ×2.05, y lo teórico para O(n) es ×5 y ×2. El ajuste t = c·n pasa por
+los tres puntos ([Figura: `docs/diagramas/fase-7-grafica-busqueda-secuencial.png`]).
+
+**Tabla hash y ABB: los tiempos crecen más que la teoría.** Los conteos sí siguen la teoría:
+- en la tabla hash, las comparaciones se mantienen cerca de 1;
+- en el ABB crecen ×1.20 de 10,000 a 100,000, y log₂ n crece ×1.25.
+
+Los tiempos, en cambio, crecen ×1.8 (hash) y ×2.1 (ABB). No es ruido de medición: el rango mínimo–máximo entre
+corridas es estrecho y la tendencia se repite en las 5. La explicación más probable es la **memoria caché** del
+procesador:
+- con 10,000 elementos, la tabla y el árbol caben casi completos en la caché;
+- con 100,000 ya no caben, y cada salto a un nodo (una referencia a otra parte de la memoria) obliga a leer la
+  memoria principal, que es mucho más lenta.
+
+El modelo O() cuenta operaciones, no el costo de cada acceso a memoria; por eso las comparaciones siguen la teoría y
+el tiempo no del todo. No se midieron los fallos de caché directamente, así que esta explicación es una
+interpretación ([Figura: `docs/diagramas/fase-7-grafica-busqueda-hash-abb.png`]). Aun con este efecto, a partir de
+50,000 elementos el tiempo de la tabla hash casi no cambia (×1.04), y ambas estructuras quedan varios órdenes de
+magnitud por debajo de la búsqueda secuencial.
+
+### 9.4 Variación entre corridas
+
+En 12 de los 18 puntos, todas las corridas quedaron a menos de 10 % de la mediana. Las excepciones:
+
+- **Búsqueda secuencial:** en los tres tamaños, una corrida tardó entre 25 % y 28 % más que la mediana.
+- **Tabla hash:** el máximo quedó 19 %, 18 % y 10 % por encima de la mediana (n = 10,000, 50,000 y 100,000). Con
+  tiempos de unas 0.02 µs por búsqueda, cualquier interrupción del sistema pesa mucho en proporción.
+- **QuickSort con datos inversos:** el mínimo quedó 20 % (n = 10,000) y 11 % (n = 100,000) por debajo de la mediana.
+
+Por eso se usa la mediana: un valor extremo en una corrida no la mueve.
+
+Ninguna mediana baja al crecer n. Esta corrida, a diferencia de la preliminar, no presenta tiempos anómalos atribuibles
+al procesador híbrido.
 ## 10. Auditoría del código (etapa 7.1)
 
 ### 10.1 Reglas duras
@@ -293,8 +362,8 @@ Se exportaron de nuevo los PNG modificados y se agregó `fase-7-arquitectura-fin
 | 3 | Todos los valores de la sección 7 se cumplen | ✅ | §5: 14 de 14, cada uno con su prueba `VerificationValues_*` |
 | 4 | Red de ~60 nodos y ~300 medicamentos cargados al abrir el programa | ✅ | IT-01: 60 nodos conexos, 300 medicamentos (210/75/15); el constructor de `MainForm` genera el escenario |
 | 5 | El despacho respeta prioridades; la pila permite revertir operaciones | ✅ | `VerificationValues_EnqueueP1ToP4_DequeuesP2P4P1P3`, `SampleScenario_All80OrdersDispatchInPriorityOrder`, IT-03, IT-04 |
-| 6 | La búsqueda por guía/medicamento funciona y supera a la secuencial en el benchmark | ✅ | IT-02, `MedicineCatalogTests`; §9.2: con 100,000, 1.04 y 19.83 comparaciones contra 75,074 |
+| 6 | La búsqueda por guía/medicamento funciona y supera a la secuencial en el benchmark | ✅ | IT-02, `MedicineCatalogTests`; §9.3: con 100,000, la tabla hash fue 4,736 veces y el ABB 852 veces más rápidos que la búsqueda secuencial (1.04 y 19.83 comparaciones contra 75,074) |
 | 7 | Dijkstra muestra ruta, costo y traza paso a paso; el destino inalcanzable se maneja sin errores | ✅ | `VerificationValues_*` de Dijkstra, IT-06, capturas `fase-5-ui-*.png` |
-| 8 | QuickSort ordena por peso, código postal y urgencia; el benchmark corre con 10,000/50,000/100,000 y se cancela sin congelar la interfaz | ✅ | `PackageSortingServiceTests` (3 criterios), §9.1, IT-08, IT-09; prueba manual de la Fase 6 |
+| 8 | QuickSort ordena por peso, código postal y urgencia; el benchmark corre con 10,000/50,000/100,000 y se cancela sin congelar la interfaz | ✅ | `PackageSortingServiceTests` (3 criterios), §9.2, IT-08, IT-09; prueba manual de la Fase 6 |
 | 9 | Los formularios abren en el diseñador de Visual Studio | ✅ | PM-01, confirmado por el alumno después de dividir `MainForm` |
-| 10 | Los UML coinciden con el código; /docs, README y tags `fase-1` a `fase-7` completos | ⚠️ → ✅ al cerrar | §12 (UML corregidos); `README.md` y `docs/reporte-tecnico.md`; tags `fase-0` a `fase-6` en el remoto; `fase-7` se crea al cerrar la fase, después de la corrida final de benchmarks |
+| 10 | Los UML coinciden con el código; /docs, README y tags `fase-1` a `fase-7` completos | ✅ | §12 (UML corregidos); `README.md`, `docs/reporte-tecnico.md` y `docs/guion-video.md`; tags `fase-0` a `fase-7` en el remoto |
