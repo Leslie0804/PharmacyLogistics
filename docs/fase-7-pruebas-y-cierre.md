@@ -137,15 +137,16 @@ el mismo flujo, igual que la interfaz.
 
 | ID | Prueba | Servicios que combina | Resultado esperado | Resultado |
 |---|---|---|---|---|
-| IT-01 | `AllServices_ShareTheSameScenarioOfTheRequiredSize` | Generador, catálogo, rutas, despacho | 60 nodos en una sola componente conexa; 300 medicamentos (210 ambiente, 75 refrigerados, 15 controlados); 80 pedidos en la cola; 8 vehículos | ✅ |
+| IT-01 | `AllServices_ShareTheSameScenarioOfTheRequiredSize` | Generador, catálogo, rutas, despacho | 17 nodos en una sola componente conexa; 55 medicamentos (35 ambiente, 15 refrigerados, 5 controlados); 80 pedidos en la cola cuando el servicio se crea con los pedidos del escenario; 8 vehículos (valores actualizados en §14) | ✅ |
 | IT-02 | `NewOrder_WithCatalogMedicine_IsTrackedThroughEveryStage` | Catálogo (tabla hash) → despacho → seguimiento | La guía PL-000081 se rastrea como "en recepción", "en cola" y "despachado"; el vehículo lleva al menos el peso del paquete; la búsqueda ignora mayúsculas | ✅ |
 | IT-03 | `DispatchOrder_FollowsPriority_AndMatchesTheUrgencySort` | Cola de prioridad + QuickSort por urgencia | Los 20 primeros despachos salen en orden estricto de prioridad y con la misma urgencia que los 20 primeros paquetes ordenados | ✅ |
 | IT-04 | `UndoingEveryOperation_RestoresTheInitialState` | Despacho + pila de auditoría | Registrar, clasificar y despachar 20 (22 operaciones); deshacer todo deja 0 en recepción, 80 en cola, vehículos vacíos y la guía nueva inexistente; deshacer con la pila vacía lanza excepción | ✅ |
 | IT-05 | `RegisteredMedicine_CanBeOrdered_AndRemovingItKeepsTheOrder` | Catálogo (ABB + tabla hash) + despacho | Un medicamento nuevo aparece en el in-order y por código; se puede pedir; darlo de baja no altera el pedido ya registrado | ✅ |
 | IT-06 | `DispatchedPackage_HasARoute_AndClosingItsRoadsLeavesItUnreachable` | Despacho + rutas (Dijkstra) | Hay ruta del almacén al destino del primer paquete despachado; al cerrar todos sus tramos el resultado es "sin ruta" (sin excepción); al reabrir vuelve la misma distancia | ✅ |
-| IT-07 | `EveryNode_IsReachableFromTheWarehouse` | Rutas | Los 60 nodos tienen ruta desde ALM-00 | ✅ |
+| IT-07 | `EveryNode_IsReachableFromTheWarehouse` | Rutas | Los 17 nodos tienen ruta desde ALM-00 | ✅ |
 | IT-08 | `SortBenchmark_SmallRun_IsVerified_AndCanBeCancelledMidway` | Motor de benchmark + QuickSort | Todos los resultados verificados; al cancelar tras el 2.º resultado se lanza `OperationCanceledException` y se conservan los 2 ya medidos | ✅ |
 | IT-09 | `SearchBenchmark_SmallRun_IsVerified_AndCanBeCancelledMidway` | Motor de benchmark + tabla hash + ABB + secuencial | Igual que IT-08, cancelando tras el 4.º resultado | ✅ |
+| IT-10 | `ProgramStart_EmptyQueue_NewCustomerOrderIsDispatched` | Registro de clientes + despacho (como arranca la interfaz) | Cola y buffer vacíos con 15 clientes; el cliente nuevo es CLI-16, su pedido PED-0081 recibe la guía PL-000081 y se despacha | ✅ (agregada en §14) |
 
 La cancelación se prueba con un `IProgress<T>` de prueba que cancela el token al recibir el reporte indicado, que es
 lo mismo que ocurre cuando el usuario pulsa "Cancelar" a mitad del benchmark.
@@ -360,10 +361,69 @@ Se exportaron de nuevo los PNG modificados y se agregó `fase-7-arquitectura-fin
 | 1 | Compila sin errores ni advertencias relevantes y todas las pruebas pasan | ✅ | `dotnet build`: 0 advertencias, 0 errores; `dotnet test`: 281 correctas + 3 benchmarks correctos en Release (§3) |
 | 2 | Búsqueda global sin colecciones ni métodos prohibidos en producción | ✅ | §10.1: 0 coincidencias |
 | 3 | Todos los valores de la sección 7 se cumplen | ✅ | §5: 14 de 14, cada uno con su prueba `VerificationValues_*` |
-| 4 | Red de ~60 nodos y ~300 medicamentos cargados al abrir el programa | ✅ | IT-01: 60 nodos conexos, 300 medicamentos (210/75/15); el constructor de `MainForm` genera el escenario |
+| 4 | Red de 17 nodos, 55 medicamentos y 15 clientes cargados al abrir el programa, con la cola de despacho vacía (criterio actualizado en §14) | ✅ | IT-01: 17 nodos conexos, 55 medicamentos (35/15/5); IT-10: cola vacía y 15 clientes; el constructor de `MainForm` genera el escenario |
 | 5 | El despacho respeta prioridades; la pila permite revertir operaciones | ✅ | `VerificationValues_EnqueueP1ToP4_DequeuesP2P4P1P3`, `SampleScenario_All80OrdersDispatchInPriorityOrder`, IT-03, IT-04 |
 | 6 | La búsqueda por guía/medicamento funciona y supera a la secuencial en el benchmark | ✅ | IT-02, `MedicineCatalogTests`; §9.3: con 100,000, la tabla hash fue 4,736 veces y el ABB 852 veces más rápidos que la búsqueda secuencial (1.04 y 19.83 comparaciones contra 75,074) |
 | 7 | Dijkstra muestra ruta, costo y traza paso a paso; el destino inalcanzable se maneja sin errores | ✅ | `VerificationValues_*` de Dijkstra, IT-06, capturas `fase-5-ui-*.png` |
 | 8 | QuickSort ordena por peso, código postal y urgencia; el benchmark corre con 10,000/50,000/100,000 y se cancela sin congelar la interfaz | ✅ | `PackageSortingServiceTests` (3 criterios), §9.2, IT-08, IT-09; prueba manual de la Fase 6 |
 | 9 | Los formularios abren en el diseñador de Visual Studio | ✅ | PM-01, confirmado por el alumno después de dividir `MainForm` |
 | 10 | Los UML coinciden con el código; /docs, README y tags `fase-1` a `fase-7` completos | ✅ | §12 (UML corregidos); `README.md`, `docs/reporte-tecnico.md` y `docs/guion-video.md`; tags `fase-0` a `fase-7` en el remoto |
+
+## 14. Ajustes posteriores al cierre (6 de diciembre de 2026)
+
+Después de cerrar la Fase 7 se pidieron cuatro cambios para que la demostración sea más clara. Las secciones 3 a 13
+conservan los resultados de la corrida original, salvo las filas IT-01, IT-07, IT-10 y el criterio 4 de §13, que ya
+muestran los valores nuevos.
+
+### 14.1 Cambios
+
+| Pestaña | Antes | Ahora | Dónde está el cambio |
+|---|---|---|---|
+| Pedidos y Despacho | 50 clientes (uno por domicilio); la cola arrancaba con 80 pedidos | 15 clientes repartidos entre los 12 domicilios (varios pueden compartir domicilio); la cola arranca **vacía**; se pueden **agregar clientes** con nombre y domicilio | `CustomerOrderGenerator.CustomerCount`, `DispatchService.CreateWithEmptyQueue`, `CustomerRegistry` (nuevo), grupo `grpNewCustomer` en `MainForm.Designer.cs`, `MainForm.AddCustomer` |
+| Catálogo y Búsqueda | 300 medicamentos: cada nombre genérico × varias presentaciones "caja con N" | 55 medicamentos, uno por nombre genérico: 35 ambiente, 15 refrigerados y 5 controlados | `MedicineCatalogGenerator` (se quitó `PackSizes`) |
+| Rutas | 60 nodos: almacén, 9 centros de acopio (`ACO-01..09`) y 50 domicilios | 17 nodos: almacén, 4 **distribuidoras** (`DIS-01..04`) y 12 domicilios; 28 tramos | `LogisticsNetworkGenerator`, `DisplayText`, leyenda de `NetworkMapPanel` |
+
+**Decisiones de diseño**
+
+- **Los 80 pedidos de ejemplo se conservan en memoria**, pero solo alimentan la pestaña de Ordenamiento (ordenar
+  paquetes por peso, código postal o urgencia). Se descartó guardarlos en un archivo porque las reglas del proyecto
+  exigen datos solo en memoria. Los benchmarks no dependen de ellos: generan sus propios arreglos con semilla 12345.
+- **La numeración continúa después del escenario**: el primer pedido registrado es PED-0081 con la guía PL-000081,
+  para que ninguna guía del despacho coincida con las de la pestaña de Ordenamiento.
+- **El alta de clientes no entra en la pila de auditoría**: la pila sigue registrando solo operaciones de despacho
+  (registrar, clasificar, despachar).
+- **"Distribuidora" es solo el texto visible**: en el código el tipo sigue siendo `NodeType.CollectionCenter`, para
+  no renombrar en cascada clases, pruebas y diagramas.
+- `DistributionNode.SelectByType` filtra nodos por tipo; lo usan el generador de clientes y `CustomerRegistry`, así
+  la lógica no se duplica.
+
+### 14.2 Valores nuevos medidos
+
+| Dato | Valor |
+|---|---|
+| Nodos / tramos de la red | 17 / 28 |
+| Distancia más larga desde ALM-00 | 15.7 km (DOM-05) |
+| Altura del ABB con los 55 medicamentos barajados | 13 (`SampleCatalog_Has55InAlphabeticalOrderAndShallowTree`) |
+| Cubetas de la tabla hash del catálogo | 135 |
+
+### 14.3 Pruebas
+
+Se agregaron 7 pruebas y se ajustaron las que dependían de las cifras anteriores (60 → 17 nodos, 300 → 55
+medicamentos, 50 → 15 clientes, `ACO-03` → `DIS-03`, `DOM-25` → `DOM-07`, `MED-0301` → `MED-0056`).
+
+| Prueba nueva | Qué comprueba |
+|---|---|
+| `CustomerRegistryTests` (4 pruebas) | Carga los clientes y solo los domicilios de entrega; ids consecutivos y domicilio compartido; rechaza nombre vacío, domicilio nulo, el almacén o un domicilio ajeno a la red sin gastar id; escenario nulo |
+| `DispatchServiceTests.CreateWithEmptyQueue_StartsEmpty_AndContinuesNumberingAfterScenario` | Cola vacía, la guía del escenario no existe en el despacho y el primer pedido nuevo continúa la numeración |
+| `SampleScenarioGeneratorTests.Network_DistributorsAreNamedDistribuidora` | Ids `DIS-` y nombres "Distribuidora N" |
+| IT-10 `ProgramStart_EmptyQueue_NewCustomerOrderIsDispatched` | Flujo completo como arranca la interfaz |
+
+Resultado (`dotnet build` y `dotnet test` en Release, porque el ejecutable de Debug estaba abierto): **0 advertencias,
+0 errores; 288 correctas, 0 con error, 3 benchmarks omitidos por diseño (291 en total)**.
+
+### 14.4 Pendiente
+
+- Volver a exportar a PNG los diagramas modificados (`fase-2-clases`, `fase-3-clases` y `fase-7-arquitectura-final`).
+  Los `.puml` ya están actualizados.
+- Las capturas de la interfaz de las fases 5 y 6 (`fase-5-ui-*.png`, `fase-6-ui-*.png`) muestran la red y el
+  catálogo anteriores.

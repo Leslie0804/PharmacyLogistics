@@ -27,6 +27,34 @@ namespace PharmacyLogistics
             }
         }
 
+        private void btnAddCustomer_Click(object? sender, EventArgs e) => RunDispatchAction(AddCustomer);
+
+        private void cmbNewCustomerAddress_Format(object? sender, ListControlConvertEventArgs e)
+        {
+            if (e.ListItem is DistributionNode node)
+            {
+                e.Value = $"{Describe(node)} (C.P. {node.PostalCode})";
+            }
+        }
+
+        private void PrepareCustomerControls()
+        {
+            cmbCustomer.Items.AddRange(customerRegistry.GetCustomers());
+            cmbCustomer.SelectedIndex = 0;
+            cmbNewCustomerAddress.Items.AddRange(customerRegistry.GetDeliveryAddresses());
+            cmbNewCustomerAddress.SelectedIndex = 0;
+        }
+
+        // El cliente nuevo se agrega al final de la lista y queda seleccionado para capturar su pedido.
+        private string AddCustomer()
+        {
+            var address = (DistributionNode)cmbNewCustomerAddress.SelectedItem!;
+            Customer customer = customerRegistry.Register(txtNewCustomerName.Text, address);
+            cmbCustomer.SelectedIndex = cmbCustomer.Items.Add(customer);
+            txtNewCustomerName.Clear();
+            return $"Cliente {customer.Id} — {customer.Name} agregado en {address.Name}.";
+        }
+
         private void cmbMedicine_Format(object? sender, ListControlConvertEventArgs e)
         {
             if (e.ListItem is Medicine medicine)

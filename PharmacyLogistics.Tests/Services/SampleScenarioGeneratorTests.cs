@@ -31,12 +31,22 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
-        public void Network_HasOneWarehouseNineCentersAndFiftyAddresses()
+        public void Network_HasOneWarehouseFourDistributorsAndTwelveAddresses()
         {
-            Assert.Equal(60, Scenario.NodeCount);
+            Assert.Equal(17, Scenario.NodeCount);
             Assert.Equal(1, Scenario.CountNodes(NodeType.CentralWarehouse));
-            Assert.Equal(9, Scenario.CountNodes(NodeType.CollectionCenter));
-            Assert.Equal(50, Scenario.CountNodes(NodeType.DeliveryAddress));
+            Assert.Equal(4, Scenario.CountNodes(NodeType.CollectionCenter));
+            Assert.Equal(12, Scenario.CountNodes(NodeType.DeliveryAddress));
+        }
+
+        [Fact]
+        public void Network_DistributorsAreNamedDistribuidora()
+        {
+            foreach (DistributionNode node in DistributionNode.SelectByType(Scenario.Nodes, NodeType.CollectionCenter))
+            {
+                Assert.StartsWith("DIS-", node.Id);
+                Assert.StartsWith("Distribuidora ", node.Name);
+            }
         }
 
         [Fact]
@@ -67,12 +77,13 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
-        public void Catalog_Has300MedicinesWith70_25_5Distribution()
+        public void Catalog_Has55MedicinesOnePerGenericName()
         {
-            Assert.Equal(300, Scenario.MedicineCount);
-            Assert.Equal(210, Scenario.CountMedicines(StorageType.Ambient));
-            Assert.Equal(75, Scenario.CountMedicines(StorageType.Refrigerated));
-            Assert.Equal(15, Scenario.CountMedicines(StorageType.Controlled));
+            Assert.Equal(55, Scenario.MedicineCount);
+            Assert.Equal(35, Scenario.CountMedicines(StorageType.Ambient));
+            Assert.Equal(15, Scenario.CountMedicines(StorageType.Refrigerated));
+            Assert.Equal(5, Scenario.CountMedicines(StorageType.Controlled));
+            Assert.All(Scenario.Medicines, medicine => Assert.DoesNotContain("caja con", medicine.GenericName));
         }
 
         [Fact]
@@ -120,9 +131,15 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
-        public void Customers_OnePerDeliveryAddress()
+        public void Customers_FifteenCoveringEveryDeliveryAddress()
         {
-            Assert.Equal(50, Scenario.CustomerCount);
+            Customer[] customers = Scenario.Customers;
+            Assert.Equal(15, customers.Length);
+            Assert.All(customers, customer => Assert.Equal(NodeType.DeliveryAddress, customer.DeliveryNode.NodeType));
+            foreach (DistributionNode address in DistributionNode.SelectByType(Scenario.Nodes, NodeType.DeliveryAddress))
+            {
+                Assert.Contains(customers, customer => ReferenceEquals(customer.DeliveryNode, address));
+            }
         }
 
         [Fact]

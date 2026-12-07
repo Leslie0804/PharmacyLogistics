@@ -3,11 +3,12 @@ using PharmacyLogistics.Domain;
 namespace PharmacyLogistics.Services
 {
     /// <summary>
-    /// Genera clientes ficticios (uno por domicilio de entrega), pedidos con 1 a 4 medicamentos distintos
-    /// y un paquete con número de guía único por pedido.
+    /// Genera 15 clientes ficticios repartidos entre los domicilios de entrega, pedidos con 1 a 4 medicamentos
+    /// distintos y un paquete con número de guía único por pedido.
     /// </summary>
     public sealed class CustomerOrderGenerator
     {
+        public const int CustomerCount = 15;
         public const int OrderCount = 80;
 
         // [SUPUESTO] Proporción de pedidos con servicio Express.
@@ -37,20 +38,22 @@ namespace PharmacyLogistics.Services
                 nameof(random), "El generador de pedidos necesita una fuente de números aleatorios.");
         }
 
-        /// <summary>Crea un cliente por cada domicilio de entrega. Tiempo O(V), espacio O(V).</summary>
+        /// <summary>
+        /// Crea 15 clientes: los primeros ocupan un domicilio cada uno (así ningún domicilio queda sin cliente)
+        /// y los restantes comparten un domicilio elegido al azar. Tiempo O(V + c), espacio O(V + c).
+        /// </summary>
         /// <exception cref="ArgumentNullException">Si los nodos son nulos.</exception>
+        /// <exception cref="ArgumentException">Si la red no tiene domicilios de entrega.</exception>
         public Customer[] CreateCustomers(DistributionNode[] nodes)
         {
-            RequireArray(nodes, nameof(nodes));
-            var customers = new Customer[CountDeliveryAddresses(nodes)];
-            int next = 0;
-            foreach (DistributionNode node in nodes)
+            DistributionNode[] addresses = SelectDeliveryAddresses(nodes);
+            var customers = new Customer[CustomerCount];
+            for (int index = 0; index < CustomerCount; index++)
             {
-                if (node.NodeType == NodeType.DeliveryAddress)
-                {
-                    customers[next] = new Customer($"CLI-{next + 1:00}", CreatePersonName(), node);
-                    next++;
-                }
+                DistributionNode address = index < addresses.Length
+                    ? addresses[index]
+                    : addresses[random.Next(addresses.Length)];
+                customers[index] = new Customer($"CLI-{index + 1:00}", CreatePersonName(), address);
             }
 
             return customers;
@@ -136,18 +139,16 @@ namespace PharmacyLogistics.Services
             return false;
         }
 
-        private static int CountDeliveryAddresses(DistributionNode[] nodes)
+        private static DistributionNode[] SelectDeliveryAddresses(DistributionNode[] nodes)
         {
-            int count = 0;
-            foreach (DistributionNode node in nodes)
+            RequireArray(nodes, nameof(nodes));
+            DistributionNode[] addresses = DistributionNode.SelectByType(nodes, NodeType.DeliveryAddress);
+            if (addresses.Length == 0)
             {
-                if (node.NodeType == NodeType.DeliveryAddress)
-                {
-                    count++;
-                }
+                throw new ArgumentException("La red no tiene domicilios de entrega para los clientes.", nameof(nodes));
             }
 
-            return count;
+            return addresses;
         }
 
         private string CreatePersonName()

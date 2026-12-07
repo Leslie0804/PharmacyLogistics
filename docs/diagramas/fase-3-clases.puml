@@ -9,8 +9,10 @@ package "PharmacyLogistics (UI)" {
   class MainForm {
     - scenario : SampleScenario
     - dispatchService : DispatchService
+    - customerRegistry : CustomerRegistry
     - orderDraft : OrderDraft
     - RunDispatchAction(action : Func<string>)
+    - AddCustomer() : string
     - RefreshDispatchView()
   }
 }
@@ -26,6 +28,7 @@ package "PharmacyLogistics.Services" {
     - fleet : Vehicle[]
     + DispatchService(scenario : SampleScenario)
     + DispatchService(scenario : SampleScenario, receptionBuffer : IReceptionBuffer<Order>)
+    + {static} CreateWithEmptyQueue(scenario : SampleScenario) : DispatchService
     + RegisterOrder(customer : Customer, serviceLevel : ServiceLevel, draft : OrderDraft) : Order
     + ClassifyReceived() : int
     + DispatchNext() : DispatchRecord
@@ -38,6 +41,17 @@ package "PharmacyLogistics.Services" {
     ~ WithdrawReceived(order : Order)
     ~ ReturnToReception(orders : Order[])
     ~ ReturnToQueue(record : DispatchRecord)
+  }
+
+  class CustomerRegistry {
+    - customers : LinkedSequence<Customer>
+    - deliveryAddresses : DistributionNode[]
+    - nextCustomerNumber : int
+    + CustomerRegistry(scenario : SampleScenario)
+    + Count : int
+    + Register(name : string, deliveryNode : DistributionNode) : Customer
+    + GetCustomers() : Customer[]
+    + GetDeliveryAddresses() : DistributionNode[]
   }
 
   interface IReversibleOperation {
@@ -132,6 +146,9 @@ package "PharmacyLogistics.DataStructures" {
 
 MainForm --> DispatchService
 MainForm --> OrderDraft
+MainForm --> CustomerRegistry
+CustomerRegistry --> LinkedSequence
+CustomerRegistry ..> SampleScenario : lee
 DispatchService --> IReceptionBuffer
 DispatchService --> IPriorityQueue
 DispatchService --> IStack

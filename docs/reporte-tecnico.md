@@ -37,7 +37,7 @@ Profesor(a): [Profesor(a)]
 PharmacyLogistics es una aplicación de escritorio (C# 14, .NET 10, Windows Forms) que simula la operación logística
 de una cadena de farmacias: recibe pedidos de medicamentos, los despacha según su prioridad en una flota con
 capacidad limitada, permite deshacer operaciones, busca medicamentos y envíos al instante, calcula rutas óptimas en
-una red de 60 nodos y ordena miles de paquetes.
+una red de 17 nodos y ordena miles de paquetes.
 
 **Enfoque de Ingeniería de Software.** El estudio de viabilidad concluyó que el sistema es viable en lo técnico, lo
 operativo, lo económico y, como prototipo con datos ficticios, en lo legal. Con cifras supuestas, la inversión de
@@ -55,7 +55,7 @@ comparaciones con datos aleatorios. En tiempo (mediana de 5 corridas en Release)
 aleatorios en 8.2 ms, y una búsqueda tardó 0.029 µs en la tabla hash, 0.160 µs en el ABB y 135.9 µs en forma
 secuencial: la tabla hash fue unas 4,700 veces más rápida.
 
-**Calidad.** La solución tiene 284 pruebas automatizadas (272 unitarias, 9 de integración y 3 de benchmark), todas
+**Calidad.** La solución tiene 291 pruebas automatizadas (278 unitarias, 10 de integración y 3 de benchmark), todas
 correctas, y una auditoría final de las reglas de Clean Code y de las reglas de estructura de datos del proyecto.
 
 ---
@@ -94,8 +94,9 @@ de medicamentos refrigerados y reenvíos.
 
 ## 1.3 Alcance y limitaciones
 
-Prototipo académico de escritorio con datos ficticios generados en memoria (semilla 2026): 60 nodos, 300
-medicamentos, 80 pedidos y 8 vehículos. No usa base de datos ni archivos, y no está pensado para operar con datos
+Prototipo académico de escritorio con datos ficticios generados en memoria (semilla 2026): 17 nodos (almacén, 4 distribuidoras y
+12 domicilios), 55 medicamentos, 15 clientes, 80 pedidos (solo para la pestaña de Ordenamiento; la cola de despacho
+arranca vacía) y 8 vehículos. No usa base de datos ni archivos, y no está pensado para operar con datos
 reales sin una revisión legal y sanitaria formal.
 
 > Fuente de apoyo: `docs/fase-1-ingenieria-informatica.md` §1.1 y `README.md`.
@@ -168,10 +169,10 @@ CU-07, CU-10).
 ## 2.8 Plan de pruebas y resultados
 
 Incluir los niveles de prueba (unitarias, integración, benchmark y manuales), los criterios de entrada y salida, la
-matriz consolidada (284 de 284 correctas), la tabla de valores de verificación, las pruebas de integración IT-01 a
-IT-09 y la tabla de casos límite.
+matriz consolidada (284 de 284 correctas en la corrida de cierre; 291 en total tras los ajustes de §14), la tabla de
+valores de verificación, las pruebas de integración IT-01 a IT-10 y la tabla de casos límite.
 
-> Fuente: `docs/fase-7-pruebas-y-cierre.md` §2–§8.
+> Fuente: `docs/fase-7-pruebas-y-cierre.md` §2–§8 y §14.
 
 ---
 

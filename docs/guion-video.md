@@ -84,7 +84,8 @@ muestra resultados."
 
 ## Escena 4 — Pedidos y despacho: cola de prioridad y pila (4:15–6:30)
 
-**En pantalla:** pestaña "Pedidos y Despacho". Registrar un pedido Express, clasificar, despachar dos veces,
+**En pantalla:** pestaña "Pedidos y Despacho" (la cola arranca vacía). Agregar un cliente nuevo, registrarle un
+pedido Express y otro Estándar a un cliente existente, clasificar, despachar dos veces,
 mostrar la bitácora, deshacer dos veces. Después, `fase-3-clases.png` o la prueba de escritorio del heap.
 
 **Narración:**
@@ -110,7 +111,7 @@ pueda eliminar."
 un medicamento. Después, la prueba de escritorio de la eliminación en el ABB (`fase-4` §4.3).
 
 **Narración:**
-"El catálogo tiene dos índices sobre los mismos 300 medicamentos. Para buscar por código uso una tabla hash con
+"El catálogo tiene dos índices sobre los mismos 55 medicamentos. Para buscar por código uso una tabla hash con
 encadenamiento: mi función hash polinomial convierte el código en un número y lo reduzco al tamaño del arreglo. Si
 dos claves caen en la misma cubeta, se encadenan en una lista. Cuando el factor de carga pasa de 0.75, el arreglo
 crece al doble más uno y redistribuye todas las claves; así las cadenas se mantienen cortas y buscar es O(1) en
@@ -130,7 +131,7 @@ para que el árbol no se degenere en una lista."
 cerrar todos los tramos de un domicilio para mostrar "sin ruta" y reabrirlos.
 
 **Narración:**
-"La red tiene 60 nodos y la guardo como un grafo no dirigido con listas de adyacencia: cada nodo tiene una lista
+"La red tiene 17 nodos (el almacén, 4 distribuidoras y 12 domicilios) y la guardo como un grafo no dirigido con listas de adyacencia: cada nodo tiene una lista
 enlazada de sus vecinos con la distancia en kilómetros. Ocupa O(V + E) memoria, mucho menos que una matriz.
 
 Dijkstra encuentra la ruta más corta. Empieza con distancia cero en el origen e infinito en los demás; saca del
@@ -178,11 +179,11 @@ computadora."
 
 ## Escena 8 — Pruebas y calidad del código (12:45–14:15)
 
-**En pantalla:** Explorador de pruebas con las 284 pruebas en verde; abrir `VerificationValues_DistancesFromA` y
+**En pantalla:** Explorador de pruebas con las 291 pruebas en verde; abrir `VerificationValues_DistancesFromA` y
 `EndToEndScenarioTests`; mostrar la matriz de `docs/fase-7-pruebas-y-cierre.md`.
 
 **Narración:**
-"El proyecto tiene 284 pruebas automáticas. Las unitarias prueban cada estructura con los valores de verificación;
+"El proyecto tiene 291 pruebas automáticas. Las unitarias prueban cada estructura con los valores de verificación;
 por ejemplo, esta prueba comprueba que desde A las distancias son 0, 3, 2, 8 y 10. Las de integración usan los datos
 reales y combinan servicios: por ejemplo, despacho 20 pedidos, deshago las 22 operaciones con la pila y compruebo
 que el sistema vuelve exactamente al estado inicial.

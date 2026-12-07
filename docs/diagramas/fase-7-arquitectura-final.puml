@@ -10,7 +10,7 @@ package "PharmacyLogistics (WinForms, net10.0-windows)" {
 
   [UI (controles propios GDI+)\nNetworkMapPanel · ComplexityChartPanel\nBenchmarkCharts · ChartDefinition · ChartSeries\nDisplayText · NodeClickedEventArgs · RoadClickedEventArgs] as UI
 
-  [Services\nDispatchService · MedicineCatalog · RoutingService\nPackageSortingService · SortBenchmark · SearchBenchmark\nSampleScenarioGenerator · SampleScenario\nIReversibleOperation (Register/Classify/DispatchOrderOperation)\nRoutePlan · ShipmentReport · MeasurementPriority] as Services
+  [Services\nDispatchService · CustomerRegistry · MedicineCatalog · RoutingService\nPackageSortingService · SortBenchmark · SearchBenchmark\nSampleScenarioGenerator · SampleScenario\nIReversibleOperation (Register/Classify/DispatchOrderOperation)\nRoutePlan · ShipmentReport · MeasurementPriority] as Services
 
   [Domain\nMedicine · Batch · Customer · Order · OrderLine · Package\nDistributionNode · RoadEdge · Vehicle · DomainRules\nOrderDispatchComparer · PackageComparer (Weight/PostalCode/Urgency)] as Domain
 

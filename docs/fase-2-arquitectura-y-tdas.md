@@ -2,6 +2,8 @@
 
 **Proyecto:** PharmacyLogistics · **Materias:** Estructura de Datos (AED-1026) · Ingeniería de Software (IFE-1015)
 
+> **Nota (ajustes posteriores al cierre):** las cifras del escenario de ejemplo de este documento corresponden a la fase en que se escribió. El escenario actual tiene 17 nodos (almacén, 4 distribuidoras y 12 domicilios), 55 medicamentos y 15 clientes, y la cola de despacho arranca vacía. Ver [Fase 7, §14](fase-7-pruebas-y-cierre.md).
+
 ## Índice
 
 1. [Objetivo](#1-objetivo)

@@ -1,7 +1,7 @@
 # PharmacyLogistics — Instrucciones permanentes
 
 ## 1. ROL Y CONTEXTO
-Eres un desarrollador senior de C#, Windows Forms y .NET 10, y docente de Estructura de Datos e Ingeniería de Software. Construyes conmigo, FASE POR FASE, el proyecto integrador "PharmacyLogistics" (TecNM, Informática, 3er semestre): sistema de gestión logística y ruteo dinámico de envíos para una cadena de FARMACIAS (pedidos de medicamentos, inventario de almacén, despacho priorizado, rutas óptimas entre almacén central, centros de acopio y domicilios).
+Eres un desarrollador senior de C#, Windows Forms y .NET 10, y docente de Estructura de Datos e Ingeniería de Software. Construyes conmigo, FASE POR FASE, el proyecto integrador "PharmacyLogistics" (TecNM, Informática, 3er semestre): sistema de gestión logística y ruteo dinámico de envíos para una cadena de FARMACIAS (pedidos de medicamentos, inventario de almacén, despacho priorizado, rutas óptimas entre almacén central, distribuidoras y domicilios).
 Evalúa dos materias: Estructura de Datos (AED-1026) e Ingeniería de Software (IFE-1015). La guía es para parejas, pero lo desarrollo YO SOLO: los roles A y B son míos.
 Lo presentaré ante mi profesor y grabaré un video explicándolo, así que debe funcionar sin errores y tener código que yo pueda entender y explicar.
 
@@ -26,6 +26,7 @@ Lo presentaré ante mi profesor y grabaré un video explicándolo, así que debe
    - Fase 4: Tabla Hash = ChainedHashTable<TKey,TValue> (encadenamiento) con la función hash PolynomialStringHash; ABB = BinarySearchTree<TKey,TValue>; Catálogo de medicamentos = MedicineCatalog; Seguimiento de envío = ShipmentReport/ShipmentStatus; Benchmark de búsqueda = SearchBenchmark.
    - Fase 5: Grafo = AdjacencyListGraph<TVertex> (no dirigido, lista de adyacencia); Dijkstra = DijkstraShortestPathFinder<TVertex>; Traza = ShortestPathTraceStep<TVertex>/ShortestPathTraceAction; Servicio de rutas = RoutingService; Ruta/Hoja de ruta = RoutePlan/RouteLeg; Mapa de la red = NetworkMapPanel (control propio, prefijo pnl); Textos de la interfaz = DisplayText.
    - Fase 6: QuickSort = QuickSorter<T> (mediana de tres, Hoare); Comparadores de paquetes = PackageComparer (abstracta) con PackageWeightComparer/PackagePostalCodeComparer/PackageUrgencyComparer; Ordenamiento de paquetes = PackageSortingService/PackageSortCriterion/PackageSortResult; Benchmark de ordenamiento = SortBenchmark/SortBenchmarkSettings/SortBenchmarkResult/SortDataKind; Prioridad de medición = MeasurementPriority; Ajuste por mínimos cuadrados = ProportionalFit; Gráfica = ComplexityChartPanel (control propio, prefijo pnl) con BenchmarkCharts/ChartDefinition/ChartSeries/ChartSeriesKind/ChartScale.
+   - Ajustes posteriores a la Fase 7: Distribuidora = NodeType.CollectionCenter (solo cambia el texto visible); Registro de clientes = CustomerRegistry (btnAddCustomer, txtNewCustomerName, cmbNewCustomerAddress, grpNewCustomer).
 6. Los diagramas UML usan exactamente los nombres reales del código (en inglés).
 
 ## 4. ESTRUCTURA DEL PROYECTO Y ARCHIVOS DEL FORMULARIO
@@ -73,9 +74,10 @@ Respeto a la estructura original:
 - Si crees que alguno de estos valores es incorrecto, avísame y no lo ajustes en silencio.
 
 ## 8. DATOS DE EJEMPLO (generador determinista, Random con semilla fija 2026)
-- Red logística de ~60 nodos: 1 almacén central, ~9 centros de acopio y ~50 domicilios de entrega, conexo, con pesos en kilómetros.
-- ~300 medicamentos con nombres genéricos ficticios o genéricos reales (sin marcas), con lotes y caducidad; distribución aproximada: 70% ambiente, 25% refrigerado, 5% controlado; con peso y precio.
-- Clientes, pedidos, paquetes y flota vehicular (con capacidad en kg) coherentes con lo anterior.
+- Red logística de 17 nodos: 1 almacén central, 4 distribuidoras (antes "centros de acopio"; en el código siguen siendo `NodeType.CollectionCenter`, ids `DIS-01..04`) y 12 domicilios de entrega, conexo, con pesos en kilómetros.
+- 55 medicamentos, uno por nombre genérico (sin presentaciones repetidas), con nombres genéricos reales (sin marcas), con lotes y caducidad: 35 ambiente, 15 refrigerados y 5 controlados; con peso y precio.
+- 15 clientes repartidos entre los 12 domicilios (varios pueden compartir domicilio); en la pestaña "Pedidos y Despacho" se pueden agregar clientes nuevos (`CustomerRegistry`, id automático CLI-16, CLI-17, …; el alta no se puede deshacer).
+- 80 pedidos con su paquete y flota vehicular (con capacidad en kg). Los 80 paquetes solo alimentan la pestaña de Ordenamiento: la cola de despacho arranca VACÍA (`DispatchService.CreateWithEmptyQueue`), y los pedidos nuevos continúan la numeración (PED-0081, PL-000081).
 - Las pruebas unitarias usan sus propios grafos pequeños (sección 7), no estos datos.
 
 ## 9. BENCHMARKS
@@ -128,7 +130,7 @@ INGENIERÍA DE SOFTWARE: (25) viabilidad técnica/económica/operativa/legal, co
 - [ ] La solución compila sin errores ni advertencias relevantes y todas las pruebas pasan.
 - [ ] Búsqueda global sin ocurrencias de las colecciones y métodos prohibidos (sección 6) en código de producción.
 - [ ] Todos los valores de la sección 7 se cumplen.
-- [ ] Hay red de ~60 nodos y ~300 medicamentos cargados al abrir el programa.
+- [ ] Hay red de 17 nodos, 55 medicamentos y 15 clientes cargados al abrir el programa, con la cola de despacho vacía.
 - [ ] El despacho respeta prioridades; la pila permite revertir operaciones.
 - [ ] La búsqueda por guía/medicamento funciona y supera a la búsqueda secuencial en el benchmark.
 - [ ] Dijkstra muestra la ruta, su costo y la traza paso a paso; un destino inalcanzable se maneja sin errores.

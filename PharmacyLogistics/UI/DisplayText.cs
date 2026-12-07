@@ -45,7 +45,7 @@ namespace PharmacyLogistics.UI
         public static string Describe(NodeType nodeType) => nodeType switch
         {
             NodeType.CentralWarehouse => "Almacén central",
-            NodeType.CollectionCenter => "Centro de acopio",
+            NodeType.CollectionCenter => "Distribuidora",
             _ => "Domicilio"
         };
 

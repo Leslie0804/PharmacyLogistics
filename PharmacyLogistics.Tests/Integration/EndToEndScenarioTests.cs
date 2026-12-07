@@ -28,13 +28,33 @@ namespace PharmacyLogistics.Tests.Integration
             var routing = new RoutingService(scenario);
             var dispatch = new DispatchService(scenario);
 
-            Assert.Equal((60, 60), (scenario.NodeCount, routing.NodeCount));
+            Assert.Equal((17, 17), (scenario.NodeCount, routing.NodeCount));
             Assert.Single(DistinctLabels(ConnectedComponents.Label(scenario.Nodes, scenario.Edges)));
-            Assert.Equal((300, 300), (scenario.MedicineCount, catalog.Count));
-            Assert.Equal(210, scenario.CountMedicines(StorageType.Ambient));
-            Assert.Equal(75, scenario.CountMedicines(StorageType.Refrigerated));
-            Assert.Equal(15, scenario.CountMedicines(StorageType.Controlled));
+            Assert.Equal((55, 55), (scenario.MedicineCount, catalog.Count));
+            Assert.Equal(35, scenario.CountMedicines(StorageType.Ambient));
+            Assert.Equal(15, scenario.CountMedicines(StorageType.Refrigerated));
+            Assert.Equal(5, scenario.CountMedicines(StorageType.Controlled));
             Assert.Equal((80, 80, 8), (dispatch.PendingCount, scenario.PackageCount, scenario.VehicleCount));
+        }
+
+        // Así arranca la interfaz: cola vacía, 15 clientes; un cliente nuevo puede hacer un pedido que recibe la
+        // guía siguiente a las del escenario y se despacha.
+        [Fact]
+        public void ProgramStart_EmptyQueue_NewCustomerOrderIsDispatched()
+        {
+            DispatchService dispatch = DispatchService.CreateWithEmptyQueue(scenario);
+            var customers = new CustomerRegistry(scenario);
+            Assert.Equal((0, 0, 15), (dispatch.PendingCount, dispatch.ReceivedCount, customers.Count));
+
+            Customer customer = customers.Register("Cliente de integración", customers.GetDeliveryAddresses()[0]);
+            var draft = new OrderDraft();
+            draft.AddLine(scenario.Medicines[0], 1);
+            Order order = dispatch.RegisterOrder(customer, ServiceLevel.Standard, draft);
+            dispatch.ClassifyReceived();
+
+            Assert.Equal(("CLI-16", "PED-0081"), (customer.Id, order.Id));
+            Assert.Equal(NewTrackingNumber, dispatch.DispatchNext().Package.TrackingNumber);
+            Assert.Equal(0, dispatch.PendingCount);
         }
 
         // Catálogo → pedido → buffer → cola de prioridad → vehículo, con el seguimiento por guía en cada etapa.

@@ -52,13 +52,29 @@ namespace PharmacyLogistics.Services
 
             reception = receptionBuffer ?? throw new ArgumentNullException(
                 nameof(receptionBuffer), "El servicio de despacho necesita un buffer de recepción.");
-            Order[] initialOrders = scenario.Orders;
-            pending = new BinaryHeapPriorityQueue<Order>(new OrderDispatchComparer(), initialOrders);
+            pending = new BinaryHeapPriorityQueue<Order>(new OrderDispatchComparer(), scenario.Orders);
             fleet = scenario.Vehicles;
             AddPackages(scenario.Packages);
-            nextOrderNumber = initialOrders.Length + 1;
-            nextArrivalSequence = FindHighestArrival(initialOrders) + 1;
-            nextTrackingNumber = scenario.PackageCount + 1;
+            ContinueNumberingAfter(scenario);
+        }
+
+        /// <summary>
+        /// Crea el servicio con la cola de despacho vacía (así arranca el programa): solo toma la flota del
+        /// escenario. Los pedidos del escenario no se cargan, pero la numeración de pedidos y guías continúa
+        /// después de ellos para no repetir las guías que muestra la pestaña de Ordenamiento.
+        /// Tiempo O(n + v), espacio O(v), n = pedidos del escenario, v = vehículos.
+        /// </summary>
+        /// <exception cref="ArgumentNullException">Si el escenario es nulo.</exception>
+        public static DispatchService CreateWithEmptyQueue(SampleScenario scenario)
+        {
+            if (scenario is null)
+            {
+                throw new ArgumentNullException(nameof(scenario), "El servicio de despacho necesita un escenario.");
+            }
+
+            var service = new DispatchService(WithoutOrders(scenario), new DynamicReceptionBuffer<Order>());
+            service.ContinueNumberingAfter(scenario);
+            return service;
         }
 
         public int ReceivedCount => reception.Count;
@@ -383,6 +399,28 @@ namespace PharmacyLogistics.Services
             }
 
             return false;
+        }
+
+        private static SampleScenario WithoutOrders(SampleScenario scenario)
+        {
+            return new SampleScenario
+            {
+                Nodes = scenario.Nodes,
+                Edges = scenario.Edges,
+                Medicines = scenario.Medicines,
+                Customers = scenario.Customers,
+                Orders = [],
+                Packages = [],
+                Vehicles = scenario.Vehicles
+            };
+        }
+
+        // El siguiente pedido, la siguiente llegada y la siguiente guía van después de los del escenario.
+        private void ContinueNumberingAfter(SampleScenario scenario)
+        {
+            nextOrderNumber = scenario.OrderCount + 1;
+            nextArrivalSequence = FindHighestArrival(scenario.Orders) + 1;
+            nextTrackingNumber = scenario.PackageCount + 1;
         }
 
         private static long FindHighestArrival(Order[] orders)

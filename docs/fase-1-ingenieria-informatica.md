@@ -35,7 +35,7 @@ cadena de farmacias en cuatro procesos:
    a igual prioridad, el más antiguo primero), con bitácora de auditoría y reversión de operaciones.
 2. **Catálogo y búsqueda:** consulta del inventario y catálogo de medicamentos (lotes, caducidad, tipo de
    almacenamiento) y búsqueda de envíos por número de guía.
-3. **Rutas:** cálculo de la ruta más corta entre el almacén central, los centros de acopio y los domicilios.
+3. **Rutas:** cálculo de la ruta más corta entre el almacén central, las distribuidoras (centros de acopio) y los domicilios.
 4. **Ordenamiento y benchmarks:** ordenamiento masivo de paquetes y medición empírica del rendimiento de las
    estructuras y algoritmos.
 
@@ -48,7 +48,7 @@ destinado a operar con datos reales de pacientes ni a sustituir los registros sa
 |---|---|---|
 | Plataforma | C# 14, .NET 10 y Windows Forms, disponibles sin costo. El SDK 10.0.401 y Visual Studio 2026 Community ya están instalados y la solución compila (Fase 0). | Viable |
 | Dependencias | No se requieren bibliotecas externas: las estructuras de datos (`PriorityQueue`, `Stack`, `HashTable`, `BinarySearchTree`, grafo) y los algoritmos (Dijkstra, QuickSort) se implementan desde cero. Esto elimina riesgos de licencias y de versiones. | Viable |
-| Rendimiento | Las operaciones críticas tienen complejidad adecuada al volumen esperado: búsqueda por guía O(1) promedio, catálogo O(log n) promedio, despacho O(log n), Dijkstra O((V + E) log V) y QuickSort O(n log n) promedio. Con ~60 nodos, ~300 medicamentos y benchmarks de hasta 100,000 elementos, un equipo personal actual responde en segundos. | Viable |
+| Rendimiento | Las operaciones críticas tienen complejidad adecuada al volumen esperado: búsqueda por guía O(1) promedio, catálogo O(log n) promedio, despacho O(log n), Dijkstra O((V + E) log V) y QuickSort O(n log n) promedio. Con 17 nodos, 55 medicamentos y benchmarks de hasta 100,000 elementos, un equipo personal actual responde en segundos. | Viable |
 | Interfaz | Los procesos largos (animaciones, benchmarks) se ejecutan de forma asíncrona con cancelación, de modo que la interfaz no se congela. | Viable |
 | Persistencia | Por restricción del proyecto, los datos viven solo en memoria y se regeneran al abrir el programa. Es suficiente para un prototipo; un uso real exigiría base de datos (fuera de alcance). | Viable con limitación documentada |
 | Pruebas | xUnit permite pruebas unitarias automatizadas en un proyecto aparte de la misma solución (ya configurado). | Viable |
@@ -118,8 +118,8 @@ requeriría revisar formalmente el cumplimiento sanitario y de protección de da
 ### 2.1 Escenario
 
 Se evalúa el sistema como si se desarrollara para una cadena **hipotética** de farmacias, "Farmacias Ejemplo"
-**[SUPUESTO: empresa ficticia]**, con un almacén central, 9 centros de acopio y unas 50 entregas a domicilio por día,
-igual que la red de datos de ejemplo del sistema.
+**[SUPUESTO: empresa ficticia]**, con un almacén central, 9 centros de acopio y unas 50 entregas a domicilio por día.
+Para la demostración, la red de datos de ejemplo se redujo a 4 distribuidoras y 12 domicilios (ver Fase 7, §14).
 
 > **Todas las cifras de este apartado son supuestos en pesos mexicanos (MXN)**, propuestos con fines académicos.
 > No provienen de cotizaciones ni de mediciones reales.
@@ -296,7 +296,7 @@ facturación y monitoreo real de temperatura.
 | Paquete (`Package`) | Unidad física de envío con número de guía, peso y destino. |
 | Número de guía | Identificador único de un paquete, usado como clave de búsqueda. |
 | Lote (`Batch`) | Conjunto de unidades de un medicamento con la misma fecha de caducidad. |
-| Nodo de distribución (`DistributionNode`) | Almacén central, centro de acopio o domicilio de la red. |
+| Nodo de distribución (`DistributionNode`) | Almacén central, distribuidora (centro de acopio) o domicilio de la red. |
 | Arista vial (`RoadEdge`) | Conexión entre dos nodos con su distancia en kilómetros. |
 | Tipo de almacenamiento | Ambiente, refrigerado (cadena de frío) o controlado. |
 
@@ -309,7 +309,7 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 
 | ID | Requerimiento | Prioridad | Criterio de aceptación |
 |---|---|---|---|
-| RF-01 | Al iniciar, el sistema genera datos de ejemplo deterministas (semilla 2026): ~60 nodos, ~300 medicamentos con lotes, clientes, pedidos, paquetes y flota vehicular. | Alta | Con la misma semilla se obtienen los mismos datos; la red es conexa. |
+| RF-01 | Al iniciar, el sistema genera datos de ejemplo deterministas (semilla 2026): 17 nodos, 55 medicamentos (uno por nombre genérico) con lotes, 15 clientes, pedidos, paquetes y flota vehicular; la cola de despacho arranca vacía. | Alta | Con la misma semilla se obtienen los mismos datos; la red es conexa. |
 | RF-02 | El sistema permite registrar un pedido indicando cliente, medicamentos, cantidades y prioridad (Express o Estándar). | Alta | El pedido queda en la cola de despacho con su orden de llegada. |
 | RF-03 | El sistema valida los datos del pedido y muestra los errores en español. | Alta | Un pedido sin cliente o sin medicamentos se rechaza con un mensaje claro. |
 | RF-04 | El sistema despacha el siguiente pedido por prioridad; a igual prioridad, el más antiguo. | Alta | Entradas (P1, Estándar, 1), (P2, Express, 2), (P3, Estándar, 3), (P4, Express, 4) salen como P2, P4, P1, P3. |
@@ -332,6 +332,7 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 | RF-21 | El sistema ejecuta benchmarks de QuickSort (datos aleatorios, ordenados e inversos) y de búsqueda (`HashTable`, `BinarySearchTree` y secuencial) con 10,000, 50,000 y 100,000 elementos. | Alta | Se muestran algoritmo, n, tipo de datos, tiempo promedio, comparaciones, intercambios y complejidad teórica. |
 | RF-22 | El sistema permite cancelar un benchmark en curso. | Alta | Al cancelar, el proceso se detiene sin errores y la interfaz sigue respondiendo. |
 | RF-23 | El sistema grafica la curva teórica contra la empírica de los benchmarks. | Alta | La gráfica muestra ambas curvas para los tamaños medidos. |
+| RF-24 | El sistema permite agregar un cliente con su nombre y un domicilio de entrega de la red (agregado después del cierre, Fase 7 §14). | Media | El cliente recibe un id consecutivo (CLI-16, …) y aparece en la lista de clientes; un nombre vacío se rechaza con un mensaje en español. |
 
 ### 5.3 Requerimientos no funcionales
 

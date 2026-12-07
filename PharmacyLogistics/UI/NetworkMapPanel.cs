@@ -23,7 +23,7 @@ namespace PharmacyLogistics.UI
         private static readonly LegendEntry[] Legend =
         [
             new(Color.DarkRed, "Almacén central"),
-            new(Color.DarkOrange, "Centro de acopio"),
+            new(Color.DarkOrange, "Distribuidora"),
             new(Color.SeaGreen, "Domicilio"),
             new(Color.RoyalBlue, "Ruta calculada"),
             new(Color.MediumPurple, "Distancia fija (animación)"),

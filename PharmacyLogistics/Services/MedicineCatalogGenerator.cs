@@ -3,13 +3,13 @@ using PharmacyLogistics.Domain;
 namespace PharmacyLogistics.Services
 {
     /// <summary>
-    /// Genera el catálogo de ejemplo: 300 medicamentos con nombres genéricos (sin marcas comerciales),
-    /// exactamente 210 de ambiente (70 %), 75 refrigerados (25 %) y 15 controlados (5 %), con 1 a 3 lotes.
+    /// Genera el catálogo de ejemplo: 55 medicamentos con nombres genéricos (sin marcas comerciales),
+    /// exactamente 35 de ambiente, 15 refrigerados y 5 controlados, con 1 a 3 lotes.
     /// </summary>
     /// <remarks>
-    /// Cada medicamento combina un nombre genérico con una presentación ("caja con N"); por eso la
-    /// cantidad de cada tipo es exactamente nombres × presentaciones. Las caducidades se calculan desde
-    /// una fecha de referencia fija, nunca desde la fecha actual, para que el catálogo sea reproducible.
+    /// Hay un solo medicamento por nombre genérico (sin presentaciones repetidas), así que la cantidad de
+    /// cada tipo es exactamente la cantidad de nombres. Las caducidades se calculan desde una fecha de
+    /// referencia fija, nunca desde la fecha actual, para que el catálogo sea reproducible.
     /// </remarks>
     public sealed class MedicineCatalogGenerator
     {
@@ -25,7 +25,6 @@ namespace PharmacyLogistics.Services
                 "Furosemida", "Atorvastatina", "Simvastatina", "Omeprazol", "Pantoprazol", "Loratadina",
                 "Cetirizina", "Ambroxol", "Levotiroxina", "Prednisona"
             ],
-            PackSizes = [10, 14, 20, 28, 30, 60],
             MinWeightKg = 0.05,
             MaxWeightKg = 0.5,
             MinPrice = 20,
@@ -41,7 +40,6 @@ namespace PharmacyLogistics.Services
                 "Insulina aspart", "Liraglutida", "Epoetina alfa", "Filgrastim", "Somatropina", "Teriparatida",
                 "Adalimumab", "Etanercept", "Vacuna contra influenza", "Vacuna contra hepatitis B", "Latanoprost"
             ],
-            PackSizes = [1, 2, 3, 5, 10],
             MinWeightKg = 0.1,
             MaxWeightKg = 0.8,
             MinPrice = 300,
@@ -52,7 +50,6 @@ namespace PharmacyLogistics.Services
         {
             StorageType = StorageType.Controlled,
             GenericNames = ["Morfina", "Fentanilo", "Metilfenidato", "Clonazepam", "Diazepam"],
-            PackSizes = [10, 20, 30],
             MinWeightKg = 0.05,
             MaxWeightKg = 0.3,
             MinPrice = 80,
@@ -75,7 +72,7 @@ namespace PharmacyLogistics.Services
         public static int CatalogSize =>
             AmbientProfile.MedicineCount + RefrigeratedProfile.MedicineCount + ControlledProfile.MedicineCount;
 
-        /// <summary>Crea los 300 medicamentos con sus lotes. Tiempo O(m), espacio O(m), m = medicamentos.</summary>
+        /// <summary>Crea los 55 medicamentos con sus lotes. Tiempo O(m), espacio O(m), m = medicamentos.</summary>
         public Medicine[] CreateCatalog()
         {
             var catalog = new Medicine[CatalogSize];
@@ -91,11 +88,8 @@ namespace PharmacyLogistics.Services
         {
             foreach (string genericName in profile.GenericNames)
             {
-                foreach (int packSize in profile.PackSizes)
-                {
-                    catalog[next] = CreateMedicine(next + 1, $"{genericName} — caja con {packSize}", profile);
-                    next++;
-                }
+                catalog[next] = CreateMedicine(next + 1, genericName, profile);
+                next++;
             }
 
             return next;
@@ -137,8 +131,6 @@ namespace PharmacyLogistics.Services
 
             public required string[] GenericNames { get; init; }
 
-            public required int[] PackSizes { get; init; }
-
             public required double MinWeightKg { get; init; }
 
             public required double MaxWeightKg { get; init; }
@@ -147,7 +139,7 @@ namespace PharmacyLogistics.Services
 
             public required double MaxPrice { get; init; }
 
-            public int MedicineCount => GenericNames.Length * PackSizes.Length;
+            public int MedicineCount => GenericNames.Length;
         }
     }
 }

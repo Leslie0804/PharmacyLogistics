@@ -4,6 +4,8 @@
 **Casos de uso cubiertos:** CU-07 Calcular ruta óptima y CU-08 Ver traza de Dijkstra · **Requerimientos:** RF-15 a
 RF-19.
 
+> **Nota (ajustes posteriores al cierre):** las cifras del escenario de ejemplo de este documento corresponden a la fase en que se escribió. El escenario actual tiene 17 nodos (almacén, 4 distribuidoras y 12 domicilios), 55 medicamentos y 15 clientes, y la cola de despacho arranca vacía. Ver [Fase 7, §14](fase-7-pruebas-y-cierre.md).
+
 ---
 
 ## 1. Objetivo

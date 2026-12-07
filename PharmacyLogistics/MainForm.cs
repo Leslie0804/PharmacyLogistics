@@ -12,6 +12,7 @@ namespace PharmacyLogistics
         // Se genera una sola vez al abrir el programa; las pestañas de las fases 3 a 6 lo reutilizan.
         private readonly SampleScenario scenario;
         private readonly DispatchService dispatchService;
+        private readonly CustomerRegistry customerRegistry;
         private readonly MedicineCatalog catalog;
         private readonly RoutingService routingService;
         private readonly PackageSortingService packageSortingService;
@@ -24,7 +25,8 @@ namespace PharmacyLogistics
         {
             InitializeComponent();
             scenario = new SampleScenarioGenerator().Generate();
-            dispatchService = new DispatchService(scenario);
+            dispatchService = DispatchService.CreateWithEmptyQueue(scenario);
+            customerRegistry = new CustomerRegistry(scenario);
             catalog = new MedicineCatalog(scenario.Medicines, SampleScenarioGenerator.ReferenceDate);
             routingService = new RoutingService(scenario);
             packageSortingService = new PackageSortingService(scenario, new QuickSorter<Package>());
@@ -32,8 +34,7 @@ namespace PharmacyLogistics
             PrepareCatalogTab();
             PrepareRoutesTab();
             PrepareSortingTab();
-            cmbCustomer.Items.AddRange(scenario.Customers);
-            cmbCustomer.SelectedIndex = 0;
+            PrepareCustomerControls();
             RefreshCatalogView();
             RefreshDispatchView();
         }

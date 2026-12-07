@@ -23,6 +23,25 @@ namespace PharmacyLogistics.Tests.Services
                 DispatchTestScenario.Customer, ServiceLevel.Standard, DispatchTestScenario.CreateDraft(storageType));
         }
 
+        // Así arranca el programa: la cola empieza vacía, pero la numeración sigue después de los pedidos del
+        // escenario (aquí 2), así que el primer pedido nuevo es PED-0003 con la guía PL-000003.
+        [Fact]
+        public void CreateWithEmptyQueue_StartsEmpty_AndContinuesNumberingAfterScenario()
+        {
+            SampleScenario scenario = DispatchTestScenario.Create(
+                [StandardOrder(1), StandardOrder(2)], DispatchTestScenario.CreateMixedFleet());
+
+            DispatchService service = DispatchService.CreateWithEmptyQueue(scenario);
+
+            Assert.Equal((0, 0, 0), (service.PendingCount, service.ReceivedCount, service.AuditLogCount));
+            Assert.False(service.TryTrackShipment("PL-000001", out _));
+            Assert.Throws<DispatchException>(() => service.DispatchNext());
+            Order order = Register(service, StorageType.Ambient);
+            Assert.Equal(("PED-0003", 3L), (order.Id, order.ArrivalSequence));
+            Assert.Equal(ShipmentStatus.InReception, service.TrackShipment("PL-000003").Status);
+            Assert.Throws<ArgumentNullException>(() => DispatchService.CreateWithEmptyQueue(null!));
+        }
+
         [Fact]
         public void Constructor_ScenarioOrdersStartInQueueByPriority_WithEmptyLog()
         {

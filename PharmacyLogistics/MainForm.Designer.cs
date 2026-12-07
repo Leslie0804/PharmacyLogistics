@@ -67,6 +67,12 @@
             grpNewOrder = new GroupBox();
             lblCustomer = new Label();
             cmbCustomer = new ComboBox();
+            grpNewCustomer = new GroupBox();
+            lblNewCustomerName = new Label();
+            txtNewCustomerName = new TextBox();
+            lblNewCustomerAddress = new Label();
+            cmbNewCustomerAddress = new ComboBox();
+            btnAddCustomer = new Button();
             lblServiceLevel = new Label();
             rdbStandard = new RadioButton();
             rdbExpress = new RadioButton();
@@ -212,6 +218,7 @@
             grpAuditLog.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvAuditLog).BeginInit();
             grpNewOrder.SuspendLayout();
+            grpNewCustomer.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)nudQuantity).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvOrderLines).BeginInit();
             tabCatalogSearch.SuspendLayout();
@@ -575,6 +582,7 @@
             //
             grpNewOrder.Controls.Add(lblCustomer);
             grpNewOrder.Controls.Add(cmbCustomer);
+            grpNewOrder.Controls.Add(grpNewCustomer);
             grpNewOrder.Controls.Add(lblServiceLevel);
             grpNewOrder.Controls.Add(rdbStandard);
             grpNewOrder.Controls.Add(rdbExpress);
@@ -614,10 +622,74 @@
             cmbCustomer.TabIndex = 1;
             cmbCustomer.Format += cmbCustomer_Format;
             //
+            // grpNewCustomer
+            //
+            grpNewCustomer.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grpNewCustomer.Controls.Add(lblNewCustomerName);
+            grpNewCustomer.Controls.Add(txtNewCustomerName);
+            grpNewCustomer.Controls.Add(lblNewCustomerAddress);
+            grpNewCustomer.Controls.Add(cmbNewCustomerAddress);
+            grpNewCustomer.Controls.Add(btnAddCustomer);
+            grpNewCustomer.Location = new Point(12, 73);
+            grpNewCustomer.Name = "grpNewCustomer";
+            grpNewCustomer.Size = new Size(276, 120);
+            grpNewCustomer.TabIndex = 13;
+            grpNewCustomer.TabStop = false;
+            grpNewCustomer.Text = "Agregar cliente";
+            //
+            // lblNewCustomerName
+            //
+            lblNewCustomerName.AutoSize = true;
+            lblNewCustomerName.Location = new Point(8, 22);
+            lblNewCustomerName.Name = "lblNewCustomerName";
+            lblNewCustomerName.Size = new Size(54, 15);
+            lblNewCustomerName.TabIndex = 0;
+            lblNewCustomerName.Text = "Nombre:";
+            //
+            // txtNewCustomerName
+            //
+            txtNewCustomerName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtNewCustomerName.Location = new Point(72, 19);
+            txtNewCustomerName.MaxLength = 80;
+            txtNewCustomerName.Name = "txtNewCustomerName";
+            txtNewCustomerName.Size = new Size(196, 23);
+            txtNewCustomerName.TabIndex = 1;
+            //
+            // lblNewCustomerAddress
+            //
+            lblNewCustomerAddress.AutoSize = true;
+            lblNewCustomerAddress.Location = new Point(8, 52);
+            lblNewCustomerAddress.Name = "lblNewCustomerAddress";
+            lblNewCustomerAddress.Size = new Size(62, 15);
+            lblNewCustomerAddress.TabIndex = 2;
+            lblNewCustomerAddress.Text = "Domicilio:";
+            //
+            // cmbNewCustomerAddress
+            //
+            cmbNewCustomerAddress.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cmbNewCustomerAddress.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbNewCustomerAddress.FormattingEnabled = true;
+            cmbNewCustomerAddress.Location = new Point(72, 49);
+            cmbNewCustomerAddress.Name = "cmbNewCustomerAddress";
+            cmbNewCustomerAddress.Size = new Size(196, 23);
+            cmbNewCustomerAddress.TabIndex = 3;
+            cmbNewCustomerAddress.Format += cmbNewCustomerAddress_Format;
+            //
+            // btnAddCustomer
+            //
+            btnAddCustomer.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAddCustomer.Location = new Point(138, 81);
+            btnAddCustomer.Name = "btnAddCustomer";
+            btnAddCustomer.Size = new Size(130, 30);
+            btnAddCustomer.TabIndex = 4;
+            btnAddCustomer.Text = "Agregar cliente";
+            btnAddCustomer.UseVisualStyleBackColor = true;
+            btnAddCustomer.Click += btnAddCustomer_Click;
+            //
             // lblServiceLevel
             //
             lblServiceLevel.AutoSize = true;
-            lblServiceLevel.Location = new Point(12, 76);
+            lblServiceLevel.Location = new Point(12, 202);
             lblServiceLevel.Name = "lblServiceLevel";
             lblServiceLevel.Size = new Size(101, 15);
             lblServiceLevel.TabIndex = 2;
@@ -627,7 +699,7 @@
             //
             rdbStandard.AutoSize = true;
             rdbStandard.Checked = true;
-            rdbStandard.Location = new Point(12, 96);
+            rdbStandard.Location = new Point(12, 222);
             rdbStandard.Name = "rdbStandard";
             rdbStandard.Size = new Size(71, 19);
             rdbStandard.TabIndex = 3;
@@ -638,7 +710,7 @@
             // rdbExpress
             //
             rdbExpress.AutoSize = true;
-            rdbExpress.Location = new Point(100, 96);
+            rdbExpress.Location = new Point(100, 222);
             rdbExpress.Name = "rdbExpress";
             rdbExpress.Size = new Size(64, 19);
             rdbExpress.TabIndex = 4;
@@ -648,7 +720,7 @@
             // lblMedicine
             //
             lblMedicine.AutoSize = true;
-            lblMedicine.Location = new Point(12, 126);
+            lblMedicine.Location = new Point(12, 252);
             lblMedicine.Name = "lblMedicine";
             lblMedicine.Size = new Size(79, 15);
             lblMedicine.TabIndex = 5;
@@ -660,7 +732,7 @@
             cmbMedicine.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbMedicine.DropDownWidth = 460;
             cmbMedicine.FormattingEnabled = true;
-            cmbMedicine.Location = new Point(12, 146);
+            cmbMedicine.Location = new Point(12, 272);
             cmbMedicine.Name = "cmbMedicine";
             cmbMedicine.Size = new Size(276, 23);
             cmbMedicine.TabIndex = 6;
@@ -669,7 +741,7 @@
             // lblQuantity
             //
             lblQuantity.AutoSize = true;
-            lblQuantity.Location = new Point(12, 178);
+            lblQuantity.Location = new Point(12, 304);
             lblQuantity.Name = "lblQuantity";
             lblQuantity.Size = new Size(58, 15);
             lblQuantity.TabIndex = 7;
@@ -677,7 +749,7 @@
             //
             // nudQuantity
             //
-            nudQuantity.Location = new Point(12, 198);
+            nudQuantity.Location = new Point(12, 324);
             nudQuantity.Maximum = new decimal(new int[] { 100, 0, 0, 0 });
             nudQuantity.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             nudQuantity.Name = "nudQuantity";
@@ -688,7 +760,7 @@
             // btnAddLine
             //
             btnAddLine.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            btnAddLine.Location = new Point(90, 196);
+            btnAddLine.Location = new Point(90, 322);
             btnAddLine.Name = "btnAddLine";
             btnAddLine.Size = new Size(198, 27);
             btnAddLine.TabIndex = 9;
@@ -705,13 +777,13 @@
             dgvOrderLines.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvOrderLines.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvOrderLines.Columns.AddRange(new DataGridViewColumn[] { colLineCode, colLineMedicine, colLineQuantity });
-            dgvOrderLines.Location = new Point(12, 232);
+            dgvOrderLines.Location = new Point(12, 358);
             dgvOrderLines.MultiSelect = false;
             dgvOrderLines.Name = "dgvOrderLines";
             dgvOrderLines.ReadOnly = true;
             dgvOrderLines.RowHeadersVisible = false;
             dgvOrderLines.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvOrderLines.Size = new Size(276, 400);
+            dgvOrderLines.Size = new Size(276, 274);
             dgvOrderLines.TabIndex = 10;
             //
             // colLineCode
@@ -1970,6 +2042,8 @@
             ((System.ComponentModel.ISupportInitialize)dgvAuditLog).EndInit();
             grpNewOrder.ResumeLayout(false);
             grpNewOrder.PerformLayout();
+            grpNewCustomer.ResumeLayout(false);
+            grpNewCustomer.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudQuantity).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvOrderLines).EndInit();
             tabCatalogSearch.ResumeLayout(false);
@@ -2024,6 +2098,12 @@
         private GroupBox grpNewOrder;
         private Label lblCustomer;
         private ComboBox cmbCustomer;
+        private GroupBox grpNewCustomer;
+        private Label lblNewCustomerName;
+        private TextBox txtNewCustomerName;
+        private Label lblNewCustomerAddress;
+        private ComboBox cmbNewCustomerAddress;
+        private Button btnAddCustomer;
         private Label lblServiceLevel;
         private RadioButton rdbStandard;
         private RadioButton rdbExpress;

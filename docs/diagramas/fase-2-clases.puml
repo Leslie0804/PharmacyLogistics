@@ -157,6 +157,7 @@ package PharmacyLogistics.Domain {
     +PostalCode : string
     +X : double
     +Y : double
+    +{static} SelectByType(nodes : DistributionNode[], nodeType : NodeType) : DistributionNode[]
   }
   class RoadEdge {
     +From : DistributionNode
@@ -269,6 +270,8 @@ package PharmacyLogistics.Services {
     +CreateCatalog() : Medicine[]
   }
   class CustomerOrderGenerator {
+    +{static} CustomerCount : int = 15
+    +{static} OrderCount : int = 80
     +CreateCustomers(nodes : DistributionNode[]) : Customer[]
     +CreateOrders(customers : Customer[], catalog : Medicine[]) : Order[]
     +{static} CreatePackages(orders : Order[]) : Package[]

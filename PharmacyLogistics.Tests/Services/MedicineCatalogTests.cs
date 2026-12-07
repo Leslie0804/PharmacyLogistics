@@ -53,18 +53,18 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
-        public void SampleCatalog_Has300InAlphabeticalOrderAndShallowTree()
+        public void SampleCatalog_Has55InAlphabeticalOrderAndShallowTree()
         {
             MedicineCatalog catalog = CreateSampleCatalog();
 
             Medicine[] alphabetical = catalog.GetAlphabetical();
 
-            Assert.Equal(300, catalog.Count);
-            Assert.Equal(300, alphabetical.Length);
+            Assert.Equal(55, catalog.Count);
+            Assert.Equal(55, alphabetical.Length);
             AssertAlphabetical(alphabetical);
-            output.WriteLine($"Altura del ABB con 300 medicamentos barajados: {catalog.TreeHeight}");
+            output.WriteLine($"Altura del ABB con 55 medicamentos barajados: {catalog.TreeHeight}");
             output.WriteLine($"Cubetas de la tabla hash: {catalog.HashCapacity}");
-            Assert.True(catalog.TreeHeight <= 30, $"altura: {catalog.TreeHeight}");
+            Assert.True(catalog.TreeHeight <= 20, $"altura: {catalog.TreeHeight}");
         }
 
         [Fact]
@@ -105,8 +105,8 @@ namespace PharmacyLogistics.Tests.Services
         {
             MedicineCatalog catalog = CreateSampleCatalog();
 
-            Assert.Equal("MED-0150", catalog.FindByCode("MED-0150").Code);
-            Assert.Equal("MED-0150", catalog.FindByCode("  med-0150 ").Code);
+            Assert.Equal("MED-0050", catalog.FindByCode("MED-0050").Code);
+            Assert.Equal("MED-0050", catalog.FindByCode("  med-0050 ").Code);
         }
 
         [Fact]
@@ -125,12 +125,12 @@ namespace PharmacyLogistics.Tests.Services
         {
             MedicineCatalog catalog = CreateSampleCatalog();
 
-            Medicine created = catalog.Register(CreateRegistration("Zzz medicamento nuevo — caja con 1"));
+            Medicine created = catalog.Register(CreateRegistration("Zzz medicamento nuevo"));
 
-            Assert.Equal("MED-0301", created.Code);
-            Assert.Equal("L0301-1", created.GetBatches()[0].BatchNumber);
-            Assert.Equal(301, catalog.Count);
-            Assert.Same(created, catalog.FindByCode("MED-0301"));
+            Assert.Equal("MED-0056", created.Code);
+            Assert.Equal("L0056-1", created.GetBatches()[0].BatchNumber);
+            Assert.Equal(56, catalog.Count);
+            Assert.Same(created, catalog.FindByCode("MED-0056"));
             Assert.Same(created, catalog.GetAlphabetical()[^1]);
         }
 
@@ -195,7 +195,7 @@ namespace PharmacyLogistics.Tests.Services
 
             catalog.Remove("med-0010");
 
-            Assert.Equal(299, catalog.Count);
+            Assert.Equal(54, catalog.Count);
             Assert.False(catalog.TryFindByCode("MED-0010", out _));
             Assert.DoesNotContain(removed, catalog.GetAlphabetical());
             Assert.Throws<CatalogException>(() => catalog.Remove("MED-0010"));

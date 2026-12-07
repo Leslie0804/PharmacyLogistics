@@ -8,7 +8,7 @@ namespace PharmacyLogistics.Tests.Services
     public class RoutingServiceTests
     {
         private const string Warehouse = "ALM-00";
-        private const string Address = "DOM-25";
+        private const string Address = "DOM-07";
         private const int DistancePrecision = 9;
         private static readonly SampleScenario Scenario = new SampleScenarioGenerator().Generate();
 
@@ -24,7 +24,7 @@ namespace PharmacyLogistics.Tests.Services
             Assert.Equal(Scenario.EdgeCount, service.RoadCount);
             Assert.Equal(0, service.ClosedRoadCount);
             Assert.Empty(service.GetClosedRoads());
-            Assert.Equal("ACO-03", service.GetNode("  aco-03 ").Id);
+            Assert.Equal("DIS-03", service.GetNode("  dis-03 ").Id);
         }
 
         [Fact]
