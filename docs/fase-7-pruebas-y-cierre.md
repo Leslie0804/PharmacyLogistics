@@ -178,7 +178,7 @@ lo mismo que ocurre cuando el usuario pulsa "Cancelar" a mitad del benchmark.
 | PM-02 | Las 4 pestañas funcionan igual que antes de la división | ✅ | Confirmado por el alumno (6 de diciembre de 2026) |
 | PM-03 | El programa abre con el escenario cargado, responde y cierra con código 0 | ✅ | Prueba automática de arranque: título "PharmacyLogistics — Logística de farmacias", `Responding = True`, código de salida 0 |
 | PM-04 | Cerrar la ventana durante la animación de Dijkstra o durante un benchmark no produce errores | ✅ | Verificado en las fases 5 y 6 (`OnFormClosing` cancela los procesos); el código no cambió en la división |
-| PM-05 | Los archivos parciales aparecen agrupados bajo `MainForm.cs` en el Explorador de soluciones | ⚠️ Pendiente de confirmar | Si no aparecen agrupados, se propone agregar `DependentUpon` al `.csproj` (requiere autorización) |
+| PM-05 | Los archivos parciales aparecen agrupados bajo `MainForm.cs` en el Explorador de soluciones | ⚠️ Pendiente de confirmar | No se modificó el `.csproj`; si no aparecen agrupados, se agrega `DependentUpon` con autorización |
 
 ## 9. Benchmarks en Release (corrida del 6 de diciembre de 2026)
 
@@ -258,9 +258,43 @@ formulario delgado es que la lógica vive en los servicios (`DispatchService`, `
 el resultado. La alternativa que sí separaría responsabilidades es un `UserControl` por pestaña; no se usó para no
 arriesgar regresiones en el diseñador y en las cuatro pestañas antes de la entrega.
 
-## 11. Conclusión de la fase (etapas 7.1 y 7.2)
+## 11. Conclusión de las etapas 7.1 y 7.2
 
 Las 284 pruebas pasan: 272 unitarias, 9 de integración y 3 de benchmark en Release. Los 14 valores de verificación
 de las instrucciones están cubiertos por pruebas con nombre explícito. La auditoría encontró y corrigió problemas
-reales (funciones largas, métodos que no validaban `null`, documentación faltante). Queda pendiente confirmar si
-Visual Studio agrupa los archivos parciales bajo `MainForm.cs`.
+reales (funciones largas, métodos que no validaban `null`, documentación faltante).
+
+## 12. Verificación de los diagramas UML contra el código final (etapa 7.3)
+
+Cada `.puml` de `docs/diagramas/` se comparó con el código mediante un script que revisa, para los diagramas de
+clases, que exista cada tipo y cada miembro con el mismo número de parámetros y la misma visibilidad, y para los de
+secuencia, que existan los participantes y cada método invocado. Las relaciones entre capas del diagrama de
+arquitectura se obtuvieron de las directivas `using` reales de cada carpeta.
+
+| Diagrama | Diferencia encontrada | Corrección |
+|---|---|---|
+| `fase-3-clases` | `DispatchService.packages : LinkedSequence<Package>` ya no existe: en la Fase 4 se sustituyó por dos tablas hash | `packagesByTracking` y `packagesByOrderId : IHashTable<string, Package>` |
+| `fase-5-clases` | `TryPlayTraceAsync(trace, token) : Task<bool>` cambió en la etapa 7.1 | `TryPlayTraceAsync(plan : RoutePlan, token) : Task<string>` |
+| `fase-6-clases` | `RunOnce(workload, dataKind, buffer)` tiene ahora 2 parámetros | `RunOnce(workload, dataKind)` |
+| `fase-6-clases` | `SortWorkload.CopyTo(dataKind, buffer)` se sustituyó en la etapa 7.1 | `- buffer : int[]`, `+ PrepareCopy(dataKind) : int[]`, `MatchesSorted(result)`; `MainForm` marcado `<<partial>>` |
+| `fase-6-secuencia-benchmark` | Mensaje `CopyTo(buffer)` | `buffer = workload.PrepareCopy(dataKind)` |
+
+Después de corregir, el script solo reporta 7 avisos que no son diferencias: participantes de secuencia con nombre
+de instancia (`"pending : BinaryHeapPriorityQueue<Order>" as Pending`) o con salto de línea en el título, y las
+propiedades de `HeapEntry`, que es un `record struct` posicional (sus propiedades se declaran entre paréntesis).
+Se exportaron de nuevo los PNG modificados y se agregó `fase-7-arquitectura-final.puml/.png`.
+
+## 13. Lista de aceptación final (sección 14 de las instrucciones)
+
+| # | Criterio | Estado | Evidencia |
+|---|---|---|---|
+| 1 | Compila sin errores ni advertencias relevantes y todas las pruebas pasan | ✅ | `dotnet build`: 0 advertencias, 0 errores; `dotnet test`: 281 correctas + 3 benchmarks correctos en Release (§3) |
+| 2 | Búsqueda global sin colecciones ni métodos prohibidos en producción | ✅ | §10.1: 0 coincidencias |
+| 3 | Todos los valores de la sección 7 se cumplen | ✅ | §5: 14 de 14, cada uno con su prueba `VerificationValues_*` |
+| 4 | Red de ~60 nodos y ~300 medicamentos cargados al abrir el programa | ✅ | IT-01: 60 nodos conexos, 300 medicamentos (210/75/15); el constructor de `MainForm` genera el escenario |
+| 5 | El despacho respeta prioridades; la pila permite revertir operaciones | ✅ | `VerificationValues_EnqueueP1ToP4_DequeuesP2P4P1P3`, `SampleScenario_All80OrdersDispatchInPriorityOrder`, IT-03, IT-04 |
+| 6 | La búsqueda por guía/medicamento funciona y supera a la secuencial en el benchmark | ✅ | IT-02, `MedicineCatalogTests`; §9.2: con 100,000, 1.04 y 19.83 comparaciones contra 75,074 |
+| 7 | Dijkstra muestra ruta, costo y traza paso a paso; el destino inalcanzable se maneja sin errores | ✅ | `VerificationValues_*` de Dijkstra, IT-06, capturas `fase-5-ui-*.png` |
+| 8 | QuickSort ordena por peso, código postal y urgencia; el benchmark corre con 10,000/50,000/100,000 y se cancela sin congelar la interfaz | ✅ | `PackageSortingServiceTests` (3 criterios), §9.1, IT-08, IT-09; prueba manual de la Fase 6 |
+| 9 | Los formularios abren en el diseñador de Visual Studio | ✅ | PM-01, confirmado por el alumno después de dividir `MainForm` |
+| 10 | Los UML coinciden con el código; /docs, README y tags `fase-1` a `fase-7` completos | ⚠️ → ✅ al cerrar | §12 (UML corregidos); `README.md` y `docs/reporte-tecnico.md`; tags `fase-0` a `fase-6` en el remoto; `fase-7` se crea al cerrar la fase, después de la corrida final de benchmarks |

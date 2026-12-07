@@ -14,7 +14,7 @@ package "PharmacyLogistics (UI)" {
     - CloseSelectedRoad() : string
     - ReopenSelectedRoad() : string
     - AnimateTraceAsync() : Task
-    - TryPlayTraceAsync(trace, token) : Task<bool>
+    - TryPlayTraceAsync(plan : RoutePlan, token) : Task<string>
     # OnFormClosing(e : FormClosingEventArgs)
   }
   class NetworkMapPanel {

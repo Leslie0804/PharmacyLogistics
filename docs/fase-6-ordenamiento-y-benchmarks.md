@@ -170,7 +170,7 @@ cambia. Con los 80 paquetes del escenario, ordenar por urgencia cuesta 660 compa
 |---|---|
 | Tamaños | 10,000, 50,000 y 100,000 (`SortBenchmarkSettings.Sizes`). |
 | Datos | Semilla fija `new Random(12345)`. El arreglo **ordenado** se construye con sumas acumuladas de saltos aleatorios de 0 a 99, por lo que tiene algunos valores repetidos. El **aleatorio** es una mezcla de Fisher-Yates de ese mismo arreglo y el **inverso** es su reverso: los tres tienen exactamente los mismos valores. |
-| Copias idénticas | Antes de cada corrida se copia el arreglo original a un búfer (`SortWorkload.CopyTo`); el algoritmo nunca recibe datos ya ordenados por una corrida anterior. |
+| Copias idénticas | Antes de cada corrida se copia el arreglo original a un búfer (`SortWorkload.PrepareCopy`, que en la Fase 6 se llamaba `CopyTo`); el algoritmo nunca recibe datos ya ordenados por una corrida anterior. |
 | Calentamiento | 1 s ordenando arreglos de 10,000 de los tres tipos (`WarmUpJit`), y además una corrida verificada sin medir antes de cada medición. |
 | Repeticiones | 5 por medición; se reporta la mediana, además del promedio, el mínimo y el máximo. |
 | Medición | `Stopwatch` solo alrededor de `Sort`; antes de cada corrida se fuerza la recolección de basura para que el GC no interrumpa la medición. |

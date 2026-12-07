@@ -23,7 +23,7 @@ loop por cada n en {10,000; 50,000; 100,000}
     Benchmark -> Sorter : corrida de calentamiento (verificada, no cuenta)
     loop 5 repeticiones
       Benchmark -> Benchmark : token.ThrowIfCancellationRequested()
-      Benchmark -> Benchmark : CopyTo(buffer) y GC.Collect()
+      Benchmark -> Benchmark : buffer = workload.PrepareCopy(dataKind) y GC.Collect()
       Benchmark -> Sorter : Stopwatch ⟶ Sort(buffer, comparer) ⟶ Stopwatch
       Benchmark -> Benchmark : MatchesSorted(buffer)
     end

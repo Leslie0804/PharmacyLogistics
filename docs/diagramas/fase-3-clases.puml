@@ -20,7 +20,8 @@ package "PharmacyLogistics.Services" {
     - reception : IReceptionBuffer<Order>
     - pending : IPriorityQueue<Order>
     - auditLog : IStack<IReversibleOperation>
-    - packages : LinkedSequence<Package>
+    - packagesByTracking : IHashTable<string, Package>
+    - packagesByOrderId : IHashTable<string, Package>
     - dispatched : LinkedSequence<DispatchRecord>
     - fleet : Vehicle[]
     + DispatchService(scenario : SampleScenario)
