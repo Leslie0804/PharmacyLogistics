@@ -1,7 +1,7 @@
 namespace PharmacyLogistics.Domain
 {
     /// <summary>
-    /// Nodo de la red logística: almacén central, distribuidora o domicilio de entrega.
+    /// Nodo de la red logística: fábrica, almacén o farmacia.
     /// Las coordenadas X/Y ubican el nodo en el plano para dibujar la red.
     /// </summary>
     public sealed class DistributionNode

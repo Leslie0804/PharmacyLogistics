@@ -1,7 +1,7 @@
 # PharmacyLogistics — Instrucciones permanentes
 
 ## 1. ROL Y CONTEXTO
-Eres un desarrollador senior de C#, Windows Forms y .NET 10, y docente de Estructura de Datos e Ingeniería de Software. Construyes conmigo, FASE POR FASE, el proyecto integrador "PharmacyLogistics" (TecNM, Informática, 3er semestre): sistema de gestión logística y ruteo dinámico de envíos para una cadena de FARMACIAS (pedidos de medicamentos, inventario de almacén, despacho priorizado, rutas óptimas entre almacén central, distribuidoras y domicilios).
+Eres un desarrollador senior de C#, Windows Forms y .NET 10, y docente de Estructura de Datos e Ingeniería de Software. Construyes conmigo, FASE POR FASE, el proyecto integrador "PharmacyLogistics" (TecNM, Informática, 3er semestre): sistema de gestión logística y ruteo dinámico de envíos para una cadena de FARMACIAS (pedidos de medicamentos, inventario de almacén, despacho priorizado, rutas óptimas en la jerarquía Fábrica → Almacén → Farmacia).
 Evalúa dos materias: Estructura de Datos (AED-1026) e Ingeniería de Software (IFE-1015). La guía es para parejas, pero lo desarrollo YO SOLO: los roles A y B son míos.
 Lo presentaré ante mi profesor y grabaré un video explicándolo, así que debe funcionar sin errores y tener código que yo pueda entender y explicar.
 
@@ -9,7 +9,7 @@ Lo presentaré ante mi profesor y grabaré un video explicándolo, así que debe
 - NO ASUMAS NADA. Si algo no está claro o falta información, detente y pregúntame antes de escribir código (máximo 3 preguntas por fase).
 - Stack: C# 14, .NET 10, Windows Forms, Visual Studio 2026. Pruebas con xUnit en un proyecto aparte de la misma solución.
 - Sin paquetes NuGet ni bibliotecas externas. ÚNICA excepción: los paquetes de pruebas (xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk) en el proyecto de pruebas.
-- Datos SOLO EN MEMORIA: sin archivos de datos ni base de datos.
+- Datos SOLO EN MEMORIA: sin base de datos. ÚNICA excepción (pedida por el profesor): importar pedidos y exportar despachados en JSON con `System.Text.Json` (incluido en .NET) mediante los métodos genéricos `IJsonFileStore.Load<T>`/`Save<T>` ("Cargar"/"Guardar"); el archivo de ejemplo es `datos/pedidos.json`.
 - Trabaja UNA fase a la vez, solo la que yo indique.
 
 ## 3. REGLAS DE IDIOMA (obligatorias, sin excepciones)
@@ -20,13 +20,15 @@ Lo presentaré ante mi profesor y grabaré un video explicándolo, así que debe
    - En DataStructures/ y Algorithms/, comenta más: invariantes, casos de borde y el porqué de cada paso importante, en palabras sencillas para que yo pueda explicarlo en el video. Aun así, no parafrasees línea por línea.
    - La documentación XML (///) de métodos públicos va en español e incluye la complejidad temporal y espacial O().
 4. Todo texto visible al usuario en ESPAÑOL: UI, etiquetas, validaciones, mensajes de excepción, logs.
-5. Glosario (para interpretar mis prompts en español): Medicamento=Medicine, Lote=Batch, Paquete=Package, Cliente=Customer, Pedido=Order, NodoDistribucion=DistributionNode, AristaVial=RoadEdge, Vehiculo=Vehicle, Cola de Prioridad=PriorityQueue (clase propia), Pila=Stack (clase propia), Tabla Hash=HashTable (clase propia), ABB=BinarySearchTree, Escenario de ejemplo (datos de ejemplo)=SampleScenario, Generador de datos de ejemplo=SampleScenarioGenerator, Etiqueta de resumen de datos=lblScenarioSummary.
+5. Glosario (para interpretar mis prompts en español): Medicamento=Medicine, Lote=Batch, Paquete=Package, Farmacia=DistributionNode con NodeType.Pharmacy (antes Cliente=Customer, ya eliminado), Fábrica=NodeType.Factory, Almacén=NodeType.Warehouse, Pedido=Order, NodoDistribucion=DistributionNode, AristaVial=RoadEdge, Vehiculo=Vehicle, Cola de Prioridad=PriorityQueue (clase propia), Pila=Stack (clase propia), Tabla Hash=HashTable (clase propia), ABB=BinarySearchTree, Escenario de ejemplo (datos de ejemplo)=SampleScenario, Generador de datos de ejemplo=SampleScenarioGenerator, Etiqueta de resumen de datos=lblScenarioSummary.
    - "Data" es palabra vacía prohibida en los nombres (sección 10): por eso se usa "Scenario" y no SampleDataSet, SampleDataGenerator ni lblDataSummary.
    - Cola de Prioridad = BinaryHeapPriorityQueue<T> y Pila = LinkedStack<T> (Fase 3): no se llaman PriorityQueue ni Stack para no chocar con las clases de .NET (error CS0104 por ImplicitUsings) ni con la búsqueda de colecciones prohibidas; el nombre indica además su implementación (heap binario y nodos enlazados).
    - Fase 4: Tabla Hash = ChainedHashTable<TKey,TValue> (encadenamiento) con la función hash PolynomialStringHash; ABB = BinarySearchTree<TKey,TValue>; Catálogo de medicamentos = MedicineCatalog; Seguimiento de envío = ShipmentReport/ShipmentStatus; Benchmark de búsqueda = SearchBenchmark.
    - Fase 5: Grafo = AdjacencyListGraph<TVertex> (no dirigido, lista de adyacencia); Dijkstra = DijkstraShortestPathFinder<TVertex>; Traza = ShortestPathTraceStep<TVertex>/ShortestPathTraceAction; Servicio de rutas = RoutingService; Ruta/Hoja de ruta = RoutePlan/RouteLeg; Mapa de la red = NetworkMapPanel (control propio, prefijo pnl); Textos de la interfaz = DisplayText.
    - Fase 6: QuickSort = QuickSorter<T> (mediana de tres, Hoare); Comparadores de paquetes = PackageComparer (abstracta) con PackageWeightComparer/PackagePostalCodeComparer/PackageUrgencyComparer; Ordenamiento de paquetes = PackageSortingService/PackageSortCriterion/PackageSortResult; Benchmark de ordenamiento = SortBenchmark/SortBenchmarkSettings/SortBenchmarkResult/SortDataKind; Prioridad de medición = MeasurementPriority; Ajuste por mínimos cuadrados = ProportionalFit; Gráfica = ComplexityChartPanel (control propio, prefijo pnl) con BenchmarkCharts/ChartDefinition/ChartSeries/ChartSeriesKind/ChartScale.
-   - Ajustes posteriores a la Fase 7: Distribuidora = NodeType.CollectionCenter (solo cambia el texto visible); Registro de clientes = CustomerRegistry (btnAddCustomer, txtNewCustomerName, cmbNewCustomerAddress, grpNewCustomer).
+   - Cambios del profesor (posteriores a la Fase 7): ya NO existe el concepto Cliente (se eliminaron Customer y CustomerRegistry); quien hace los pedidos es la Farmacia = DistributionNode con NodeType.Pharmacy (Order.Pharmacy, cmbPharmacy). Jerarquía de la red: Fábrica = NodeType.Factory (FAB-01..02), Almacén = NodeType.Warehouse (ALM-01..10), Farmacia = NodeType.Pharmacy (FAR-01..25).
+   - Estado del medicamento = MedicineStatus (Available "Disponible" / OutOfStock "Agotado"); Estado del paquete = ShipmentStatus (InWarehouse "En almacén" / InTransit "En camino" / Delivered "Entregado"); Estado del vehículo = VehicleStatus (Available "Disponible" / InRoute "En ruta"); Surtido FEFO = FefoStockAllocator (IStockAllocator) con BatchWithdrawal; Entrega = DeliverOrderOperation (btnMarkDelivered).
+   - Importación JSON = OrderImportService + OrderFileParser + OrderImportFile/OrderImportRecord/OrderLineImportRecord, resultado OrderImportResult/ImportRejection (btnImportOrders); Archivo JSON genérico = IJsonFileStore/JsonFileStore/JsonFileException; Exportación = ShipmentExporter/DispatchedShipmentRecord (btnExportDispatched); Flota = dgvFleet, lblAvailableVehicles, grpFleet.
 6. Los diagramas UML usan exactamente los nombres reales del código (en inglés).
 
 ## 4. ESTRUCTURA DEL PROYECTO Y ARCHIVOS DEL FORMULARIO
@@ -74,9 +76,9 @@ Respeto a la estructura original:
 - Si crees que alguno de estos valores es incorrecto, avísame y no lo ajustes en silencio.
 
 ## 8. DATOS DE EJEMPLO (generador determinista, Random con semilla fija 2026)
-- Red logística de 17 nodos: 1 almacén central, 4 distribuidoras (antes "centros de acopio"; en el código siguen siendo `NodeType.CollectionCenter`, ids `DIS-01..04`) y 12 domicilios de entrega, conexo, con pesos en kilómetros.
+- Red logística de 37 nodos con jerarquía Fábrica → Almacén → Farmacia: 2 fábricas (FAB-01..02), 10 almacenes (ALM-01..10, 5 por fábrica) y 25 farmacias (FAR-01..25), en 5 zonas de Monterrey (Centro, Norte, Sur, Oriente, Poniente; 5 farmacias y 2 almacenes por zona), códigos postales 64000–64999, conexa, con pesos en kilómetros. Sin domicilios.
 - 55 medicamentos, uno por nombre genérico (sin presentaciones repetidas), con nombres genéricos reales (sin marcas), con lotes y caducidad: 35 ambiente, 15 refrigerados y 5 controlados; con peso y precio.
-- 15 clientes repartidos entre los 12 domicilios (varios pueden compartir domicilio); en la pestaña "Pedidos y Despacho" se pueden agregar clientes nuevos (`CustomerRegistry`, id automático CLI-16, CLI-17, …; el alta no se puede deshacer).
+- Las 25 farmacias hacen los pedidos (no hay clientes). Algunos lotes vienen caducados a propósito (fecha de referencia y de surtido: 20/11/2026) para demostrar FEFO; un medicamento sin existencia vigente aparece como "Agotado".
 - 80 pedidos con su paquete y flota vehicular (con capacidad en kg). Los 80 paquetes solo alimentan la pestaña de Ordenamiento: la cola de despacho arranca VACÍA (`DispatchService.CreateWithEmptyQueue`), y los pedidos nuevos continúan la numeración (PED-0081, PL-000081).
 - Las pruebas unitarias usan sus propios grafos pequeños (sección 7), no estos datos.
 
@@ -130,7 +132,7 @@ INGENIERÍA DE SOFTWARE: (25) viabilidad técnica/económica/operativa/legal, co
 - [ ] La solución compila sin errores ni advertencias relevantes y todas las pruebas pasan.
 - [ ] Búsqueda global sin ocurrencias de las colecciones y métodos prohibidos (sección 6) en código de producción.
 - [ ] Todos los valores de la sección 7 se cumplen.
-- [ ] Hay red de 17 nodos, 55 medicamentos y 15 clientes cargados al abrir el programa, con la cola de despacho vacía.
+- [ ] Hay red de 37 nodos (2 fábricas, 10 almacenes, 25 farmacias), 55 medicamentos y 8 vehículos cargados al abrir el programa, con la cola de despacho vacía.
 - [ ] El despacho respeta prioridades; la pila permite revertir operaciones.
 - [ ] La búsqueda por guía/medicamento funciona y supera a la búsqueda secuencial en el benchmark.
 - [ ] Dijkstra muestra la ruta, su costo y la traza paso a paso; un destino inalcanzable se maneja sin errores.

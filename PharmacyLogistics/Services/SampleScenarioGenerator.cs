@@ -11,7 +11,10 @@ namespace PharmacyLogistics.Services
     {
         public const int Seed = 2026;
 
-        /// <summary>Fecha de referencia fija para las caducidades (inicio supuesto del proyecto).</summary>
+        /// <summary>
+        /// Fecha de referencia fija (inicio supuesto del proyecto): de ella se calculan las caducidades y es la
+        /// fecha de surtido con la que se decide si un lote ya caducó, para que todo sea reproducible.
+        /// </summary>
         public static readonly DateOnly ReferenceDate = new(2026, 11, 20);
 
         /// <summary>Genera el escenario. Tiempo O(V² + m + p), espacio O(V² + m + p).</summary>
@@ -21,17 +24,15 @@ namespace PharmacyLogistics.Services
             var network = new LogisticsNetworkGenerator(random);
             DistributionNode[] nodes = network.CreateNodes();
             Medicine[] medicines = new MedicineCatalogGenerator(random, ReferenceDate).CreateCatalog();
-            var commerce = new CustomerOrderGenerator(random);
-            Customer[] customers = commerce.CreateCustomers(nodes);
-            Order[] orders = commerce.CreateOrders(customers, medicines);
+            DistributionNode[] pharmacies = DistributionNode.SelectByType(nodes, NodeType.Pharmacy);
+            Order[] orders = new PharmacyOrderGenerator(random).CreateOrders(pharmacies, medicines);
             return new SampleScenario
             {
                 Nodes = nodes,
                 Edges = network.CreateEdges(nodes),
                 Medicines = medicines,
-                Customers = customers,
                 Orders = orders,
-                Packages = CustomerOrderGenerator.CreatePackages(orders),
+                Packages = PharmacyOrderGenerator.CreatePackages(orders),
                 Vehicles = new FleetGenerator(random).CreateFleet()
             };
         }

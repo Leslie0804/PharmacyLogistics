@@ -18,14 +18,17 @@ namespace PharmacyLogistics.Tests.Domain
             };
         }
 
-        public static DistributionNode CreateDeliveryNode(string id = "DOM-01")
+        public static DistributionNode CreatePharmacy(string id = "FAR-01")
         {
-            return CreateNode(id, NodeType.DeliveryAddress);
+            return CreateNode(id, NodeType.Pharmacy);
         }
 
-        public static Customer CreateCustomer()
+        /// <summary>Medicamento con un lote vigente (caduca en 2030) con la cantidad dada.</summary>
+        public static Medicine CreateStockedMedicine(string code, StorageType storageType, int quantity = 100)
         {
-            return new Customer("CLI-01", "Cliente de prueba", CreateDeliveryNode());
+            Medicine medicine = CreateMedicine(code, storageType, 1.0);
+            medicine.AddBatch(new Batch($"L-{code}", new DateOnly(2030, 1, 1), quantity));
+            return medicine;
         }
 
         public static Medicine CreateMedicine(string code, StorageType storageType, double weightKg = 0.5)
@@ -45,7 +48,7 @@ namespace PharmacyLogistics.Tests.Domain
             var order = new Order
             {
                 Id = "PED-01",
-                Customer = CreateCustomer(),
+                Pharmacy = CreatePharmacy(),
                 ServiceLevel = serviceLevel,
                 ArrivalSequence = 1
             };
@@ -62,7 +65,7 @@ namespace PharmacyLogistics.Tests.Domain
             var order = new Order
             {
                 Id = $"PED-{trackingNumber}",
-                Customer = CreateCustomer(),
+                Pharmacy = CreatePharmacy(),
                 ServiceLevel = ServiceLevel.Standard,
                 ArrivalSequence = 1
             };

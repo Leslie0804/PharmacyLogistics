@@ -3,7 +3,7 @@ using PharmacyLogistics.Domain;
 namespace PharmacyLogistics.Services
 {
     /// <summary>
-    /// Escenario logístico de ejemplo ya generado: red, catálogo, clientes, pedidos, paquetes y flota.
+    /// Escenario logístico de ejemplo ya generado: red, catálogo, pedidos, paquetes y flota.
     /// Guarda copias de los arreglos y entrega copias, para que nadie modifique el escenario desde fuera.
     /// Mientras no existan las estructuras propias de las fases 3 a 5, los datos viven en arreglos T[].
     /// </summary>
@@ -12,7 +12,6 @@ namespace PharmacyLogistics.Services
         private readonly DistributionNode[] nodes = [];
         private readonly RoadEdge[] edges = [];
         private readonly Medicine[] medicines = [];
-        private readonly Customer[] customers = [];
         private readonly Order[] orders = [];
         private readonly Package[] packages = [];
         private readonly Vehicle[] vehicles = [];
@@ -22,8 +21,6 @@ namespace PharmacyLogistics.Services
         public required RoadEdge[] Edges { get => CopyOf(edges); init => edges = CopyOf(value); }
 
         public required Medicine[] Medicines { get => CopyOf(medicines); init => medicines = CopyOf(value); }
-
-        public required Customer[] Customers { get => CopyOf(customers); init => customers = CopyOf(value); }
 
         public required Order[] Orders { get => CopyOf(orders); init => orders = CopyOf(value); }
 
@@ -37,13 +34,14 @@ namespace PharmacyLogistics.Services
 
         public int MedicineCount => medicines.Length;
 
-        public int CustomerCount => customers.Length;
-
         public int OrderCount => orders.Length;
 
         public int PackageCount => packages.Length;
 
         public int VehicleCount => vehicles.Length;
+
+        /// <summary>Farmacias de la red (son las que hacen los pedidos). Tiempo O(V), espacio O(V).</summary>
+        public DistributionNode[] Pharmacies => DistributionNode.SelectByType(nodes, NodeType.Pharmacy);
 
         /// <summary>Cuenta los nodos de un tipo. Tiempo O(V), espacio O(1).</summary>
         public int CountNodes(NodeType nodeType)

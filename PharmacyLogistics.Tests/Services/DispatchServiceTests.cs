@@ -20,7 +20,7 @@ namespace PharmacyLogistics.Tests.Services
         private static Order Register(DispatchService service, StorageType storageType)
         {
             return service.RegisterOrder(
-                DispatchTestScenario.Customer, ServiceLevel.Standard, DispatchTestScenario.CreateDraft(storageType));
+                DispatchTestScenario.Pharmacy, ServiceLevel.Standard, DispatchTestScenario.CreateDraft(storageType));
         }
 
         // Así arranca el programa: la cola empieza vacía, pero la numeración sigue después de los pedidos del
@@ -38,7 +38,7 @@ namespace PharmacyLogistics.Tests.Services
             Assert.Throws<DispatchException>(() => service.DispatchNext());
             Order order = Register(service, StorageType.Ambient);
             Assert.Equal(("PED-0003", 3L), (order.Id, order.ArrivalSequence));
-            Assert.Equal(ShipmentStatus.InReception, service.TrackShipment("PL-000003").Status);
+            Assert.True(service.TrackShipment("PL-000003").IsAwaitingClassification);
             Assert.Throws<ArgumentNullException>(() => DispatchService.CreateWithEmptyQueue(null!));
         }
 
@@ -80,7 +80,7 @@ namespace PharmacyLogistics.Tests.Services
             var service = CreateEmptyService(new DynamicReceptionBuffer<Order>());
 
             var exception = Assert.Throws<DispatchException>(
-                () => service.RegisterOrder(DispatchTestScenario.Customer, ServiceLevel.Standard, new OrderDraft()));
+                () => service.RegisterOrder(DispatchTestScenario.Pharmacy, ServiceLevel.Standard, new OrderDraft()));
 
             Assert.Contains("al menos un renglón", exception.Message);
             Assert.Equal(0, service.ReceivedCount);
@@ -289,9 +289,12 @@ namespace PharmacyLogistics.Tests.Services
             var comparer = new OrderDispatchComparer();
             Order? previous = null;
 
+            // Cada vehículo lleva un solo pedido por viaje (RN-09): se entrega antes de despachar el siguiente.
             while (service.PendingCount > 0)
             {
-                Order current = service.DispatchNext().Order;
+                DispatchRecord record = service.DispatchNext();
+                service.MarkDelivered(record.Package.TrackingNumber);
+                Order current = record.Order;
                 Assert.True(previous is null || comparer.Compare(previous, current) > 0);
                 previous = current;
             }

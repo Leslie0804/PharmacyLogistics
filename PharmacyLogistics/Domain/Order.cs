@@ -3,7 +3,7 @@ using PharmacyLogistics.DataStructures;
 namespace PharmacyLogistics.Domain
 {
     /// <summary>
-    /// Pedido de medicamentos de un cliente. Sus renglones se guardan en una secuencia enlazada propia
+    /// Pedido de medicamentos de una farmacia. Sus renglones se guardan en una secuencia enlazada propia
     /// (memoria dinámica), por lo que un pedido puede tener cualquier número de renglones.
     /// </summary>
     public sealed class Order
@@ -16,10 +16,11 @@ namespace PharmacyLogistics.Domain
             init => field = DomainRules.RequireText(value, "identificador del pedido");
         }
 
-        public required Customer Customer
+        /// <summary>Farmacia que hace el pedido; también es donde se entrega (RN-05).</summary>
+        public required DistributionNode Pharmacy
         {
             get;
-            init => field = DomainRules.RequireNotNull(value, "cliente del pedido");
+            init => field = DomainRules.RequirePharmacy(value, "farmacia del pedido");
         }
 
         public required ServiceLevel ServiceLevel
@@ -37,7 +38,7 @@ namespace PharmacyLogistics.Domain
 
         public int LineCount => lines.Count;
 
-        public DistributionNode Destination => Customer.DeliveryNode;
+        public DistributionNode Destination => Pharmacy;
 
         /// <summary>Peso total de los renglones. Tiempo O(r), espacio O(r), r = renglones.</summary>
         public double TotalWeightKg
@@ -58,7 +59,7 @@ namespace PharmacyLogistics.Domain
         public bool RequiresColdChain => ContainsStorageType(StorageType.Refrigerated);
 
         /// <summary>
-        /// Prioridad calculada: Express si el cliente contrató Express; si no, Controlado si contiene algún
+        /// Prioridad calculada: Express si la farmacia contrató Express; si no, Controlado si contiene algún
         /// controlado; si no, Refrigerado si contiene algún refrigerado; si no, Estándar. Tiempo O(r), espacio O(1).
         /// </summary>
         public DispatchPriority DispatchPriority

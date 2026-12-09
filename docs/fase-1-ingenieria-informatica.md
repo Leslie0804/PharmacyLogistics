@@ -35,7 +35,7 @@ cadena de farmacias en cuatro procesos:
    a igual prioridad, el más antiguo primero), con bitácora de auditoría y reversión de operaciones.
 2. **Catálogo y búsqueda:** consulta del inventario y catálogo de medicamentos (lotes, caducidad, tipo de
    almacenamiento) y búsqueda de envíos por número de guía.
-3. **Rutas:** cálculo de la ruta más corta entre el almacén central, las distribuidoras (centros de acopio) y los domicilios.
+3. **Rutas:** cálculo de la ruta más corta en la red Fábrica → Almacén → Farmacia.
 4. **Ordenamiento y benchmarks:** ordenamiento masivo de paquetes y medición empírica del rendimiento de las
    estructuras y algoritmos.
 
@@ -48,7 +48,7 @@ destinado a operar con datos reales de pacientes ni a sustituir los registros sa
 |---|---|---|
 | Plataforma | C# 14, .NET 10 y Windows Forms, disponibles sin costo. El SDK 10.0.401 y Visual Studio 2026 Community ya están instalados y la solución compila (Fase 0). | Viable |
 | Dependencias | No se requieren bibliotecas externas: las estructuras de datos (`PriorityQueue`, `Stack`, `HashTable`, `BinarySearchTree`, grafo) y los algoritmos (Dijkstra, QuickSort) se implementan desde cero. Esto elimina riesgos de licencias y de versiones. | Viable |
-| Rendimiento | Las operaciones críticas tienen complejidad adecuada al volumen esperado: búsqueda por guía O(1) promedio, catálogo O(log n) promedio, despacho O(log n), Dijkstra O((V + E) log V) y QuickSort O(n log n) promedio. Con 17 nodos, 55 medicamentos y benchmarks de hasta 100,000 elementos, un equipo personal actual responde en segundos. | Viable |
+| Rendimiento | Las operaciones críticas tienen complejidad adecuada al volumen esperado: búsqueda por guía O(1) promedio, catálogo O(log n) promedio, despacho O(log n), Dijkstra O((V + E) log V) y QuickSort O(n log n) promedio. Con 37 nodos, 55 medicamentos y benchmarks de hasta 100,000 elementos, un equipo personal actual responde en segundos. | Viable |
 | Interfaz | Los procesos largos (animaciones, benchmarks) se ejecutan de forma asíncrona con cancelación, de modo que la interfaz no se congela. | Viable |
 | Persistencia | Por restricción del proyecto, los datos viven solo en memoria y se regeneran al abrir el programa. Es suficiente para un prototipo; un uso real exigiría base de datos (fuera de alcance). | Viable con limitación documentada |
 | Pruebas | xUnit permite pruebas unitarias automatizadas en un proyecto aparte de la misma solución (ya configurado). | Viable |
@@ -119,7 +119,7 @@ requeriría revisar formalmente el cumplimiento sanitario y de protección de da
 
 Se evalúa el sistema como si se desarrollara para una cadena **hipotética** de farmacias, "Farmacias Ejemplo"
 **[SUPUESTO: empresa ficticia]**, con un almacén central, 9 centros de acopio y unas 50 entregas a domicilio por día.
-Para la demostración, la red de datos de ejemplo se redujo a 4 distribuidoras y 12 domicilios (ver Fase 7, §14).
+Para la demostración, la red de ejemplo tiene 2 fábricas, 10 almacenes y 25 farmacias de Monterrey (ver Fase 7, §15).
 
 > **Todas las cifras de este apartado son supuestos en pesos mexicanos (MXN)**, propuestos con fines académicos.
 > No provienen de cotizaciones ni de mediciones reales.
@@ -292,11 +292,11 @@ facturación y monitoreo real de temperatura.
 
 | Término | Definición |
 |---|---|
-| Pedido (`Order`) | Solicitud de medicamentos de un cliente, con prioridad Express o Estándar. |
+| Pedido (`Order`) | Solicitud de medicamentos de una farmacia de la red, con prioridad Express o Estándar. |
 | Paquete (`Package`) | Unidad física de envío con número de guía, peso y destino. |
 | Número de guía | Identificador único de un paquete, usado como clave de búsqueda. |
 | Lote (`Batch`) | Conjunto de unidades de un medicamento con la misma fecha de caducidad. |
-| Nodo de distribución (`DistributionNode`) | Almacén central, distribuidora (centro de acopio) o domicilio de la red. |
+| Nodo de distribución (`DistributionNode`) | Fábrica, almacén o farmacia de la red. |
 | Arista vial (`RoadEdge`) | Conexión entre dos nodos con su distancia en kilómetros. |
 | Tipo de almacenamiento | Ambiente, refrigerado (cadena de frío) o controlado. |
 
@@ -309,9 +309,9 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 
 | ID | Requerimiento | Prioridad | Criterio de aceptación |
 |---|---|---|---|
-| RF-01 | Al iniciar, el sistema genera datos de ejemplo deterministas (semilla 2026): 17 nodos, 55 medicamentos (uno por nombre genérico) con lotes, 15 clientes, pedidos, paquetes y flota vehicular; la cola de despacho arranca vacía. | Alta | Con la misma semilla se obtienen los mismos datos; la red es conexa. |
-| RF-02 | El sistema permite registrar un pedido indicando cliente, medicamentos, cantidades y prioridad (Express o Estándar). | Alta | El pedido queda en la cola de despacho con su orden de llegada. |
-| RF-03 | El sistema valida los datos del pedido y muestra los errores en español. | Alta | Un pedido sin cliente o sin medicamentos se rechaza con un mensaje claro. |
+| RF-01 | Al iniciar, el sistema genera datos de ejemplo deterministas (semilla 2026): 37 nodos (2 fábricas, 10 almacenes y 25 farmacias de Monterrey), 55 medicamentos (uno por nombre genérico) con lotes, pedidos de farmacias, paquetes y flota vehicular; la cola de despacho arranca vacía. | Alta | Con la misma semilla se obtienen los mismos datos; la red es conexa. |
+| RF-02 | El sistema permite registrar un pedido indicando la farmacia, medicamentos, cantidades y prioridad (Express o Estándar). | Alta | El pedido queda en el buffer de recepción con su orden de llegada. |
+| RF-03 | El sistema valida los datos del pedido y muestra los errores en español. | Alta | Un pedido sin farmacia o sin medicamentos se rechaza con un mensaje claro. |
 | RF-04 | El sistema despacha el siguiente pedido por prioridad; a igual prioridad, el más antiguo. | Alta | Entradas (P1, Estándar, 1), (P2, Express, 2), (P3, Estándar, 3), (P4, Express, 4) salen como P2, P4, P1, P3. |
 | RF-05 | El sistema informa cuando no hay pedidos por despachar. | Alta | Despachar con la cola vacía muestra un aviso, sin error no controlado. |
 | RF-06 | El sistema registra en una bitácora de auditoría cada operación (registro y despacho de pedidos). | Alta | La bitácora muestra las operaciones de la más reciente a la más antigua. |
@@ -332,7 +332,13 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 | RF-21 | El sistema ejecuta benchmarks de QuickSort (datos aleatorios, ordenados e inversos) y de búsqueda (`HashTable`, `BinarySearchTree` y secuencial) con 10,000, 50,000 y 100,000 elementos. | Alta | Se muestran algoritmo, n, tipo de datos, tiempo promedio, comparaciones, intercambios y complejidad teórica. |
 | RF-22 | El sistema permite cancelar un benchmark en curso. | Alta | Al cancelar, el proceso se detiene sin errores y la interfaz sigue respondiendo. |
 | RF-23 | El sistema grafica la curva teórica contra la empírica de los benchmarks. | Alta | La gráfica muestra ambas curvas para los tamaños medidos. |
-| RF-24 | El sistema permite agregar un cliente con su nombre y un domicilio de entrega de la red (agregado después del cierre, Fase 7 §14). | Media | El cliente recibe un id consecutivo (CLI-16, …) y aparece en la lista de clientes; un nombre vacío se rechaza con un mensaje en español. |
+| RF-24 | ~~El sistema permite agregar un cliente~~ (retirado por los cambios del profesor: los pedidos los hacen las 25 farmacias de la red; ver Fase 7 §15). | — | — |
+| RF-25 | El sistema importa pedidos desde un archivo JSON (farmacia, nivel de servicio, guía y renglones) al buffer de recepción. | Alta | Si el archivo trae más pedidos de los que caben en el buffer, se rechaza completo; una guía repetida (en el archivo o ya registrada) rechaza solo esa línea y las demás continúan. |
+| RF-26 | El sistema lee y escribe archivos JSON con métodos genéricos `Load<T>` ("Cargar") y `Save<T>` ("Guardar"). | Alta | Un archivo inexistente o mal formado produce un mensaje en español. |
+| RF-27 | El sistema surte cada renglón por FEFO: primero el lote con la caducidad más próxima y nunca un lote caducado. | Alta | Sin existencia vigente suficiente, el pedido manual se rechaza completo; en la importación solo se rechaza esa línea. |
+| RF-28 | El sistema muestra el estado del medicamento (Disponible/Agotado) y del paquete (En almacén/En camino/Entregado), y permite marcar un despacho como entregado. | Alta | Un medicamento sin existencia vigente aparece "Agotado"; la entrega se puede revertir. |
+| RF-29 | El sistema muestra el estado (Disponible/En ruta) y la ubicación de cada vehículo y solo asigna pedidos a vehículos disponibles. | Alta | Sin vehículos disponibles, el pedido sigue en la cola con un aviso; la etiqueta muestra "Vehículos disponibles: N de M". |
+| RF-30 | El sistema exporta los pedidos despachados a un archivo JSON. | Media | El archivo contiene pedido, guía, farmacia, vehículo, estado y peso. |
 
 ### 5.3 Requerimientos no funcionales
 
@@ -357,8 +363,11 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 
 | Caso de uso | Requerimientos |
 |---|---|
-| CU-01 Registrar pedido | RF-02, RF-03, RF-06, RF-09 |
-| CU-02 Despachar pedido priorizado | RF-04, RF-05, RF-06 |
+| CU-01 Registrar pedido | RF-02, RF-03, RF-06, RF-09, RF-27 |
+| CU-14 Importar pedidos desde JSON | RF-25, RF-26, RF-27 |
+| CU-15 Marcar pedido como entregado | RF-28, RF-29 |
+| CU-16 Exportar despachados a JSON | RF-26, RF-30 |
+| CU-02 Despachar pedido priorizado | RF-04, RF-05, RF-06, RF-29 |
 | CU-03 Revertir última operación | RF-07, RF-08 |
 | CU-04 Buscar envío por número de guía | RF-10 |
 | CU-05 Consultar inventario y catálogo de medicamentos | RF-11, RF-12, RF-14 |
@@ -459,14 +468,14 @@ UC11 ..> UC10 : <<extend>>
 | Campo | Contenido |
 |---|---|
 | **Actor** | Operador logístico |
-| **Descripción** | El operador registra un pedido de medicamentos para un cliente, que queda en espera de despacho. |
+| **Descripción** | El operador registra un pedido de medicamentos de una farmacia, que queda en espera de despacho. |
 | **Precondiciones** | El sistema inició con datos de ejemplo (CU-13). |
 | **Postcondiciones** | El pedido está en la cola de despacho con su prioridad y orden de llegada; la operación quedó en la bitácora. |
 | **Requerimientos** | RF-02, RF-03, RF-06, RF-09 |
 
 **Flujo principal**
 1. El operador abre la pestaña "Pedidos y Despacho" y elige "Registrar pedido".
-2. El sistema muestra los campos: cliente, medicamentos, cantidades y prioridad.
+2. El sistema muestra los campos: farmacia, medicamentos, cantidades y prioridad.
 3. El operador captura los datos y confirma.
 4. El sistema valida los datos.
 5. El sistema crea el pedido, le asigna un orden de llegada y genera el paquete con un número de guía único.

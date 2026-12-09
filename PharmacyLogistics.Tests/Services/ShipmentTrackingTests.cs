@@ -15,7 +15,7 @@ namespace PharmacyLogistics.Tests.Services
 
         private static Order RegisterNewOrder(DispatchService service)
         {
-            return service.RegisterOrder(DispatchTestScenario.Customer, ServiceLevel.Express,
+            return service.RegisterOrder(DispatchTestScenario.Pharmacy, ServiceLevel.Express,
                 DispatchTestScenario.CreateDraft(StorageType.Ambient));
         }
 
@@ -25,33 +25,34 @@ namespace PharmacyLogistics.Tests.Services
         {
             Package package = new SampleScenarioGenerator().Generate().Packages[0];
 
-            Assert.Throws<ArgumentNullException>(() => ShipmentReport.Waiting(null!, ShipmentStatus.InReception));
-            Vehicle vehicle = Vehicle.CreateStandard("X", 1);
-            Assert.Throws<ArgumentNullException>(() => ShipmentReport.Dispatched(null!, vehicle));
-            Assert.Throws<ArgumentNullException>(() => ShipmentReport.Dispatched(package, null!));
+            Assert.Throws<ArgumentNullException>(() => ShipmentReport.InReception(null!));
+            Assert.Throws<ArgumentNullException>(() => ShipmentReport.InQueue(null!));
+            Assert.Throws<ArgumentNullException>(() => ShipmentReport.Dispatched(null!));
+            Assert.Throws<ArgumentNullException>(() => new DispatchRecord(package, null!));
         }
 
         [Fact]
-        public void TrackShipment_OrderInQueue_IsPendingIgnoringCaseAndSpaces()
+        public void TrackShipment_OrderInQueue_IsInWarehouseIgnoringCaseAndSpaces()
         {
             DispatchService service = CreateServiceWithOneOrder();
 
             ShipmentReport report = service.TrackShipment("  pl-000001 ");
 
-            Assert.Equal(ShipmentStatus.Pending, report.Status);
+            Assert.Equal(ShipmentStatus.InWarehouse, report.Status);
+            Assert.False(report.IsAwaitingClassification);
             Assert.Equal("PED-0001", report.Order.Id);
             Assert.False(report.TryGetVehicle(out _));
         }
 
         [Fact]
-        public void TrackShipment_AfterDispatch_IsDispatchedWithVehicle()
+        public void TrackShipment_AfterDispatch_IsInTransitWithVehicle()
         {
             DispatchService service = CreateServiceWithOneOrder();
             service.DispatchNext();
 
             ShipmentReport report = service.TrackShipment("PL-000001");
 
-            Assert.Equal(ShipmentStatus.Dispatched, report.Status);
+            Assert.Equal(ShipmentStatus.InTransit, report.Status);
             Assert.True(report.TryGetVehicle(out Vehicle? vehicle));
             Assert.Equal("PHL-101", vehicle.Plate);
         }
@@ -62,9 +63,12 @@ namespace PharmacyLogistics.Tests.Services
             DispatchService service = CreateServiceWithOneOrder();
             RegisterNewOrder(service);
 
-            Assert.Equal(ShipmentStatus.InReception, service.TrackShipment("PL-000002").Status);
+            ShipmentReport inReception = service.TrackShipment("PL-000002");
+            Assert.Equal(ShipmentStatus.InWarehouse, inReception.Status);
+            Assert.True(inReception.IsAwaitingClassification);
             service.ClassifyReceived();
-            Assert.Equal(ShipmentStatus.Pending, service.TrackShipment("PL-000002").Status);
+            ShipmentReport inQueue = service.TrackShipment("PL-000002");
+            Assert.Equal((ShipmentStatus.InWarehouse, false), (inQueue.Status, inQueue.IsAwaitingClassification));
         }
 
         [Fact]
@@ -79,7 +83,7 @@ namespace PharmacyLogistics.Tests.Services
             var exception = Assert.Throws<DispatchException>(() => service.TrackShipment("PL-000002"));
             Assert.Contains("no existe la guía", exception.Message);
             Assert.Equal("PED-0002", RegisterNewOrder(service).Id);
-            Assert.Equal(ShipmentStatus.InReception, service.TrackShipment("PL-000002").Status);
+            Assert.True(service.TrackShipment("PL-000002").IsAwaitingClassification);
         }
 
         [Fact]
@@ -109,10 +113,9 @@ namespace PharmacyLogistics.Tests.Services
             Order second = DispatchTestScenario.CreateOrder(2, ServiceLevel.Standard, StorageType.Ambient);
             var scenario = new SampleScenario
             {
-                Nodes = [DispatchTestScenario.Customer.DeliveryNode],
+                Nodes = [DispatchTestScenario.Pharmacy],
                 Edges = [],
                 Medicines = [],
-                Customers = [DispatchTestScenario.Customer],
                 Orders = [first, second],
                 Packages = [new Package("PL-000001", first), new Package("PL-000001", second)],
                 Vehicles = DispatchTestScenario.CreateMixedFleet()

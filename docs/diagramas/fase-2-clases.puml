@@ -128,15 +128,30 @@ package PharmacyLogistics.Domain {
     Express = 3
   }
   enum NodeType {
-    CentralWarehouse
-    CollectionCenter
-    DeliveryAddress
+    Factory
+    Warehouse
+    Pharmacy
+  }
+  enum MedicineStatus {
+    Available
+    OutOfStock
+  }
+  enum VehicleStatus {
+    Available
+    InRoute
   }
   class Batch {
     +BatchNumber : string
     +ExpirationDate : DateOnly
     +Quantity : int
     +IsExpiredOn(date : DateOnly) : bool
+    +Withdraw(units : int)
+    +Restore(units : int)
+  }
+  class BatchWithdrawal {
+    +Medicine : Medicine
+    +Batch : Batch
+    +Quantity : int
   }
   class Medicine {
     +Code : string
@@ -149,6 +164,9 @@ package PharmacyLogistics.Domain {
     +AddBatch(batch : Batch)
     +RemoveBatch(batchNumber : string)
     +GetBatches() : Batch[]
+    +AvailableStockOn(date : DateOnly) : int
+    +StatusOn(date : DateOnly) : MedicineStatus
+    +GetBatchesInFefoOrder(date : DateOnly) : Batch[]
   }
   class DistributionNode {
     +Id : string
@@ -164,12 +182,6 @@ package PharmacyLogistics.Domain {
     +To : DistributionNode
     +DistanceKm : double
   }
-  class Customer {
-    +Id : string
-    +Name : string
-    +DeliveryNode : DistributionNode
-    +PostalCode : string
-  }
   class OrderLine {
     +Medicine : Medicine
     +Quantity : int
@@ -178,7 +190,7 @@ package PharmacyLogistics.Domain {
   }
   class Order {
     +Id : string
-    +Customer : Customer
+    +Pharmacy : DistributionNode
     +ServiceLevel : ServiceLevel
     +ArrivalSequence : long
     +LineCount : int
@@ -205,6 +217,9 @@ package PharmacyLogistics.Domain {
     +CurrentLoadKg : double
     +AvailableCapacityKg : double
     +PackageCount : int
+    +Status : VehicleStatus
+    +TryGetDestination(out destination : DistributionNode) : bool
+    +CanLoad(package : Package) : bool
     +{static} CreateStandard(plate : string, capacityKg : double) : Vehicle
     +{static} CreateRefrigerated(plate : string, capacityKg : double) : Vehicle
     +Load(package : Package)
@@ -218,6 +233,8 @@ package PharmacyLogistics.Domain {
     +{static} RequireFinite(value, subject) : double
     +{static} RequirePostalCode(value, subject) : string
     +{static} RequireDefined(value, subject)
+    +{static} RequirePharmacy(node, subject) : DistributionNode
+    +{static} RequireNotNegative(value, subject) : int
   }
   class DomainValidationException {
     +Subject : string
@@ -233,8 +250,11 @@ package PharmacyLogistics.Domain {
   Order *-- "0..*" OrderLine : LinkedSequence<OrderLine>
   Vehicle o-- "0..*" Package : LinkedSequence<Package>
   OrderLine --> Medicine
-  Order --> Customer
-  Customer --> DistributionNode
+  Order --> DistributionNode : Pharmacy
+  BatchWithdrawal --> Batch
+  BatchWithdrawal --> Medicine
+  Medicine ..> MedicineStatus
+  Vehicle ..> VehicleStatus
   Package --> Order
   RoadEdge --> "2" DistributionNode
   Medicine --> StorageType
@@ -255,7 +275,7 @@ package PharmacyLogistics.Services {
     +Nodes : DistributionNode[]
     +Edges : RoadEdge[]
     +Medicines : Medicine[]
-    +Customers : Customer[]
+    +Pharmacies : DistributionNode[]
     +Orders : Order[]
     +Packages : Package[]
     +Vehicles : Vehicle[]
@@ -263,17 +283,18 @@ package PharmacyLogistics.Services {
     +CountMedicines(storageType : StorageType) : int
   }
   class LogisticsNetworkGenerator {
+    +{static} NodeCount : int = 37
+    +{static} PharmacyCount : int = 25
     +CreateNodes() : DistributionNode[]
     +CreateEdges(nodes : DistributionNode[]) : RoadEdge[]
   }
   class MedicineCatalogGenerator {
     +CreateCatalog() : Medicine[]
   }
-  class CustomerOrderGenerator {
-    +{static} CustomerCount : int = 15
+  class PharmacyOrderGenerator {
     +{static} OrderCount : int = 80
-    +CreateCustomers(nodes : DistributionNode[]) : Customer[]
-    +CreateOrders(customers : Customer[], catalog : Medicine[]) : Order[]
+    +{static} FormatTrackingNumber(number : int) : string
+    +CreateOrders(pharmacies : DistributionNode[], catalog : Medicine[]) : Order[]
     +{static} CreatePackages(orders : Order[]) : Package[]
   }
   class FleetGenerator {
@@ -282,7 +303,7 @@ package PharmacyLogistics.Services {
   SampleScenarioGenerator ..> SampleScenario : crea
   SampleScenarioGenerator ..> LogisticsNetworkGenerator
   SampleScenarioGenerator ..> MedicineCatalogGenerator
-  SampleScenarioGenerator ..> CustomerOrderGenerator
+  SampleScenarioGenerator ..> PharmacyOrderGenerator
   SampleScenarioGenerator ..> FleetGenerator
 }
 

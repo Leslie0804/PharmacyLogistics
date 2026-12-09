@@ -38,9 +38,9 @@ namespace PharmacyLogistics.Tests.Domain
         {
             Assert.Throws<DomainValidationException>(() => new DistributionNode
             {
-                Id = "DOM-01",
-                Name = "Domicilio",
-                NodeType = NodeType.DeliveryAddress,
+                Id = "FAR-01",
+                Name = "Farmacia",
+                NodeType = NodeType.Pharmacy,
                 PostalCode = postalCode,
                 X = 0,
                 Y = 0
@@ -50,7 +50,7 @@ namespace PharmacyLogistics.Tests.Domain
         [Fact]
         public void RoadEdge_SameNodeAtBothEnds_Throws()
         {
-            DistributionNode node = TestEntities.CreateDeliveryNode();
+            DistributionNode node = TestEntities.CreatePharmacy();
 
             Assert.Throws<DomainValidationException>(() => new RoadEdge(node, node, 5));
         }
@@ -58,25 +58,49 @@ namespace PharmacyLogistics.Tests.Domain
         [Fact]
         public void RoadEdge_NonPositiveDistance_Throws()
         {
-            DistributionNode from = TestEntities.CreateDeliveryNode("DOM-01");
-            DistributionNode to = TestEntities.CreateDeliveryNode("DOM-02");
+            DistributionNode from = TestEntities.CreatePharmacy("FAR-01");
+            DistributionNode to = TestEntities.CreatePharmacy("FAR-02");
 
             Assert.Throws<DomainValidationException>(() => new RoadEdge(from, to, 0));
         }
 
         [Fact]
-        public void Customer_WithNonDeliveryNode_Throws()
+        public void Order_WithNonPharmacyNode_Throws()
         {
-            DistributionNode warehouse = TestEntities.CreateNode("ALM-00", NodeType.CentralWarehouse);
+            DistributionNode warehouse = TestEntities.CreateNode("ALM-01", NodeType.Warehouse);
 
-            Assert.Throws<DomainValidationException>(() => new Customer("CLI-01", "Cliente", warehouse));
+            var exception = Assert.Throws<DomainValidationException>(() => CreateOrderFor(warehouse));
+            Assert.Contains("farmacia", exception.Message);
         }
 
         [Fact]
-        public void Customer_NullDeliveryNode_Throws()
+        public void Order_NullPharmacy_Throws()
         {
-            Assert.Throws<DomainValidationException>(() => new Customer("CLI-01", "Cliente", null!));
+            Assert.Throws<DomainValidationException>(() => CreateOrderFor(null!));
         }
+
+        [Fact]
+        public void Batch_WithdrawAndRestore_UpdateQuantity()
+        {
+            var batch = new Batch("L-01", new DateOnly(2027, 1, 1), 10);
+
+            batch.Withdraw(4);
+            Assert.Equal(6, batch.Quantity);
+            var exception = Assert.Throws<DomainValidationException>(() => batch.Withdraw(7));
+            Assert.Contains("solo quedan 6", exception.Message);
+            Assert.Throws<DomainValidationException>(() => batch.Withdraw(0));
+            batch.Restore(4);
+            Assert.Equal(10, batch.Quantity);
+            Assert.Throws<DomainValidationException>(() => batch.Restore(0));
+        }
+
+        private static Order CreateOrderFor(DistributionNode pharmacy) => new()
+        {
+            Id = "PED-01",
+            Pharmacy = pharmacy,
+            ServiceLevel = ServiceLevel.Standard,
+            ArrivalSequence = 1
+        };
 
         [Fact]
         public void Batch_ZeroQuantity_Throws()
@@ -90,7 +114,7 @@ namespace PharmacyLogistics.Tests.Domain
             Assert.Throws<DomainValidationException>(() => new Order
             {
                 Id = "PED-01",
-                Customer = TestEntities.CreateCustomer(),
+                Pharmacy = TestEntities.CreatePharmacy(),
                 ServiceLevel = ServiceLevel.Standard,
                 ArrivalSequence = 0
             });

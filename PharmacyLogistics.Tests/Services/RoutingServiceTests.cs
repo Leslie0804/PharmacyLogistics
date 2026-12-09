@@ -7,8 +7,8 @@ namespace PharmacyLogistics.Tests.Services
 {
     public class RoutingServiceTests
     {
-        private const string Warehouse = "ALM-00";
-        private const string Address = "DOM-07";
+        private const string Factory = "FAB-01";
+        private const string Pharmacy = "FAR-12";
         private const int DistancePrecision = 9;
         private static readonly SampleScenario Scenario = new SampleScenarioGenerator().Generate();
 
@@ -24,7 +24,7 @@ namespace PharmacyLogistics.Tests.Services
             Assert.Equal(Scenario.EdgeCount, service.RoadCount);
             Assert.Equal(0, service.ClosedRoadCount);
             Assert.Empty(service.GetClosedRoads());
-            Assert.Equal("DIS-03", service.GetNode("  dis-03 ").Id);
+            Assert.Equal("ALM-03", service.GetNode("  alm-03 ").Id);
         }
 
         [Fact]
@@ -36,7 +36,7 @@ namespace PharmacyLogistics.Tests.Services
 
             for (int index = 0; index < nodes.Length; index++)
             {
-                RoutePlan plan = service.PlanRoute(Warehouse, nodes[index].Id);
+                RoutePlan plan = service.PlanRoute(Factory, nodes[index].Id);
                 Assert.True(plan.IsReachable, $"{nodes[index].Id} debería ser alcanzable.");
                 Assert.Equal(expected[index], plan.TotalKm, DistancePrecision);
             }
@@ -45,12 +45,12 @@ namespace PharmacyLogistics.Tests.Services
         [Fact]
         public void PlanRoute_RouteSheetIsConsistent()
         {
-            RoutePlan plan = CreateService().PlanRoute(Warehouse, Address);
+            RoutePlan plan = CreateService().PlanRoute(Factory, Pharmacy);
             DistributionNode[] nodes = plan.GetNodes();
             RouteLeg[] legs = plan.GetLegs();
 
-            Assert.Equal((Warehouse, Address), (plan.Origin.Id, plan.Destination.Id));
-            Assert.Equal((Warehouse, Address), (nodes[0].Id, nodes[^1].Id));
+            Assert.Equal((Factory, Pharmacy), (plan.Origin.Id, plan.Destination.Id));
+            Assert.Equal((Factory, Pharmacy), (nodes[0].Id, nodes[^1].Id));
             Assert.Equal(nodes.Length - 1, legs.Length);
             double totalKm = AssertLegsFollowTheNodes(legs, nodes);
             Assert.Equal(totalKm, plan.TotalKm, DistancePrecision);
@@ -79,10 +79,10 @@ namespace PharmacyLogistics.Tests.Services
         [Fact]
         public void PlanRoute_SameOriginAndDestination_IsSingleNodeWithZeroKm()
         {
-            RoutePlan plan = CreateService().PlanRoute(Address, Address);
+            RoutePlan plan = CreateService().PlanRoute(Pharmacy, Pharmacy);
 
             Assert.True(plan.IsReachable);
-            Assert.Equal(Address, Assert.Single(plan.GetNodes()).Id);
+            Assert.Equal(Pharmacy, Assert.Single(plan.GetNodes()).Id);
             Assert.Empty(plan.GetLegs());
             Assert.Equal(0, plan.TotalKm);
             Assert.Equal(0, plan.EstimatedMinutes);
@@ -93,8 +93,8 @@ namespace PharmacyLogistics.Tests.Services
         {
             var service = CreateService();
 
-            RoutePlan forward = service.PlanRoute(Warehouse, Address);
-            RoutePlan backward = service.PlanRoute(Address, Warehouse);
+            RoutePlan forward = service.PlanRoute(Factory, Pharmacy);
+            RoutePlan backward = service.PlanRoute(Pharmacy, Factory);
 
             Assert.Equal(forward.TotalKm, backward.TotalKm, DistancePrecision);
             Assert.Equal(forward.GetNodes().Length, backward.GetNodes().Length);
@@ -104,9 +104,9 @@ namespace PharmacyLogistics.Tests.Services
         public void CloseAllRoadsOfAddress_GivesExplicitUnreachablePlan_ThenReopenRestoresIt()
         {
             var service = CreateService();
-            int closed = CloseEveryRoadOf(service, Address);
+            int closed = CloseEveryRoadOf(service, Pharmacy);
 
-            RoutePlan plan = service.PlanRoute(Warehouse, Address);
+            RoutePlan plan = service.PlanRoute(Factory, Pharmacy);
 
             Assert.True(closed > 0);
             Assert.False(plan.IsReachable);
@@ -115,9 +115,9 @@ namespace PharmacyLogistics.Tests.Services
             Assert.NotEmpty(plan.GetTrace());
             var exception = Assert.Throws<RouteException>(() => plan.TotalKm);
             Assert.Contains("no hay ruta disponible", exception.Message);
-            Assert.False(service.PlanRoute(Address, Warehouse).IsReachable);
+            Assert.False(service.PlanRoute(Pharmacy, Factory).IsReachable);
             Assert.Equal(closed, service.ReopenAllRoads());
-            Assert.True(service.PlanRoute(Warehouse, Address).IsReachable);
+            Assert.True(service.PlanRoute(Factory, Pharmacy).IsReachable);
             Assert.Equal(0, service.ClosedRoadCount);
         }
 
@@ -142,12 +142,12 @@ namespace PharmacyLogistics.Tests.Services
         public void CloseRoadOnRoute_NewRouteAvoidsItInBothDirectionsAndIsNotShorter()
         {
             var service = CreateService();
-            RoutePlan original = service.PlanRoute(Warehouse, Address);
+            RoutePlan original = service.PlanRoute(Factory, Pharmacy);
             RouteLeg firstLeg = original.GetLegs()[0];
 
             service.CloseRoad(firstLeg.To.Id, firstLeg.From.Id);
-            RoutePlan detour = service.PlanRoute(Warehouse, Address);
-            RoutePlan backward = service.PlanRoute(Address, Warehouse);
+            RoutePlan detour = service.PlanRoute(Factory, Pharmacy);
+            RoutePlan backward = service.PlanRoute(Pharmacy, Factory);
 
             Assert.True(detour.IsReachable);
             Assert.True(detour.TotalKm >= original.TotalKm);
@@ -161,11 +161,11 @@ namespace PharmacyLogistics.Tests.Services
             var service = CreateService();
             RoadEdge road = Scenario.Edges[0];
 
-            var unknownNode = Assert.Throws<RouteException>(() => service.PlanRoute(Warehouse, "DOM-99"));
-            var notAdjacent = Assert.Throws<RouteException>(() => service.CloseRoad(Warehouse, Address));
+            var unknownNode = Assert.Throws<RouteException>(() => service.PlanRoute(Factory, "FAR-99"));
+            var notAdjacent = Assert.Throws<RouteException>(() => service.CloseRoad(Factory, Pharmacy));
             var notClosed = Assert.Throws<RouteException>(() => service.ReopenRoad(road.From.Id, road.To.Id));
 
-            Assert.Contains("'DOM-99'", unknownNode.Message);
+            Assert.Contains("'FAR-99'", unknownNode.Message);
             Assert.Contains("no existe un tramo directo", notAdjacent.Message);
             Assert.Contains("no está cerrado", notClosed.Message);
             Assert.Equal(0, service.ClosedRoadCount);
@@ -177,8 +177,8 @@ namespace PharmacyLogistics.Tests.Services
             var service = CreateService();
 
             Assert.Throws<ArgumentNullException>(() => new RoutingService(null!));
-            Assert.Throws<ArgumentNullException>(() => service.PlanRoute(null!, Address));
-            Assert.Throws<ArgumentNullException>(() => service.CloseRoad(Warehouse, null!));
+            Assert.Throws<ArgumentNullException>(() => service.PlanRoute(null!, Pharmacy));
+            Assert.Throws<ArgumentNullException>(() => service.CloseRoad(Factory, null!));
             Assert.Throws<ArgumentNullException>(() => service.GetNode(null!));
         }
 
@@ -201,7 +201,7 @@ namespace PharmacyLogistics.Tests.Services
         [Fact]
         public void Trace_StartsAtOriginAndSettlesEveryReachableNode()
         {
-            ShortestPathTraceStep<string>[] trace = CreateService().PlanRoute(Warehouse, Address).GetTrace();
+            ShortestPathTraceStep<string>[] trace = CreateService().PlanRoute(Factory, Pharmacy).GetTrace();
 
             int settled = 0;
             foreach (ShortestPathTraceStep<string> step in trace)
@@ -209,7 +209,7 @@ namespace PharmacyLogistics.Tests.Services
                 settled += step.Action == ShortestPathTraceAction.Settle ? 1 : 0;
             }
 
-            Assert.Equal((ShortestPathTraceAction.Settle, Warehouse, 0.0),
+            Assert.Equal((ShortestPathTraceAction.Settle, Factory, 0.0),
                 (trace[0].Action, trace[0].Vertex, trace[0].VertexDistance));
             Assert.Equal(Scenario.NodeCount, settled);
         }

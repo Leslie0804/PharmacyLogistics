@@ -56,14 +56,16 @@ package "PharmacyLogistics.Services" {
     + Package : Package
     + Status : ShipmentStatus
     + Order : Order
-    + {static} Waiting(package : Package, status : ShipmentStatus) : ShipmentReport
-    + {static} Dispatched(package : Package, vehicle : Vehicle) : ShipmentReport
+    + IsAwaitingClassification : bool
+    + {static} InReception(package : Package) : ShipmentReport
+    + {static} InQueue(package : Package) : ShipmentReport
+    + {static} Dispatched(record : DispatchRecord) : ShipmentReport
     + TryGetVehicle(out assignedVehicle : Vehicle) : bool
   }
   enum ShipmentStatus {
-    InReception
-    Pending
-    Dispatched
+    InWarehouse
+    InTransit
+    Delivered
   }
   class SearchBenchmark {
     + SearchBenchmark(settings : SearchBenchmarkSettings)

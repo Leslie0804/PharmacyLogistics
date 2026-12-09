@@ -4,7 +4,7 @@ namespace PharmacyLogistics.Services
 {
     /// <summary>
     /// Genera el catálogo de ejemplo: 55 medicamentos con nombres genéricos (sin marcas comerciales),
-    /// exactamente 35 de ambiente, 15 refrigerados y 5 controlados, con 1 a 3 lotes.
+    /// exactamente 35 de ambiente, 15 refrigerados y 5 controlados, con 1 a 3 lotes (algunos ya caducados).
     /// </summary>
     /// <remarks>
     /// Hay un solo medicamento por nombre genérico (sin presentaciones repetidas), así que la cantidad de
@@ -13,6 +13,9 @@ namespace PharmacyLogistics.Services
     /// </remarks>
     public sealed class MedicineCatalogGenerator
     {
+        private const double ExpiredBatchProbability = 0.15;
+        private const int MaxDaysExpired = 90;
+
         private static readonly MedicineProfile AmbientProfile = new()
         {
             StorageType = StorageType.Ambient,
@@ -114,9 +117,21 @@ namespace PharmacyLogistics.Services
             int batchCount = random.Next(1, 4);
             for (int batch = 1; batch <= batchCount; batch++)
             {
-                DateOnly expiration = referenceDate.AddDays(random.Next(60, 1096));
+                DateOnly expiration = NextExpirationDate();
                 medicine.AddBatch(new Batch($"L{number:0000}-{batch}", expiration, random.Next(10, 501)));
             }
+        }
+
+        // [SUPUESTO] Una parte de los lotes ya caducó en la fecha de referencia: sirven para demostrar que el
+        // surtido FEFO no los toma. Los demás caducan entre 60 días y 3 años después.
+        private DateOnly NextExpirationDate()
+        {
+            if (random.NextDouble() < ExpiredBatchProbability)
+            {
+                return referenceDate.AddDays(-random.Next(1, MaxDaysExpired + 1));
+            }
+
+            return referenceDate.AddDays(random.Next(60, 1096));
         }
 
         private double NextInRange(double minimum, double maximum)

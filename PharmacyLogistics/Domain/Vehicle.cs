@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using PharmacyLogistics.DataStructures;
 
 namespace PharmacyLogistics.Domain
@@ -6,6 +7,11 @@ namespace PharmacyLogistics.Domain
     /// Vehículo de la flota. Su carga se guarda en una secuencia enlazada propia (memoria dinámica)
     /// y nunca puede superar la capacidad en kg.
     /// </summary>
+    /// <remarks>
+    /// RN-09: un vehículo lleva un solo pedido por viaje. Está "En ruta" mientras lleva un paquete y vuelve a
+    /// "Disponible" cuando lo descarga (al entregarlo o al revertir el despacho). El estado se deduce de la carga,
+    /// así nunca puede quedar desincronizado al revertir operaciones.
+    /// </remarks>
     public sealed class Vehicle
     {
         private readonly LinkedSequence<Package> load = new();
@@ -29,6 +35,18 @@ namespace PharmacyLogistics.Domain
         public double AvailableCapacityKg => CapacityKg - CurrentLoadKg;
 
         public int PackageCount => load.Count;
+
+        /// <summary>Disponible si no lleva carga; En ruta si lleva un pedido. Tiempo O(1).</summary>
+        public VehicleStatus Status => load.IsEmpty ? VehicleStatus.Available : VehicleStatus.InRoute;
+
+        /// <summary>
+        /// Devuelve la farmacia a la que va el vehículo si está en ruta. Tiempo O(p), espacio O(p).
+        /// </summary>
+        public bool TryGetDestination([MaybeNullWhen(false)] out DistributionNode destination)
+        {
+            destination = load.IsEmpty ? null : load.ToArray()[0].Destination;
+            return destination is not null;
+        }
 
         /// <summary>Crea un vehículo sin refrigeración. Tiempo O(1), espacio O(1).</summary>
         public static Vehicle CreateStandard(string plate, double capacityKg) => new(plate, capacityKg);
@@ -66,14 +84,14 @@ namespace PharmacyLogistics.Domain
         }
 
         /// <summary>
-        /// Indica si el paquete puede cargarse sin violar RN-01 (cadena de frío), RN-02 (capacidad) ni RN-03
-        /// (paquete repetido). Tiempo O(p), espacio O(1).
+        /// Indica si el paquete puede cargarse sin violar RN-01 (cadena de frío), RN-02 (capacidad), RN-03
+        /// (paquete repetido) ni RN-09 (solo vehículos disponibles). Tiempo O(1), espacio O(1).
         /// </summary>
         public bool CanLoad(Package package)
         {
             DomainRules.RequireNotNull(package, "paquete a evaluar");
             bool meetsColdChain = !package.RequiresColdChain || IsRefrigerated;
-            return meetsColdChain && package.WeightKg <= AvailableCapacityKg && !load.Contains(package);
+            return Status == VehicleStatus.Available && meetsColdChain && package.WeightKg <= AvailableCapacityKg;
         }
 
         /// <summary>Copia de los paquetes cargados en orden de carga. Tiempo O(p), espacio O(p).</summary>
@@ -83,12 +101,7 @@ namespace PharmacyLogistics.Domain
 
         private void EnsureCanLoad(Package package)
         {
-            if (load.Contains(package))
-            {
-                throw new DomainValidationException(
-                    LoadSubject, $"el paquete {package.TrackingNumber} ya está cargado");
-            }
-
+            EnsureIsAvailable(package);
             if (package.RequiresColdChain && !IsRefrigerated)
             {
                 throw new DomainValidationException(
@@ -98,6 +111,21 @@ namespace PharmacyLogistics.Domain
             if (package.WeightKg > AvailableCapacityKg)
             {
                 throw new CapacityExceededException(Plate, package.WeightKg, AvailableCapacityKg);
+            }
+        }
+
+        // RN-03 y RN-09: el paquete no puede estar ya cargado y el vehículo debe estar disponible.
+        private void EnsureIsAvailable(Package package)
+        {
+            if (load.Contains(package))
+            {
+                throw new DomainValidationException(
+                    LoadSubject, $"el paquete {package.TrackingNumber} ya está cargado");
+            }
+
+            if (Status == VehicleStatus.InRoute)
+            {
+                throw new DomainValidationException(LoadSubject, "el vehículo está en ruta con otro pedido");
             }
         }
     }

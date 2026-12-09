@@ -1,8 +1,8 @@
 # PharmacyLogistics
 
 Sistema de gestión logística y ruteo dinámico de envíos para una cadena de farmacias: pedidos de medicamentos,
-inventario de almacén, despacho priorizado y rutas óptimas entre el almacén central, las distribuidoras y los
-domicilios de entrega.
+inventario de almacén con lotes FEFO, despacho priorizado, entregas y rutas óptimas en la red
+Fábrica → Almacén → Farmacia.
 
 Proyecto integrador del TecNM (Ingeniería Informática, 3er semestre) para las materias
 **Estructura de Datos (AED-1026)** e **Ingeniería de Software (IFE-1015)**.
@@ -10,15 +10,15 @@ Proyecto integrador del TecNM (Ingeniería Informática, 3er semestre) para las 
 ## Funcionalidad
 
 La ventana principal tiene una pestaña por módulo. Al abrirla se genera un escenario de ejemplo determinista
-(semilla 2026): 17 nodos (1 almacén central, 4 distribuidoras y 12 domicilios), 55 medicamentos, uno por nombre
-genérico (35 a temperatura ambiente, 15 refrigerados y 5 controlados), 15 clientes, 80 pedidos con su paquete y
-8 vehículos. La cola de despacho arranca vacía: los 80 paquetes de ejemplo solo se usan en la pestaña de
+(semilla 2026): una red de 37 nodos en Monterrey (2 fábricas, 10 almacenes y 25 farmacias en 5 zonas, códigos
+postales 64000–64999), 55 medicamentos, uno por nombre genérico (35 a temperatura ambiente, 15 refrigerados y 5
+controlados) con lotes, algunos ya caducados, 80 pedidos de farmacias con su paquete y 8 vehículos. La cola de despacho arranca vacía: los 80 paquetes de ejemplo solo se usan en la pestaña de
 Ordenamiento, y los pedidos que se registran continúan la numeración (PED-0081, guía PL-000081).
 
 | Pestaña | Qué permite hacer | Estructuras y algoritmos propios |
 |---|---|---|
-| Pedidos y Despacho | Agregar clientes (nombre y domicilio de la red), registrar pedidos, clasificarlos, despacharlos por prioridad al primer vehículo compatible, deshacer cualquier operación y rastrear un envío por número de guía | Buffer de recepción (estático circular o dinámico enlazado), cola de prioridad con heap binario, pila enlazada de auditoría, tabla hash de guías |
-| Catálogo y Búsqueda | Buscar medicamentos por código, listarlos en orden alfabético, dar de alta y de baja | Tabla hash con encadenamiento y función hash polinomial propia; árbol binario de búsqueda (ABB) con recorrido in-order |
+| Pedidos y Despacho | Registrar pedidos de una farmacia (surtidos por FEFO: primero el lote que caduca antes, nunca uno caducado) o importarlos desde JSON, clasificarlos, despacharlos por prioridad al primer vehículo disponible y compatible, marcarlos como entregados, exportar los despachados a JSON, ver el estado y la ubicación de la flota, deshacer cualquier operación y rastrear un envío por número de guía | Buffer de recepción (estático circular o dinámico enlazado), cola de prioridad con heap binario, pila enlazada de auditoría, tabla hash de guías |
+| Catálogo y Búsqueda | Buscar medicamentos por código, listarlos en orden alfabético con su estado (Disponible/Agotado) y el de cada lote (Vigente/Caducado), dar de alta y de baja | Tabla hash con encadenamiento y función hash polinomial propia; árbol binario de búsqueda (ABB) con recorrido in-order |
 | Rutas | Calcular la ruta más corta entre dos nodos, ver la hoja de ruta, el costo y la traza paso a paso animada; cerrar y reabrir tramos | Grafo ponderado no dirigido con lista de adyacencia; Dijkstra con min-heap propio y reconstrucción recursiva del camino |
 | Ordenamiento y Benchmarks | Ordenar los paquetes por peso, código postal o urgencia; medir QuickSort y comparar búsquedas con 10,000, 50,000 y 100,000 elementos, con gráficas de curva teórica contra empírica y botón "Cancelar" | QuickSort con mediana de tres y partición de Hoare; motor de benchmark en segundo plano |
 
@@ -47,7 +47,8 @@ Todas están implementadas desde cero, con nodos y referencias propias. En el c�
 | Pruebas | xUnit 2.9.3 (proyecto `PharmacyLogistics.Tests`) |
 | IDE | Visual Studio 2026 |
 
-Restricciones: sin paquetes NuGet en el proyecto principal, datos solo en memoria, interfaz que nunca se congela
+Restricciones: sin paquetes NuGet en el proyecto principal, datos en memoria (la única entrada/salida de archivos es
+el JSON de pedidos con `System.Text.Json`, incluido en .NET), interfaz que nunca se congela
 (`async`/`await` con `CancellationToken`).
 
 ## Estructura de la solución
@@ -56,6 +57,7 @@ Restricciones: sin paquetes NuGet en el proyecto principal, datos solo en memori
 PharmacyLogistics/                    (raíz del repositorio)
 ├─ PharmacyLogistics.slnx             Solución
 ├─ README.md
+├─ datos/pedidos.json                Archivo de ejemplo para el botón "Importar pedidos (JSON)"
 ├─ docs/                              Documentación técnica por fase, reporte técnico y guion del video
 │  ├─ diagramas/                      Diagramas PlantUML (.puml), su exportación (.png) y capturas de la interfaz
 │  └─ benchmarks/                     Salidas de los benchmarks en Release
@@ -83,8 +85,8 @@ Regla de dependencias: `UI → Services → Domain → DataStructures`, y `Algor
 
 ```powershell
 dotnet build PharmacyLogistics.slnx
-dotnet test PharmacyLogistics.slnx                                   # 288 correctas, 3 benchmarks omitidos
-dotnet test PharmacyLogistics.Tests --filter "Category=Integration"  # solo las 10 pruebas de integración
+dotnet test PharmacyLogistics.slnx                                   # 327 correctas, 3 benchmarks omitidos
+dotnet test PharmacyLogistics.Tests --filter "Category=Integration"  # solo las 11 pruebas de integración
 dotnet run --project PharmacyLogistics
 ```
 
@@ -124,11 +126,12 @@ Tiempos medidos (mediana de 5 corridas completas en Release, modo de energía "M
 
 ## Pruebas
 
-291 pruebas: 278 unitarias, 10 de integración sobre el escenario real y 3 de benchmark en Release. Los valores de
+330 pruebas: 316 unitarias, 11 de integración sobre el escenario real y 3 de benchmark en Release. Los valores de
 verificación exigidos (cola de prioridad P2, P4, P1, P3; pila 3, 2, 1; tabla hash con 20 claves; ABB con raíz 60
 después de las tres eliminaciones; Dijkstra A=0, B=3, C=2, D=8, E=10 con F inalcanzable; QuickSort [1, 2, 3, 4, 5])
 tienen cada uno una prueba `VerificationValues_*`. La matriz completa está en
-[docs/fase-7-pruebas-y-cierre.md](docs/fase-7-pruebas-y-cierre.md).
+[docs/fase-7-pruebas-y-cierre.md](docs/fase-7-pruebas-y-cierre.md); la sección 12 cubre las pruebas de los cambios
+pedidos por el profesor (importación JSON, FEFO, estados, entregas y flota).
 
 ## Documentación
 
@@ -147,3 +150,18 @@ Entregables finales: [reporte técnico](docs/reporte-tecnico.md) (estructura par
 [guion del video](docs/guion-video.md).
 
 Cada fase cerrada se marca en el repositorio con el tag `fase-N`.
+
+## Importar pedidos desde JSON
+
+El botón **Importar pedidos (JSON)** lee un archivo como [datos/pedidos.json](datos/pedidos.json):
+
+```json
+{ "pedidos": [ { "farmacia": "FAR-01", "nivelServicio": "Express", "guia": "PL-900001",
+                 "renglones": [ { "medicamento": "MED-0001", "cantidad": 5 } ] } ] }
+```
+
+Los pedidos válidos entran al buffer de recepción. Si el archivo trae más pedidos de los que caben en el buffer, se
+rechaza completo. Una guía repetida (en el archivo o ya registrada), una farmacia o medicamento inexistente o una
+existencia vigente insuficiente rechazan solo esa línea, y la ventana muestra el motivo de cada rechazo. El archivo
+de ejemplo tiene 4 pedidos válidos y 6 rechazados a propósito. Toda la importación se revierte con un solo
+"Revertir última operación".

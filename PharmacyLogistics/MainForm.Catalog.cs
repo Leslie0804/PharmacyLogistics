@@ -41,7 +41,7 @@ namespace PharmacyLogistics
         {
             ShipmentReport report = dispatchService.TrackShipment(txtTrackingNumber.Text);
             Package package = report.Package;
-            return $"{package.TrackingNumber}: pedido {report.Order.Id} de {report.Order.Customer.Name}, destino " +
+            return $"{package.TrackingNumber}: pedido {report.Order.Id} de la farmacia " +
                    $"{package.Destination.Name} (CP {package.PostalCode}), {package.WeightKg:0.00} kg, " +
                    $"prioridad {Describe(package.Urgency)}. Estado: {Describe(report)}.";
         }
@@ -51,7 +51,9 @@ namespace PharmacyLogistics
             Medicine medicine = catalog.FindByCode(txtMedicineCode.Text);
             SelectCatalogRow(medicine.Code);
             return $"{medicine.Code}: {medicine.GenericName} — {Describe(medicine.StorageType)}, " +
-                   $"{medicine.TotalStock} piezas en {medicine.BatchCount} lote(s).";
+                   $"{medicine.TotalStock} piezas en {medicine.BatchCount} lote(s), " +
+                   $"{medicine.AvailableStockOn(catalog.ReferenceDate)} vigentes " +
+                   $"({Describe(medicine.StatusOn(catalog.ReferenceDate))}).";
         }
 
         private string RegisterMedicine()
@@ -88,7 +90,8 @@ namespace PharmacyLogistics
             foreach (Medicine medicine in alphabetical)
             {
                 dgvCatalog.Rows.Add(medicine.Code, medicine.GenericName, Describe(medicine.StorageType),
-                    medicine.WeightKg.ToString("0.00"), medicine.Price.ToString("0.00"), medicine.TotalStock);
+                    medicine.WeightKg.ToString("0.00"), medicine.Price.ToString("0.00"), medicine.TotalStock,
+                    Describe(medicine.StatusOn(catalog.ReferenceDate)));
             }
 
             cmbMedicine.Items.Clear();
@@ -122,7 +125,8 @@ namespace PharmacyLogistics
 
             foreach (Batch batch in medicine.GetBatches())
             {
-                dgvBatches.Rows.Add(batch.BatchNumber, batch.ExpirationDate.ToString("dd/MM/yyyy"), batch.Quantity);
+                dgvBatches.Rows.Add(batch.BatchNumber, batch.ExpirationDate.ToString("dd/MM/yyyy"), batch.Quantity,
+                    DescribeExpiration(batch, catalog.ReferenceDate));
             }
 
             grpMedicineDetail.Text = $"Lotes de {medicine.Code} — {medicine.GenericName}";

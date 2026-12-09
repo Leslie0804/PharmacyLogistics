@@ -7,7 +7,7 @@ namespace PharmacyLogistics.Tests.Services
     /// <summary>Escenarios pequeños y controlados para probar el despacho (no usan el generador de ejemplo).</summary>
     internal static class DispatchTestScenario
     {
-        public static readonly Customer Customer = TestEntities.CreateCustomer();
+        public static readonly DistributionNode Pharmacy = TestEntities.CreatePharmacy();
 
         /// <summary>Pedido de un renglón de 1 kg; su id se deriva del orden de llegada (PED-0001, …).</summary>
         public static Order CreateOrder(long arrival, ServiceLevel serviceLevel, StorageType storageType)
@@ -15,7 +15,7 @@ namespace PharmacyLogistics.Tests.Services
             var order = new Order
             {
                 Id = $"PED-{arrival:0000}",
-                Customer = Customer,
+                Pharmacy = Pharmacy,
                 ServiceLevel = serviceLevel,
                 ArrivalSequence = arrival
             };
@@ -34,10 +34,9 @@ namespace PharmacyLogistics.Tests.Services
 
             return new SampleScenario
             {
-                Nodes = [Customer.DeliveryNode],
+                Nodes = [Pharmacy],
                 Edges = [],
                 Medicines = [],
-                Customers = [Customer],
                 Orders = orders,
                 Packages = packages,
                 Vehicles = vehicles
@@ -53,7 +52,7 @@ namespace PharmacyLogistics.Tests.Services
         public static OrderDraft CreateDraft(StorageType storageType)
         {
             var draft = new OrderDraft();
-            draft.AddLine(TestEntities.CreateMedicine("MED-NEW", storageType, 2.0), 1);
+            draft.AddLine(TestEntities.CreateStockedMedicine("MED-NEW", storageType), 1);
             return draft;
         }
     }

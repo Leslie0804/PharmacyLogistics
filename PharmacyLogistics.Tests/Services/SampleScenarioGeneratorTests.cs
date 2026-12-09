@@ -21,31 +21,70 @@ namespace PharmacyLogistics.Tests.Services
         [Fact]
         public void Generators_NullArrays_ThrowArgumentNullException()
         {
-            var orderGenerator = new CustomerOrderGenerator(new Random(1));
+            var orderGenerator = new PharmacyOrderGenerator(new Random(1));
 
-            Assert.Throws<ArgumentNullException>(() => orderGenerator.CreateCustomers(null!));
             Assert.Throws<ArgumentNullException>(() => orderGenerator.CreateOrders(null!, Scenario.Medicines));
-            Assert.Throws<ArgumentNullException>(() => orderGenerator.CreateOrders(Scenario.Customers, null!));
-            Assert.Throws<ArgumentNullException>(() => CustomerOrderGenerator.CreatePackages(null!));
+            Assert.Throws<ArgumentNullException>(() => orderGenerator.CreateOrders(Scenario.Pharmacies, null!));
+            Assert.Throws<ArgumentNullException>(() => PharmacyOrderGenerator.CreatePackages(null!));
             Assert.Throws<ArgumentNullException>(() => new LogisticsNetworkGenerator(new Random(1)).CreateEdges(null!));
         }
 
         [Fact]
-        public void Network_HasOneWarehouseFourDistributorsAndTwelveAddresses()
+        public void Network_HasTwoFactoriesTenWarehousesAndTwentyFivePharmacies()
         {
-            Assert.Equal(17, Scenario.NodeCount);
-            Assert.Equal(1, Scenario.CountNodes(NodeType.CentralWarehouse));
-            Assert.Equal(4, Scenario.CountNodes(NodeType.CollectionCenter));
-            Assert.Equal(12, Scenario.CountNodes(NodeType.DeliveryAddress));
+            Assert.Equal(37, Scenario.NodeCount);
+            Assert.Equal(2, Scenario.CountNodes(NodeType.Factory));
+            Assert.Equal(10, Scenario.CountNodes(NodeType.Warehouse));
+            Assert.Equal(25, Scenario.CountNodes(NodeType.Pharmacy));
+            Assert.Equal(25, Scenario.Pharmacies.Length);
         }
 
         [Fact]
-        public void Network_DistributorsAreNamedDistribuidora()
+        public void Network_AllPostalCodesAreFromMonterrey()
         {
-            foreach (DistributionNode node in DistributionNode.SelectByType(Scenario.Nodes, NodeType.CollectionCenter))
+            foreach (DistributionNode node in Scenario.Nodes)
             {
-                Assert.StartsWith("DIS-", node.Id);
-                Assert.StartsWith("Distribuidora ", node.Name);
+                Assert.InRange(int.Parse(node.PostalCode), 64000, 64999);
+            }
+        }
+
+        // Cinco zonas con cinco farmacias cada una; cada zona tiene su rango de códigos postales.
+        [Theory]
+        [InlineData(0, "Centro", 64000)]
+        [InlineData(1, "Norte", 64200)]
+        [InlineData(2, "Sur", 64600)]
+        [InlineData(3, "Oriente", 64400)]
+        [InlineData(4, "Poniente", 64800)]
+        public void Network_EachZoneHasFivePharmaciesInItsPostalRange(int zone, string zoneName, int basePostalCode)
+        {
+            DistributionNode[] pharmacies = Scenario.Pharmacies;
+            for (int position = 0; position < 5; position++)
+            {
+                DistributionNode pharmacy = pharmacies[zone * 5 + position];
+                Assert.Equal($"FAR-{zone * 5 + position + 1:00}", pharmacy.Id);
+                Assert.Equal($"Farmacia {zoneName} {position + 1}", pharmacy.Name);
+                Assert.InRange(int.Parse(pharmacy.PostalCode), basePostalCode, basePostalCode + 199);
+            }
+        }
+
+        // Jerarquía Fábrica → Almacén → Farmacia: cada fábrica surte a 5 almacenes y ninguna farmacia
+        // se conecta directamente con una fábrica.
+        [Fact]
+        public void Network_FollowsFactoryWarehousePharmacyHierarchy()
+        {
+            int factoryToWarehouse = 0;
+            foreach (RoadEdge edge in Scenario.Edges)
+            {
+                Assert.False(Connects(edge, NodeType.Factory, NodeType.Pharmacy));
+                Assert.False(Connects(edge, NodeType.Factory, NodeType.Factory));
+                factoryToWarehouse += Connects(edge, NodeType.Factory, NodeType.Warehouse) ? 1 : 0;
+            }
+
+            Assert.Equal(10, factoryToWarehouse);
+            foreach (DistributionNode pharmacy in Scenario.Pharmacies)
+            {
+                Assert.Contains(Scenario.Edges, edge => edge.From == pharmacy && edge.To.NodeType == NodeType.Warehouse
+                    || edge.To == pharmacy && edge.From.NodeType == NodeType.Warehouse);
             }
         }
 
@@ -101,17 +140,21 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
-        public void Catalog_BatchesExpireAfterFixedReferenceDate()
+        public void Catalog_BatchesExpireWithinRange_AndSomeAreAlreadyExpired()
         {
             DateOnly referenceDate = SampleScenarioGenerator.ReferenceDate;
+            int expired = 0;
             foreach (Medicine medicine in Scenario.Medicines)
             {
                 Assert.InRange(medicine.BatchCount, 1, 3);
                 foreach (Batch batch in medicine.GetBatches())
                 {
-                    Assert.InRange(batch.ExpirationDate, referenceDate.AddDays(60), referenceDate.AddDays(1095));
+                    Assert.InRange(batch.ExpirationDate, referenceDate.AddDays(-90), referenceDate.AddDays(1095));
+                    expired += batch.IsExpiredOn(referenceDate) ? 1 : 0;
                 }
             }
+
+            Assert.True(expired > 0, "El escenario debe incluir lotes caducados para demostrar FEFO.");
         }
 
         [Fact]
@@ -122,7 +165,7 @@ namespace PharmacyLogistics.Tests.Services
             for (int i = 0; i < packages.Length; i++)
             {
                 Assert.InRange(packages[i].Order.LineCount, 1, 4);
-                Assert.Equal(NodeType.DeliveryAddress, packages[i].Destination.NodeType);
+                Assert.Equal(NodeType.Pharmacy, packages[i].Destination.NodeType);
                 for (int j = i + 1; j < packages.Length; j++)
                 {
                     Assert.NotEqual(packages[i].TrackingNumber, packages[j].TrackingNumber);
@@ -131,14 +174,12 @@ namespace PharmacyLogistics.Tests.Services
         }
 
         [Fact]
-        public void Customers_FifteenCoveringEveryDeliveryAddress()
+        public void Orders_ArePlacedByPharmaciesOfTheNetwork()
         {
-            Customer[] customers = Scenario.Customers;
-            Assert.Equal(15, customers.Length);
-            Assert.All(customers, customer => Assert.Equal(NodeType.DeliveryAddress, customer.DeliveryNode.NodeType));
-            foreach (DistributionNode address in DistributionNode.SelectByType(Scenario.Nodes, NodeType.DeliveryAddress))
+            Assert.Equal(80, Scenario.OrderCount);
+            foreach (Order order in Scenario.Orders)
             {
-                Assert.Contains(customers, customer => ReferenceEquals(customer.DeliveryNode, address));
+                Assert.Contains(Scenario.Pharmacies, pharmacy => ReferenceEquals(pharmacy, order.Pharmacy));
             }
         }
 
@@ -159,6 +200,12 @@ namespace PharmacyLogistics.Tests.Services
             {
                 Assert.True(!package.RequiresColdChain || package.WeightKg <= largestRefrigeratedCapacity);
             }
+        }
+
+        private static bool Connects(RoadEdge edge, NodeType first, NodeType second)
+        {
+            return (edge.From.NodeType == first && edge.To.NodeType == second)
+                || (edge.From.NodeType == second && edge.To.NodeType == first);
         }
 
         private static bool SameEndpoints(RoadEdge first, RoadEdge second)
@@ -201,7 +248,7 @@ namespace PharmacyLogistics.Tests.Services
             foreach (Package package in scenario.Packages)
             {
                 Order order = package.Order;
-                text.Append($"{package.TrackingNumber}|{order.Customer.Id}|{order.ServiceLevel}|{package.WeightKg};");
+                text.Append($"{package.TrackingNumber}|{order.Pharmacy.Id}|{order.ServiceLevel}|{package.WeightKg};");
             }
 
             return text.ToString();

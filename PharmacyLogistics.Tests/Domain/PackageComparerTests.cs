@@ -168,7 +168,7 @@ namespace PharmacyLogistics.Tests.Domain
             var order = new Order
             {
                 Id = $"PED-{spec.TrackingNumber}",
-                Customer = new Customer("CLI-01", "Cliente de prueba", CreateDeliveryNode(spec.PostalCode)),
+                Pharmacy = CreatePharmacy(spec.PostalCode),
                 ServiceLevel = spec.ServiceLevel,
                 ArrivalSequence = 1
             };
@@ -176,13 +176,13 @@ namespace PharmacyLogistics.Tests.Domain
             return new Package(spec.TrackingNumber, order);
         }
 
-        private static DistributionNode CreateDeliveryNode(string postalCode)
+        private static DistributionNode CreatePharmacy(string postalCode)
         {
             return new DistributionNode
             {
-                Id = "DOM-01",
-                Name = "Domicilio de prueba",
-                NodeType = NodeType.DeliveryAddress,
+                Id = "FAR-01",
+                Name = "Farmacia de prueba",
+                NodeType = NodeType.Pharmacy,
                 PostalCode = postalCode,
                 X = 10,
                 Y = 20

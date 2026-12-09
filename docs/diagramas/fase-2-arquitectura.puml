@@ -5,8 +5,8 @@ skinparam packageStyle rectangle
 
 package "PharmacyLogistics (WinForms, net10.0-windows)" {
   [UI\nMainForm\n(controles GDI+ en UI/ desde la Fase 5)] as UI
-  [Services\nSampleScenarioGenerator, SampleScenario,\nLogisticsNetworkGenerator, MedicineCatalogGenerator,\nCustomerOrderGenerator, FleetGenerator] as Services
-  [Domain\nMedicine, Batch, Customer, Order, OrderLine,\nPackage, DistributionNode, RoadEdge, Vehicle,\nDomainRules, excepciones] as Domain
+  [Services\nSampleScenarioGenerator, SampleScenario,\nLogisticsNetworkGenerator, MedicineCatalogGenerator,\nPharmacyOrderGenerator, FleetGenerator] as Services
+  [Domain\nMedicine, Batch, Order, OrderLine,\nPackage, DistributionNode, RoadEdge, Vehicle,\nDomainRules, excepciones] as Domain
   [DataStructures (genérico)\nISequence, LinkedSequence, IReceptionBuffer,\nStaticReceptionBuffer, DynamicReceptionBuffer,\nIPriorityQueue, IStack, IHashTable, IHashFunction,\nISearchTree, IWeightedGraph, WeightedNeighbor] as DataStructures
   [Algorithms (genérico)\nISorter, SortStatistics,\nIShortestPathFinder] as Algorithms
 }

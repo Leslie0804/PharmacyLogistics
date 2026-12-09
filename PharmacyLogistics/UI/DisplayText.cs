@@ -28,25 +28,54 @@ namespace PharmacyLogistics.UI
         public static string Describe(ServiceLevel serviceLevel) =>
             serviceLevel == ServiceLevel.Express ? "Express" : "Estándar";
 
-        /// <summary>Frase con la etapa del envío y, si ya salió, el vehículo. Tiempo O(1).</summary>
+        /// <summary>Nombre del estado del paquete. Tiempo O(1).</summary>
+        public static string Describe(ShipmentStatus status) => status switch
+        {
+            ShipmentStatus.InTransit => "En camino",
+            ShipmentStatus.Delivered => "Entregado",
+            _ => "En almacén"
+        };
+
+        /// <summary>Frase con el estado del envío y su detalle (dónde está o en qué vehículo). Tiempo O(1).</summary>
         public static string Describe(ShipmentReport report)
         {
             if (report.TryGetVehicle(out Vehicle? vehicle))
             {
-                return $"despachado en el vehículo {vehicle.Plate}";
+                return $"{Describe(report.Status)} (vehículo {vehicle.Plate})";
             }
 
-            return report.Status == ShipmentStatus.InReception
-                ? "en recepción (falta clasificarlo)"
-                : "en la cola de despacho";
+            return report.IsAwaitingClassification
+                ? "En almacén (en recepción, falta clasificarlo)"
+                : "En almacén (en la cola de despacho)";
         }
+
+        /// <summary>Nombre del estado de existencia del medicamento. Tiempo O(1).</summary>
+        public static string Describe(MedicineStatus status) =>
+            status == MedicineStatus.OutOfStock ? "Agotado" : "Disponible";
+
+        /// <summary>Nombre del estado del vehículo. Tiempo O(1).</summary>
+        public static string Describe(VehicleStatus status) =>
+            status == VehicleStatus.InRoute ? "En ruta" : "Disponible";
+
+        /// <summary>Ubicación del vehículo: en almacén o en camino a la farmacia del pedido. Tiempo O(1).</summary>
+        public static string DescribeLocation(Vehicle vehicle) =>
+            vehicle.TryGetDestination(out DistributionNode? destination)
+                ? $"En camino a {destination.Name}"
+                : "En almacén";
+
+        /// <summary>"Caducado" si el lote venció en la fecha dada; si no, "Vigente". Tiempo O(1).</summary>
+        public static string DescribeExpiration(Batch batch, DateOnly date) =>
+            batch.IsExpiredOn(date) ? "Caducado" : "Vigente";
+
+        /// <summary>Tipo de vehículo según su refrigeración. Tiempo O(1).</summary>
+        public static string DescribeKind(Vehicle vehicle) => vehicle.IsRefrigerated ? "Refrigerado" : "Estándar";
 
         /// <summary>Nombre del tipo de nodo de la red. Tiempo O(1).</summary>
         public static string Describe(NodeType nodeType) => nodeType switch
         {
-            NodeType.CentralWarehouse => "Almacén central",
-            NodeType.CollectionCenter => "Distribuidora",
-            _ => "Domicilio"
+            NodeType.Factory => "Fábrica",
+            NodeType.Warehouse => "Almacén",
+            _ => "Farmacia"
         };
 
         /// <summary>Nombre corto de la acción de un paso de la traza de Dijkstra. Tiempo O(1).</summary>

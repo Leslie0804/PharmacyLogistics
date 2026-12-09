@@ -12,7 +12,7 @@ namespace PharmacyLogistics.Tests.Integration
     [Trait("Category", "Integration")]
     public class EndToEndScenarioTests
     {
-        private const string Warehouse = "ALM-00";
+        private const string Factory = "FAB-01";
         private const int DispatchCount = 20;
 
         // Las guías son consecutivas: el escenario trae PL-000001..PL-000080, así que el primer pedido nuevo
@@ -28,7 +28,7 @@ namespace PharmacyLogistics.Tests.Integration
             var routing = new RoutingService(scenario);
             var dispatch = new DispatchService(scenario);
 
-            Assert.Equal((17, 17), (scenario.NodeCount, routing.NodeCount));
+            Assert.Equal((37, 37), (scenario.NodeCount, routing.NodeCount));
             Assert.Single(DistinctLabels(ConnectedComponents.Label(scenario.Nodes, scenario.Edges)));
             Assert.Equal((55, 55), (scenario.MedicineCount, catalog.Count));
             Assert.Equal(35, scenario.CountMedicines(StorageType.Ambient));
@@ -37,24 +37,48 @@ namespace PharmacyLogistics.Tests.Integration
             Assert.Equal((80, 80, 8), (dispatch.PendingCount, scenario.PackageCount, scenario.VehicleCount));
         }
 
-        // Así arranca la interfaz: cola vacía, 15 clientes; un cliente nuevo puede hacer un pedido que recibe la
-        // guía siguiente a las del escenario y se despacha.
+        // Así arranca la interfaz: cola vacía, 25 farmacias y toda la flota disponible; una farmacia hace un pedido
+        // que recibe la guía siguiente a las del escenario, se despacha (vehículo en ruta) y se entrega.
         [Fact]
-        public void ProgramStart_EmptyQueue_NewCustomerOrderIsDispatched()
+        public void ProgramStart_EmptyQueue_PharmacyOrderIsDispatchedAndDelivered()
         {
             DispatchService dispatch = DispatchService.CreateWithEmptyQueue(scenario);
-            var customers = new CustomerRegistry(scenario);
-            Assert.Equal((0, 0, 15), (dispatch.PendingCount, dispatch.ReceivedCount, customers.Count));
+            Assert.Equal((0, 0, 25), (dispatch.PendingCount, dispatch.ReceivedCount, scenario.Pharmacies.Length));
+            Assert.Equal((8, 8), (dispatch.AvailableVehicleCount, dispatch.VehicleCount));
 
-            Customer customer = customers.Register("Cliente de integración", customers.GetDeliveryAddresses()[0]);
             var draft = new OrderDraft();
-            draft.AddLine(scenario.Medicines[0], 1);
-            Order order = dispatch.RegisterOrder(customer, ServiceLevel.Standard, draft);
+            draft.AddLine(FindStockedMedicine(), 1);
+            Order order = dispatch.RegisterOrder(scenario.Pharmacies[24], ServiceLevel.Standard, draft);
             dispatch.ClassifyReceived();
+            DispatchRecord record = dispatch.DispatchNext();
 
-            Assert.Equal(("CLI-16", "PED-0081"), (customer.Id, order.Id));
-            Assert.Equal(NewTrackingNumber, dispatch.DispatchNext().Package.TrackingNumber);
-            Assert.Equal(0, dispatch.PendingCount);
+            Assert.Equal(("PED-0081", "FAR-25"), (order.Id, order.Pharmacy.Id));
+            Assert.Equal(NewTrackingNumber, record.Package.TrackingNumber);
+            Assert.Equal(7, dispatch.AvailableVehicleCount);
+            dispatch.MarkDelivered(NewTrackingNumber);
+            Assert.Equal((8, ShipmentStatus.Delivered), (dispatch.AvailableVehicleCount, record.Status));
+        }
+
+        // El archivo de ejemplo datos/pedidos.json trae 10 pedidos: 4 válidos y 6 rechazados a propósito (2 guías
+        // repetidas en el archivo, un medicamento con todos sus lotes caducados, existencia insuficiente, un
+        // medicamento y una farmacia inexistentes). Importarlo otra vez rechaza todo por guías ya registradas.
+        [Fact]
+        public void SampleJsonFile_ImportsValidOrdersAndRejectsEachInvalidLine()
+        {
+            DispatchService dispatch = DispatchService.CreateWithEmptyQueue(scenario);
+            var catalog = new MedicineCatalog(scenario.Medicines, SampleScenarioGenerator.ReferenceDate);
+            var importer = new OrderImportService(
+                new JsonFileStore(), new OrderFileParser(catalog, scenario.Pharmacies), dispatch);
+
+            OrderImportResult first = importer.Import(FindSampleOrdersFile());
+            OrderImportResult second = importer.Import(FindSampleOrdersFile());
+
+            Assert.Equal((4, 6), (first.AcceptedCount, first.RejectedCount));
+            Assert.Equal(new[] { 4, 5, 6, 7, 8, 9 }, RejectedLines(first));
+            Assert.Equal((0, 10), (second.AcceptedCount, second.RejectedCount));
+            Assert.Equal((4, 1), (dispatch.ReceivedCount, dispatch.AuditLogCount));
+            Assert.Equal("PED-0084", dispatch.TrackShipment("PL-900010").Order.Id);
+            Assert.Contains("no hay existencia vigente suficiente de MED-0022", first.GetRejected()[1].Reason);
         }
 
         // Catálogo → pedido → buffer → cola de prioridad → vehículo, con el seguimiento por guía en cada etapa.
@@ -64,17 +88,18 @@ namespace PharmacyLogistics.Tests.Integration
             var catalog = new MedicineCatalog(scenario.Medicines, SampleScenarioGenerator.ReferenceDate);
             var dispatch = new DispatchService(scenario);
 
-            Order order = RegisterExpressOrder(dispatch, catalog.FindByCode("MED-0001"));
+            Order order = RegisterExpressOrder(dispatch, catalog.FindByCode(FindStockedMedicine().Code));
             ShipmentReport received = dispatch.TrackShipment(NewTrackingNumber);
-            Assert.Equal((order.Id, ShipmentStatus.InReception), (received.Order.Id, received.Status));
+            Assert.Equal((order.Id, true), (received.Order.Id, received.IsAwaitingClassification));
 
             dispatch.ClassifyReceived();
-            Assert.Equal(ShipmentStatus.Pending, dispatch.TrackShipment(NewTrackingNumber).Status);
+            Assert.Equal(ShipmentStatus.InWarehouse, dispatch.TrackShipment(NewTrackingNumber).Status);
 
             DispatchUntil(dispatch, order);
             ShipmentReport report = dispatch.TrackShipment(NewTrackingNumber.ToLowerInvariant());
-            Assert.Equal(ShipmentStatus.Dispatched, report.Status);
+            Assert.Equal(ShipmentStatus.InTransit, report.Status);
             Assert.True(report.TryGetVehicle(out Vehicle? vehicle));
+            Assert.Equal(VehicleStatus.InRoute, vehicle.Status);
             Assert.True(vehicle.CurrentLoadKg >= report.Package.WeightKg);
         }
 
@@ -105,10 +130,13 @@ namespace PharmacyLogistics.Tests.Integration
         public void UndoingEveryOperation_RestoresTheInitialState()
         {
             var dispatch = new DispatchService(scenario);
-            RegisterExpressOrder(dispatch, scenario.Medicines[0]);
+            Medicine medicine = FindStockedMedicine();
+            int initialStock = medicine.TotalStock;
+            RegisterExpressOrder(dispatch, medicine);
             dispatch.ClassifyReceived();
             DispatchSeveral(dispatch, DispatchCount);
-            Assert.Equal(DispatchCount + 2, dispatch.AuditLogCount);
+            Assert.Equal(DispatchCount * 2 + 2, dispatch.AuditLogCount);
+            Assert.Equal(initialStock - 2, medicine.TotalStock);
 
             while (dispatch.AuditLogCount > 0)
             {
@@ -117,7 +145,8 @@ namespace PharmacyLogistics.Tests.Integration
 
             Assert.Equal((0, 80, 0), (dispatch.ReceivedCount, dispatch.PendingCount, dispatch.DispatchedCount));
             Assert.False(dispatch.TryTrackShipment(NewTrackingNumber, out _));
-            Assert.All(dispatch.GetFleet(), vehicle => Assert.Equal(0, vehicle.PackageCount));
+            Assert.All(dispatch.GetFleet(), vehicle => Assert.Equal(VehicleStatus.Available, vehicle.Status));
+            Assert.Equal(initialStock, medicine.TotalStock);
             Assert.Throws<DispatchException>(() => dispatch.UndoLast());
         }
 
@@ -150,17 +179,17 @@ namespace PharmacyLogistics.Tests.Integration
             var routing = new RoutingService(scenario);
             string destination = dispatch.DispatchNext().Package.Destination.Id;
 
-            RoutePlan plan = routing.PlanRoute(Warehouse, destination);
+            RoutePlan plan = routing.PlanRoute(Factory, destination);
             Assert.True(plan.IsReachable);
             Assert.Equal(destination, plan.GetNodes()[^1].Id);
 
             CloseEveryRoadOf(routing, destination);
-            RoutePlan blocked = routing.PlanRoute(Warehouse, destination);
+            RoutePlan blocked = routing.PlanRoute(Factory, destination);
             Assert.False(blocked.IsReachable);
             Assert.Throws<RouteException>(() => blocked.TotalKm);
 
             routing.ReopenAllRoads();
-            Assert.Equal(plan.TotalKm, routing.PlanRoute(Warehouse, destination).TotalKm);
+            Assert.Equal(plan.TotalKm, routing.PlanRoute(Factory, destination).TotalKm);
         }
 
         [Fact]
@@ -170,7 +199,7 @@ namespace PharmacyLogistics.Tests.Integration
 
             foreach (DistributionNode node in routing.GetNodes())
             {
-                RoutePlan plan = routing.PlanRoute(Warehouse, node.Id);
+                RoutePlan plan = routing.PlanRoute(Factory, node.Id);
                 Assert.True(plan.IsReachable, $"{node.Id} debería ser alcanzable.");
                 Assert.Equal(node.Id, plan.Destination.Id);
             }
@@ -223,13 +252,32 @@ namespace PharmacyLogistics.Tests.Integration
         {
             var draft = new OrderDraft();
             draft.AddLine(medicine, 2);
-            return dispatch.RegisterOrder(scenario.Customers[0], ServiceLevel.Express, draft);
+            return dispatch.RegisterOrder(scenario.Pharmacies[0], ServiceLevel.Express, draft);
         }
 
+        // El primer medicamento del escenario con al menos 2 piezas vigentes (algunos lotes vienen caducados).
+        private Medicine FindStockedMedicine()
+        {
+            foreach (Medicine medicine in scenario.Medicines)
+            {
+                if (medicine.AvailableStockOn(SampleScenarioGenerator.ReferenceDate) >= 2)
+                {
+                    return medicine;
+                }
+            }
+
+            throw new InvalidOperationException("El escenario no tiene medicamentos con existencia vigente.");
+        }
+
+        // Cada vehículo lleva un pedido por viaje (RN-09): los anteriores se entregan para liberar la flota;
+        // el pedido buscado queda en camino.
         private static void DispatchUntil(DispatchService dispatch, Order order)
         {
-            while (dispatch.DispatchNext().Order.Id != order.Id)
+            DispatchRecord record = dispatch.DispatchNext();
+            while (record.Order.Id != order.Id)
             {
+                dispatch.MarkDelivered(record.Package.TrackingNumber);
+                record = dispatch.DispatchNext();
             }
         }
 
@@ -239,6 +287,7 @@ namespace PharmacyLogistics.Tests.Integration
             for (int index = 0; index < count; index++)
             {
                 records[index] = dispatch.DispatchNext();
+                dispatch.MarkDelivered(records[index].Package.TrackingNumber);
             }
 
             return records;
@@ -266,6 +315,36 @@ namespace PharmacyLogistics.Tests.Integration
                 BatchExpirationDate = SampleScenarioGenerator.ReferenceDate.AddDays(180),
                 BatchQuantity = 40
             };
+        }
+
+        // Sube desde la carpeta de compilación hasta la raíz del repositorio, donde está datos/pedidos.json.
+        private static string FindSampleOrdersFile()
+        {
+            DirectoryInfo? folder = new(AppContext.BaseDirectory);
+            while (folder is not null)
+            {
+                string candidate = Path.Combine(folder.FullName, "datos", "pedidos.json");
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+
+                folder = folder.Parent;
+            }
+
+            throw new FileNotFoundException("La prueba no encontró datos/pedidos.json en el repositorio.");
+        }
+
+        private static int[] RejectedLines(OrderImportResult result)
+        {
+            ImportRejection[] rejected = result.GetRejected();
+            var lines = new int[rejected.Length];
+            for (int index = 0; index < rejected.Length; index++)
+            {
+                lines[index] = rejected[index].LineNumber;
+            }
+
+            return lines;
         }
 
         private static int[] DistinctLabels(int[] labels)

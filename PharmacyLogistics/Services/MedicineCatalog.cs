@@ -56,6 +56,9 @@ namespace PharmacyLogistics.Services
 
         public int Count => byCode.Count;
 
+        /// <summary>Fecha de referencia: decide qué lotes están caducados y el estado de existencia.</summary>
+        public DateOnly ReferenceDate => referenceDate;
+
         /// <summary>Altura del ABB por nombre. Tiempo O(m), espacio O(h).</summary>
         public int TreeHeight => byName.Height;
 

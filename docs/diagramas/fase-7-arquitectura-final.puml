@@ -10,9 +10,9 @@ package "PharmacyLogistics (WinForms, net10.0-windows)" {
 
   [UI (controles propios GDI+)\nNetworkMapPanel · ComplexityChartPanel\nBenchmarkCharts · ChartDefinition · ChartSeries\nDisplayText · NodeClickedEventArgs · RoadClickedEventArgs] as UI
 
-  [Services\nDispatchService · CustomerRegistry · MedicineCatalog · RoutingService\nPackageSortingService · SortBenchmark · SearchBenchmark\nSampleScenarioGenerator · SampleScenario\nIReversibleOperation (Register/Classify/DispatchOrderOperation)\nRoutePlan · ShipmentReport · MeasurementPriority] as Services
+  [Services\nDispatchService · MedicineCatalog · RoutingService\nOrderImportService · OrderFileParser · IJsonFileStore/JsonFileStore · ShipmentExporter\nIStockAllocator/FefoStockAllocator\nPackageSortingService · SortBenchmark · SearchBenchmark\nSampleScenarioGenerator · SampleScenario\nIReversibleOperation (Register/ImportOrders/Classify/DispatchOrder/DeliverOrderOperation)\nRoutePlan · ShipmentReport · MeasurementPriority] as Services
 
-  [Domain\nMedicine · Batch · Customer · Order · OrderLine · Package\nDistributionNode · RoadEdge · Vehicle · DomainRules\nOrderDispatchComparer · PackageComparer (Weight/PostalCode/Urgency)] as Domain
+  [Domain\nMedicine · Batch · BatchWithdrawal · Order · OrderLine · Package\nDistributionNode · RoadEdge · Vehicle · DomainRules\nMedicineStatus · VehicleStatus · NodeType (Factory/Warehouse/Pharmacy)\nOrderDispatchComparer · PackageComparer (Weight/PostalCode/Urgency)] as Domain
 
   [Algorithms (genérico)\nDijkstraShortestPathFinder<T> : IShortestPathFinder<T>\nQuickSorter<T> : ISorter<T>\nProportionalFit · SortStatistics · ShortestPathTraceStep<T>] as Algorithms
 

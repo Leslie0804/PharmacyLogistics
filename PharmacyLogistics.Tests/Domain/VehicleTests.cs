@@ -5,16 +5,34 @@ namespace PharmacyLogistics.Tests.Domain
     public class VehicleTests
     {
         [Fact]
-        public void Load_WithinCapacity_UpdatesCurrentLoad()
+        public void Load_WithinCapacity_UpdatesCurrentLoadAndGoesInRoute()
         {
             Vehicle vehicle = Vehicle.CreateStandard("ABC-123", 10);
+            Assert.Equal(VehicleStatus.Available, vehicle.Status);
+            Assert.False(vehicle.TryGetDestination(out _));
 
-            vehicle.Load(TestEntities.CreatePackage("PL-1", 4, StorageType.Ambient));
-            vehicle.Load(TestEntities.CreatePackage("PL-2", 6, StorageType.Ambient));
+            vehicle.Load(TestEntities.CreatePackage("PL-1", 10, StorageType.Ambient));
 
-            Assert.Equal(2, vehicle.PackageCount);
+            Assert.Equal(1, vehicle.PackageCount);
             Assert.Equal(10, vehicle.CurrentLoadKg, precision: 6);
             Assert.Equal(0, vehicle.AvailableCapacityKg, precision: 6);
+            Assert.Equal(VehicleStatus.InRoute, vehicle.Status);
+            Assert.True(vehicle.TryGetDestination(out DistributionNode? destination));
+            Assert.Equal("FAR-01", destination.Id);
+        }
+
+        // RN-09: un vehículo en ruta no acepta otro pedido aunque le sobre capacidad.
+        [Fact]
+        public void Load_VehicleInRoute_ThrowsDomainValidationException()
+        {
+            Vehicle vehicle = Vehicle.CreateStandard("ABC-123", 100);
+            vehicle.Load(TestEntities.CreatePackage("PL-1", 1, StorageType.Ambient));
+            Package second = TestEntities.CreatePackage("PL-2", 1, StorageType.Ambient);
+
+            Assert.False(vehicle.CanLoad(second));
+            var exception = Assert.Throws<DomainValidationException>(() => vehicle.Load(second));
+            Assert.Contains("en ruta", exception.Message);
+            Assert.Equal(1, vehicle.PackageCount);
         }
 
         [Fact]
@@ -68,6 +86,7 @@ namespace PharmacyLogistics.Tests.Domain
 
             Assert.Equal(0, vehicle.PackageCount);
             Assert.Equal(10, vehicle.AvailableCapacityKg, precision: 6);
+            Assert.Equal(VehicleStatus.Available, vehicle.Status);
         }
 
         [Fact]
@@ -80,7 +99,7 @@ namespace PharmacyLogistics.Tests.Domain
         }
 
         [Fact]
-        public void CanLoad_AppliesColdChainCapacityAndDuplicateRules()
+        public void CanLoad_AppliesColdChainCapacityAndAvailabilityRules()
         {
             Vehicle standard = Vehicle.CreateStandard("ABC-123", 10);
             Package ambient = TestEntities.CreatePackage("PL-1", 4, StorageType.Ambient);

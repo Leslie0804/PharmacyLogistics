@@ -1,4 +1,4 @@
-﻿# Fase 7 — Pruebas, auditoría y cierre
+# Fase 7 — Pruebas, auditoría y cierre
 
 **Proyecto:** PharmacyLogistics · **Materias:** Estructura de Datos (AED-1026) e Ingeniería de Software (IFE-1015)
 **Fecha de la corrida documentada:** 6 de diciembre de 2026
@@ -427,3 +427,56 @@ Resultado (`dotnet build` y `dotnet test` en Release, porque el ejecutable de De
   Los `.puml` ya están actualizados.
 - Las capturas de la interfaz de las fases 5 y 6 (`fase-5-ui-*.png`, `fase-6-ui-*.png`) muestran la red y el
   catálogo anteriores.
+
+## 15. Cambios solicitados por el profesor (9 de diciembre de 2026)
+
+Los cambios se hicieron en una sola entrega, sin fases, y se registraron en un único commit
+("Se modificaron errores y se agregaron funciones").
+
+### 15.1 Resumen de los cambios
+
+| # | Cambio | Clases principales |
+|---|---|---|
+| 1 | Importación de pedidos desde JSON al buffer de recepción, con rechazo total si no caben y rechazo por línea en guías repetidas o datos inválidos. Archivo de ejemplo `datos/pedidos.json` (10 pedidos: 4 válidos y 6 rechazados a propósito). | `OrderImportService`, `OrderFileParser`, `ParsedOrderFile`, `OrderImportFile`, `OrderImportRecord`, `OrderLineImportRecord`, `OrderImportResult`, `ImportRejection`, `ImportOrdersOperation` |
+| 2 | Métodos genéricos `Load<T>` ("Cargar") y `Save<T>` ("Guardar") con `System.Text.Json`; errores en español para archivo inexistente y JSON mal formado. Exportación de despachados. | `IJsonFileStore`, `JsonFileStore`, `JsonFileException`, `ShipmentExporter`, `DispatchedShipmentRecord` |
+| 3 | Estados: medicamento Disponible/Agotado; paquete En almacén/En camino/Entregado; botón "Marcar como entregado" (reversible). | `MedicineStatus`, `ShipmentStatus`, `DispatchRecord`, `ShipmentReport`, `DeliverOrderOperation` |
+| 4 | Estado y ubicación del vehículo (Disponible/En ruta; "En almacén" o "En camino a [farmacia]"); solo se asignan pedidos a vehículos disponibles; etiqueta "Vehículos disponibles: N de M". | `VehicleStatus`, `Vehicle.Status`, `Vehicle.TryGetDestination`, `dgvFleet`, `lblAvailableVehicles` |
+| 5 | Red Fábrica → Almacén → Farmacia: 2 fábricas, 10 almacenes (5 por fábrica) y 25 farmacias en 5 zonas de Monterrey (C.P. 64000–64999). Se eliminó el concepto de cliente: los pedidos los hacen las farmacias. | `NodeType`, `LogisticsNetworkGenerator`, `PharmacyOrderGenerator`, `Order.Pharmacy` |
+| 6 | Surtido FEFO: primero el lote que caduca antes, nunca uno caducado; sin existencia suficiente, el pedido manual se rechaza completo y en la importación solo esa línea. | `IStockAllocator`, `FefoStockAllocator`, `BatchWithdrawal`, `Batch.Withdraw/Restore`, `Medicine.GetBatchesInFefoOrder` |
+| 7 | Reversiones: el registro y la importación devuelven la existencia a sus lotes; el despacho devuelve el vehículo a Disponible; la entrega vuelve a En camino/En ruta. | `RegisterOrderOperation`, `ImportOrdersOperation`, `DispatchOrderOperation`, `DeliverOrderOperation`, `NumberingState` |
+
+Los valores de verificación de la sección 7 no cambiaron: sus pruebas usan grafos y datos pequeños propios.
+
+### 15.2 Decisiones de diseño
+
+- **El estado del vehículo se deduce de su carga** (un pedido por viaje, RN-09): vacío = Disponible, con un paquete
+  = En ruta. No hay un campo que pueda quedar desincronizado al revertir operaciones.
+- **El estado del paquete se deduce de dónde está**: buffer o cola = En almacén; despachado = En camino o Entregado
+  según su `DispatchRecord`.
+- **La importación es una sola operación de la pila**, con una copia de la numeración (`NumberingState`) para que
+  revertirla devuelva los ids, las guías y la existencia exactamente como estaban.
+- **Las guías duplicadas se detectan en dos lugares**: dentro del archivo, en `OrderFileParser` (tabla hash propia
+  de guías vistas); contra las ya registradas, en `DispatchService`. El registro manual salta las guías que ya
+  ocupó una importación.
+- **Capacidad del buffer**: el programa usa el buffer dinámico (sin límite), como se decidió; la regla de rechazo
+  total existe (`CanReceive`) y se demuestra en las pruebas con el buffer estático.
+- **Fecha de surtido**: la fecha de referencia fija del escenario (20/11/2026), para que FEFO sea reproducible.
+
+### 15.3 Ejecución del benchmark (sin paralelismo)
+
+El benchmark corre en segundo plano con `Task.Run` para que la interfaz no se congele, pero las mediciones son
+secuenciales: un solo hilo mide un algoritmo a la vez, con calentamiento previo, y reporta el avance con
+`IProgress<T>`. El botón "Cancelar" usa un `CancellationToken` que se revisa entre mediciones.
+
+### 15.4 Matriz de pruebas de los cambios
+
+| Clase de prueba | Casos | Qué verifica |
+|---|---|---|
+| `OrderImportServiceTests` | 11 | Archivo válido al buffer; guía repetida en el archivo; guía ya registrada; más pedidos que la capacidad (rechazo total) y capacidad exacta; existencia insuficiente solo en esa línea; datos inválidos (farmacia, medicamento, nivel, guía vacía, cantidad 0) en orden de línea; revertir la importación; guía siguiente libre; archivo sin "pedidos"; colaboradores nulos |
+| `JsonFileStoreTests` | 5 | Ida y vuelta de cualquier tipo; archivo inexistente; JSON mal formado con número de línea; contenido "null"; ruta vacía o contenido nulo |
+| `FefoStockAllocatorTests` | 7 | Caducidad más próxima primero; lotes caducados nunca se usan; existencia insuficiente sin cambios; renglones repetidos se suman (atómico); devolución a los lotes; orden FEFO; nulos |
+| `DeliveryAndVehicleStatusTests` | 11 | Despacho → En ruta hacia la farmacia; sin vehículos disponibles el pedido sigue en la cola; entrega → Entregado y vehículo Disponible; entrega repetida o no despachada; revertir entrega y despacho; ciclo completo LIFO; revertir registro devuelve existencia; pedido manual sin existencia rechazado completo; nodo que no es farmacia; exportación |
+| `EndToEndScenarioTests` (nueva) | 1 | `datos/pedidos.json` real: 4 aceptados, 6 rechazados (líneas 4–9) y la segunda importación rechaza todo |
+| Actualizadas | — | Generador (37 nodos, 2/10/25, C.P. de Monterrey, zonas, jerarquía, lotes caducados), rutas, vehículo (un pedido por viaje), validaciones de dominio, seguimiento con los estados nuevos, integración con entregas |
+
+Resultado: 327 pruebas correctas (3 de benchmark omitidas en la corrida normal), 0 errores, 0 advertencias.

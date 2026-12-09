@@ -10,7 +10,7 @@ namespace PharmacyLogistics.UI
     /// </summary>
     /// <remarks>
     /// Las coordenadas X/Y de los nodos se escalan para que la red quepa en el panel y se recalculan al
-    /// redimensionar. Con unos 60 nodos y 110 tramos, las búsquedas lineales del dibujo son instantáneas.
+    /// redimensionar. Con unos 40 nodos y 70 tramos, las búsquedas lineales del dibujo son instantáneas.
     /// </remarks>
     public sealed class NetworkMapPanel : Panel
     {
@@ -22,9 +22,9 @@ namespace PharmacyLogistics.UI
 
         private static readonly LegendEntry[] Legend =
         [
-            new(Color.DarkRed, "Almacén central"),
-            new(Color.DarkOrange, "Distribuidora"),
-            new(Color.SeaGreen, "Domicilio"),
+            new(Color.DarkRed, "Fábrica"),
+            new(Color.DarkOrange, "Almacén"),
+            new(Color.SeaGreen, "Farmacia"),
             new(Color.RoyalBlue, "Ruta calculada"),
             new(Color.MediumPurple, "Distancia fija (animación)"),
             new(Color.Red, "Tramo cerrado")
@@ -331,16 +331,16 @@ namespace PharmacyLogistics.UI
 
             return nodes[node].NodeType switch
             {
-                NodeType.CentralWarehouse => Color.DarkRed,
-                NodeType.CollectionCenter => Color.DarkOrange,
+                NodeType.Factory => Color.DarkRed,
+                NodeType.Warehouse => Color.DarkOrange,
                 _ => Color.SeaGreen
             };
         }
 
         private static float RadiusOf(NodeType nodeType) => nodeType switch
         {
-            NodeType.CentralWarehouse => 9f,
-            NodeType.CollectionCenter => 7f,
+            NodeType.Factory => 9f,
+            NodeType.Warehouse => 7f,
             _ => 4.5f
         };
 

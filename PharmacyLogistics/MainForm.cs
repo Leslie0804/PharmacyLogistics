@@ -12,8 +12,9 @@ namespace PharmacyLogistics
         // Se genera una sola vez al abrir el programa; las pestañas de las fases 3 a 6 lo reutilizan.
         private readonly SampleScenario scenario;
         private readonly DispatchService dispatchService;
-        private readonly CustomerRegistry customerRegistry;
         private readonly MedicineCatalog catalog;
+        private readonly OrderImportService orderImportService;
+        private readonly ShipmentExporter shipmentExporter;
         private readonly RoutingService routingService;
         private readonly PackageSortingService packageSortingService;
         private readonly OrderDraft orderDraft = new();
@@ -26,15 +27,18 @@ namespace PharmacyLogistics
             InitializeComponent();
             scenario = new SampleScenarioGenerator().Generate();
             dispatchService = DispatchService.CreateWithEmptyQueue(scenario);
-            customerRegistry = new CustomerRegistry(scenario);
             catalog = new MedicineCatalog(scenario.Medicines, SampleScenarioGenerator.ReferenceDate);
+            var jsonFileStore = new JsonFileStore();
+            orderImportService = new OrderImportService(
+                jsonFileStore, new OrderFileParser(catalog, scenario.Pharmacies), dispatchService);
+            shipmentExporter = new ShipmentExporter(jsonFileStore);
             routingService = new RoutingService(scenario);
             packageSortingService = new PackageSortingService(scenario, new QuickSorter<Package>());
             ShowScenarioSummary();
             PrepareCatalogTab();
             PrepareRoutesTab();
             PrepareSortingTab();
-            PrepareCustomerControls();
+            PreparePharmacyControls();
             RefreshCatalogView();
             RefreshDispatchView();
         }
@@ -48,7 +52,7 @@ namespace PharmacyLogistics
                 $"({scenario.CountMedicines(StorageType.Ambient)} ambiente, " +
                 $"{scenario.CountMedicines(StorageType.Refrigerated)} refrigerados, " +
                 $"{scenario.CountMedicines(StorageType.Controlled)} controlados), " +
-                $"{scenario.CustomerCount} clientes, {scenario.OrderCount} pedidos, " +
+                $"{scenario.Pharmacies.Length} farmacias, {scenario.OrderCount} pedidos, " +
                 $"{scenario.PackageCount} paquetes, {scenario.VehicleCount} vehículos.";
         }
 
@@ -64,7 +68,7 @@ namespace PharmacyLogistics
             }
             catch (Exception exception)
                 when (exception is DispatchException or CatalogException or RouteException
-                      or DomainValidationException)
+                      or DomainValidationException or JsonFileException)
             {
                 statusLabel.Text = exception.Message;
                 MessageBox.Show(this, exception.Message, "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);

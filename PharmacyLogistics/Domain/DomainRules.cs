@@ -80,6 +80,31 @@ namespace PharmacyLogistics.Domain
             return text;
         }
 
+        /// <summary>
+        /// Exige un nodo de tipo farmacia (RN-05: los pedidos los hacen y los reciben las farmacias).
+        /// Tiempo O(1), espacio O(1).
+        /// </summary>
+        public static DistributionNode RequirePharmacy(DistributionNode? node, string subject)
+        {
+            if (RequireNotNull(node, subject).NodeType != NodeType.Pharmacy)
+            {
+                throw new DomainValidationException(subject, "debe ser una farmacia de la red");
+            }
+
+            return node!;
+        }
+
+        /// <summary>Exige un entero mayor o igual que cero. Tiempo O(1), espacio O(1).</summary>
+        public static int RequireNotNegative(int value, string subject)
+        {
+            if (value < 0)
+            {
+                throw new DomainValidationException(subject, "no puede ser negativo");
+            }
+
+            return value;
+        }
+
         /// <summary>Exige que el valor pertenezca a la enumeración. Tiempo O(1), espacio O(1).</summary>
         public static TEnum RequireDefined<TEnum>(TEnum value, string subject)
             where TEnum : struct, Enum

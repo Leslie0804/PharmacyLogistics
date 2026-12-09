@@ -4,7 +4,8 @@ using static PharmacyLogistics.UI.DisplayText;
 
 namespace PharmacyLogistics
 {
-    // Pestaña "Pedidos y Despacho" (Fase 3): captura de pedidos, buffer de recepción, cola de prioridad y pila.
+    // Pestaña "Pedidos y Despacho": captura e importación de pedidos, buffer de recepción, cola de prioridad,
+    // entregas, flota y pila de auditoría.
     public partial class MainForm
     {
         private void btnAddLine_Click(object? sender, EventArgs e) => RunDispatchAction(AddDraftLine);
@@ -19,42 +20,25 @@ namespace PharmacyLogistics
 
         private void btnUndoLast_Click(object? sender, EventArgs e) => RunDispatchAction(UndoLast);
 
-        private void cmbCustomer_Format(object? sender, ListControlConvertEventArgs e)
+        private void btnImportOrders_Click(object? sender, EventArgs e) => RunDispatchAction(ImportOrders);
+
+        private void btnMarkDelivered_Click(object? sender, EventArgs e) => RunDispatchAction(MarkDelivered);
+
+        private void btnExportDispatched_Click(object? sender, EventArgs e) => RunDispatchAction(ExportDispatched);
+
+        private void cmbPharmacy_Format(object? sender, ListControlConvertEventArgs e)
         {
-            if (e.ListItem is Customer customer)
+            if (e.ListItem is DistributionNode pharmacy)
             {
-                e.Value = $"{customer.Id} — {customer.Name}";
+                e.Value = $"{Describe(pharmacy)} (C.P. {pharmacy.PostalCode})";
             }
         }
 
-        private void btnAddCustomer_Click(object? sender, EventArgs e) => RunDispatchAction(AddCustomer);
-
-        private void cmbNewCustomerAddress_Format(object? sender, ListControlConvertEventArgs e)
+        private void PreparePharmacyControls()
         {
-            if (e.ListItem is DistributionNode node)
-            {
-                e.Value = $"{Describe(node)} (C.P. {node.PostalCode})";
-            }
+            cmbPharmacy.Items.AddRange(scenario.Pharmacies);
+            cmbPharmacy.SelectedIndex = 0;
         }
-
-        private void PrepareCustomerControls()
-        {
-            cmbCustomer.Items.AddRange(customerRegistry.GetCustomers());
-            cmbCustomer.SelectedIndex = 0;
-            cmbNewCustomerAddress.Items.AddRange(customerRegistry.GetDeliveryAddresses());
-            cmbNewCustomerAddress.SelectedIndex = 0;
-        }
-
-        // El cliente nuevo se agrega al final de la lista y queda seleccionado para capturar su pedido.
-        private string AddCustomer()
-        {
-            var address = (DistributionNode)cmbNewCustomerAddress.SelectedItem!;
-            Customer customer = customerRegistry.Register(txtNewCustomerName.Text, address);
-            cmbCustomer.SelectedIndex = cmbCustomer.Items.Add(customer);
-            txtNewCustomerName.Clear();
-            return $"Cliente {customer.Id} — {customer.Name} agregado en {address.Name}.";
-        }
-
         private void cmbMedicine_Format(object? sender, ListControlConvertEventArgs e)
         {
             if (e.ListItem is Medicine medicine)
@@ -86,9 +70,75 @@ namespace PharmacyLogistics
         private string RegisterOrder()
         {
             ServiceLevel serviceLevel = rdbExpress.Checked ? ServiceLevel.Express : ServiceLevel.Standard;
-            Order order = dispatchService.RegisterOrder((Customer)cmbCustomer.SelectedItem!, serviceLevel, orderDraft);
+            var pharmacy = (DistributionNode)cmbPharmacy.SelectedItem!;
+            Order order = dispatchService.RegisterOrder(pharmacy, serviceLevel, orderDraft);
             orderDraft.Clear();
-            return $"Pedido {order.Id} registrado en el buffer de recepción ({Describe(order.DispatchPriority)}).";
+            return $"Pedido {order.Id} registrado en el buffer de recepción ({Describe(order.DispatchPriority)}); " +
+                   "existencia surtida por FEFO.";
+        }
+
+        private string ImportOrders()
+        {
+            using var dialog = new OpenFileDialog
+            {
+                Title = "Importar pedidos desde JSON",
+                Filter = "Archivos JSON (*.json)|*.json|Todos los archivos (*.*)|*.*"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                return "Importación cancelada.";
+            }
+
+            OrderImportResult result = orderImportService.Import(dialog.FileName);
+            ShowImportRejections(result);
+            return $"Importación terminada: {result.AcceptedCount} pedido(s) aceptado(s) en el buffer de recepción " +
+                   $"y {result.RejectedCount} línea(s) rechazada(s).";
+        }
+
+        private void ShowImportRejections(OrderImportResult result)
+        {
+            if (result.RejectedCount == 0)
+            {
+                return;
+            }
+
+            var details = new System.Text.StringBuilder("Líneas rechazadas (las demás sí se importaron):");
+            foreach (ImportRejection rejection in result.GetRejected())
+            {
+                details.AppendLine().Append($"• Línea {rejection.LineNumber}: {rejection.Reason}");
+            }
+
+            MessageBox.Show(this, details.ToString(), "Importación con rechazos",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private string MarkDelivered()
+        {
+            if (dgvDispatched.CurrentRow?.Cells[colDispatchedTracking.Index].Value is not string trackingNumber)
+            {
+                throw new DispatchException("marcar como entregado", "selecciona un pedido de la tabla de despachados");
+            }
+
+            DispatchRecord record = dispatchService.MarkDelivered(trackingNumber);
+            return $"Pedido {record.Order.Id} entregado en {record.Order.Pharmacy.Name}; " +
+                   $"el vehículo {record.Vehicle.Plate} vuelve a estar disponible.";
+        }
+
+        private string ExportDispatched()
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Title = "Exportar despachados a JSON",
+                Filter = "Archivos JSON (*.json)|*.json",
+                FileName = "despachados.json"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                return "Exportación cancelada.";
+            }
+
+            int exported = shipmentExporter.Export(dialog.FileName, dispatchService.GetDispatched());
+            return $"Se exportaron {exported} despacho(s) a {dialog.FileName}.";
         }
 
         private string ClassifyReceived()
@@ -113,7 +163,23 @@ namespace PharmacyLogistics
             FillPending();
             FillDispatched();
             FillAuditLog();
+            FillFleet();
             btnUndoLast.Enabled = dispatchService.AuditLogCount > 0;
+            btnMarkDelivered.Enabled = dispatchService.DispatchedCount > 0;
+            btnExportDispatched.Enabled = dispatchService.DispatchedCount > 0;
+        }
+
+        private void FillFleet()
+        {
+            dgvFleet.Rows.Clear();
+            foreach (Vehicle vehicle in dispatchService.GetFleet())
+            {
+                dgvFleet.Rows.Add(vehicle.Plate, DescribeKind(vehicle), Describe(vehicle.Status),
+                    DescribeLocation(vehicle));
+            }
+
+            lblAvailableVehicles.Text =
+                $"Vehículos disponibles: {dispatchService.AvailableVehicleCount} de {dispatchService.VehicleCount}";
         }
 
         private void FillOrderLines()
@@ -130,7 +196,7 @@ namespace PharmacyLogistics
             dgvReceived.Rows.Clear();
             foreach (Order order in dispatchService.GetReceived())
             {
-                dgvReceived.Rows.Add(order.Id, order.Customer.Name, Describe(order.ServiceLevel),
+                dgvReceived.Rows.Add(order.Id, order.Pharmacy.Name,Describe(order.ServiceLevel),
                     Describe(order.DispatchPriority), order.ArrivalSequence);
             }
 
@@ -144,7 +210,7 @@ namespace PharmacyLogistics
             for (int position = 0; position < pending.Length; position++)
             {
                 Order order = pending[position];
-                dgvPending.Rows.Add(position + 1, order.Id, order.Customer.Name, Describe(order.DispatchPriority),
+                dgvPending.Rows.Add(position + 1, order.Id, order.Pharmacy.Name,Describe(order.DispatchPriority),
                     order.ArrivalSequence, order.TotalWeightKg.ToString("0.00"), order.RequiresColdChain ? "Sí" : "No");
             }
 
@@ -156,8 +222,9 @@ namespace PharmacyLogistics
             dgvDispatched.Rows.Clear();
             foreach (DispatchRecord record in dispatchService.GetDispatched())
             {
-                dgvDispatched.Rows.Add(record.Order.Id, record.Package.TrackingNumber,
-                    Describe(record.Package.Urgency), record.Vehicle.Plate, record.Package.WeightKg.ToString("0.00"));
+                dgvDispatched.Rows.Add(record.Order.Id, record.Package.TrackingNumber, record.Order.Pharmacy.Name,
+                    Describe(record.Package.Urgency), record.Vehicle.Plate, record.Package.WeightKg.ToString("0.00"),
+                    Describe(record.Status));
             }
 
             grpDispatched.Text = $"Despachados: {dispatchService.DispatchedCount}";

@@ -84,9 +84,9 @@ muestra resultados."
 
 ## Escena 4 — Pedidos y despacho: cola de prioridad y pila (4:15–6:30)
 
-**En pantalla:** pestaña "Pedidos y Despacho" (la cola arranca vacía). Agregar un cliente nuevo, registrarle un
-pedido Express y otro Estándar a un cliente existente, clasificar, despachar dos veces,
-mostrar la bitácora, deshacer dos veces. Después, `fase-3-clases.png` o la prueba de escritorio del heap.
+**En pantalla:** pestaña "Pedidos y Despacho" (la cola arranca vacía). Registrar un pedido Express de una
+farmacia, importar `datos/pedidos.json` (ver los 6 rechazos), clasificar, despachar, marcar como entregado, ver la
+flota (Disponible/En ruta), mostrar la bitácora y deshacer la entrega y el despacho. Después, `fase-3-clases.png` o la prueba de escritorio del heap.
 
 **Narración:**
 "Al registrar un pedido entra a un buffer de recepción, que es una cola en orden de llegada. Al clasificar, pasa a
@@ -100,7 +100,8 @@ Por eso P1 Estándar, P2 Express, P3 Estándar y P4 Express salen como P2, P4, P
 
 Cada operación se guarda en una pila enlazada. Cada nodo apunta al de abajo y el tope es el último. Deshacer es
 hacer pop y ejecutar la operación inversa: el pedido vuelve a la cola con su prioridad original y el vehículo se
-descarga. Push y pop son O(1), y al hacer pop libero la referencia del nodo para que el recolector de basura lo
+descarga y vuelve a "Disponible"; deshacer un registro devuelve las piezas a sus lotes. Al registrar, cada renglón se
+surte por FEFO: primero el lote que caduca antes y nunca uno caducado. Push y pop son O(1), y al hacer pop libero la referencia del nodo para que el recolector de basura lo
 pueda eliminar."
 
 ---
@@ -127,11 +128,11 @@ para que el árbol no se degenere en una lista."
 
 ## Escena 6 — Rutas: grafo y Dijkstra (8:15–10:30)
 
-**En pantalla:** pestaña "Rutas": ruta de `ALM-00` a un domicilio, hoja de ruta, animación de la traza; luego
-cerrar todos los tramos de un domicilio para mostrar "sin ruta" y reabrirlos.
+**En pantalla:** pestaña "Rutas": ruta de `FAB-01` a una farmacia, hoja de ruta, animación de la traza; luego
+cerrar todos los tramos de una farmacia para mostrar "sin ruta" y reabrirlos.
 
 **Narración:**
-"La red tiene 17 nodos (el almacén, 4 distribuidoras y 12 domicilios) y la guardo como un grafo no dirigido con listas de adyacencia: cada nodo tiene una lista
+"La red tiene 37 nodos (2 fábricas, 10 almacenes y 25 farmacias de Monterrey, jerarquía Fábrica → Almacén → Farmacia) y la guardo como un grafo no dirigido con listas de adyacencia: cada nodo tiene una lista
 enlazada de sus vecinos con la distancia en kilómetros. Ocupa O(V + E) memoria, mucho menos que una matriz.
 
 Dijkstra encuentra la ruta más corta. Empieza con distancia cero en el origen e infinito en los demás; saca del
@@ -143,7 +144,7 @@ al llegar al origen, que no tiene predecesor, ya sabe cuántos nodos tiene el ca
 regresar de cada llamada escribe su nodo en la casilla que le toca, y así el camino queda de origen a destino. En el grafo de prueba, la ruta a
 E es A, C, B, D, E con 10 kilómetros.
 
-Si cierro todos los tramos de un domicilio, Dijkstra nunca lo alcanza: su distancia se queda en infinito y el
+Si cierro todos los tramos de una farmacia, Dijkstra nunca lo alcanza: su distancia se queda en infinito y el
 sistema responde 'sin ruta', sin ningún error."
 
 ---
@@ -179,11 +180,11 @@ computadora."
 
 ## Escena 8 — Pruebas y calidad del código (12:45–14:15)
 
-**En pantalla:** Explorador de pruebas con las 291 pruebas en verde; abrir `VerificationValues_DistancesFromA` y
+**En pantalla:** Explorador de pruebas con las 330 pruebas en verde; abrir `VerificationValues_DistancesFromA` y
 `EndToEndScenarioTests`; mostrar la matriz de `docs/fase-7-pruebas-y-cierre.md`.
 
 **Narración:**
-"El proyecto tiene 291 pruebas automáticas. Las unitarias prueban cada estructura con los valores de verificación;
+"El proyecto tiene 330 pruebas automáticas. Las unitarias prueban cada estructura con los valores de verificación;
 por ejemplo, esta prueba comprueba que desde A las distancias son 0, 3, 2, 8 y 10. Las de integración usan los datos
 reales y combinan servicios: por ejemplo, despacho 20 pedidos, deshago las 22 operaciones con la pila y compruebo
 que el sistema vuelve exactamente al estado inicial.

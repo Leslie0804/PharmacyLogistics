@@ -1,15 +1,15 @@
 namespace PharmacyLogistics.Services
 {
-    /// <summary>Etapa en la que se encuentra un envío dentro del flujo de despacho.</summary>
+    /// <summary>Estado de un paquete dentro del flujo de despacho.</summary>
     public enum ShipmentStatus
     {
-        /// <summary>Registrado, en el buffer de recepción esperando clasificación.</summary>
-        InReception = 0,
+        /// <summary>En almacén: registrado, en el buffer de recepción o en la cola de despacho.</summary>
+        InWarehouse = 0,
 
-        /// <summary>En la cola de prioridad esperando vehículo.</summary>
-        Pending = 1,
+        /// <summary>En camino: cargado en un vehículo que va a la farmacia.</summary>
+        InTransit = 1,
 
-        /// <summary>Cargado en un vehículo.</summary>
-        Dispatched = 2
+        /// <summary>Entregado en la farmacia.</summary>
+        Delivered = 2
     }
 }
