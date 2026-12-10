@@ -432,8 +432,10 @@ Resultado (`dotnet build` y `dotnet test` en Release, porque el ejecutable de De
 
 ### 14.4 Pendiente
 
-- Volver a exportar a PNG los diagramas modificados (`fase-2-clases`, `fase-3-clases` y `fase-7-arquitectura-final`).
+- ~~Volver a exportar a PNG los diagramas modificados~~ Hecho el 10 de diciembre de 2026 con PlantUML 1.2026.10 (ver §15.6).
   Los `.puml` ya están actualizados.
+- ✅ Resuelto — diagramas: `fase-2-clases`, `fase-2-arquitectura`, `fase-3-clases`, `fase-4-clases` y `fase-7-arquitectura-final`
+  se volvieron a exportar a PNG desde sus `.puml` el 10 de diciembre de 2026 (PlantUML 1.2026.10).
 - Las capturas de la interfaz de las fases 5 y 6 (`fase-5-ui-*.png`, `fase-6-ui-*.png`) muestran la red y el
   catálogo anteriores.
 
@@ -540,5 +542,7 @@ concepto de cliente.
 ### 15.6 Pendientes
 
 - Abrir `MainForm` en el diseñador de Visual Studio y revisar el acomodo de la pestaña "Pedidos y Despacho" (PM-06).
+- ✅ Resuelto — diagramas: `fase-2-clases`, `fase-2-arquitectura`, `fase-3-clases`, `fase-4-clases` y `fase-7-arquitectura-final`
+  se volvieron a exportar a PNG desde sus `.puml` el 10 de diciembre de 2026 (PlantUML 1.2026.10).
 - Las capturas de la interfaz de las fases 5 y 6 (`fase-5-ui-*.png`, `fase-6-ui-*.png`) muestran la red y el
   catálogo anteriores; conviene tomarlas de nuevo para el reporte y la presentación.
