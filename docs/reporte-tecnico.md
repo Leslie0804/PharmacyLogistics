@@ -25,7 +25,9 @@ Tecnológico Nacional de México
 Proyecto integrador de las materias:
 Estructura de Datos (AED-1026) e Ingeniería de Software (IFE-1015)
 
-Alumno: [Nombre del alumno] · Número de control: [Número de control]
+Integrantes:
+Jesus Giovani Moreno Vazquez (Integrante 1) · Número de control: [Número de control]
+Leslie Sofía Pérez Romo (Integrante 2) · Número de control: [Número de control]
 Profesor(a): [Profesor(a)]
 
 [Fecha]
@@ -35,16 +37,18 @@ Profesor(a): [Profesor(a)]
 # Resumen ejecutivo
 
 PharmacyLogistics es una aplicación de escritorio (C# 14, .NET 10, Windows Forms) que simula la operación logística
-de una cadena de farmacias: recibe pedidos de medicamentos, los despacha según su prioridad en una flota con
-capacidad limitada, permite deshacer operaciones, busca medicamentos y envíos al instante, calcula rutas óptimas en
+de una cadena de farmacias: recibe pedidos de medicamentos (capturados o importados desde un archivo JSON), los surte
+por FEFO (primero el lote que caduca antes), los despacha según su prioridad en una flota con capacidad limitada,
+registra su entrega, permite deshacer operaciones, busca medicamentos y envíos al instante, calcula rutas óptimas en
 una red de 37 nodos (fábricas, almacenes y farmacias) y ordena miles de paquetes.
 
 **Enfoque de Ingeniería de Software.** El estudio de viabilidad concluyó que el sistema es viable en lo técnico, lo
 operativo, lo económico y, como prototipo con datos ficticios, en lo legal. Con cifras supuestas, la inversión de
 $39,490 MXN se recupera en unos 5.6 meses, con un valor presente neto a 3 años de $162,444 MXN y una relación
 beneficio/costo de 4.20; incluso con la mitad de los beneficios, la recuperación ocurre antes de un año. Se
-identificaron 16 riesgos con una matriz probabilidad × impacto, se planearon 90 horas de trabajo con un diagrama de
-Gantt y se especificaron 23 requerimientos funcionales y 14 no funcionales (IEEE 830), trazados a 13 casos de uso.
+identificaron 16 riesgos con una matriz probabilidad × impacto, se planearon 90 horas-persona de trabajo para los dos
+integrantes con un diagrama de Gantt y se especificaron 29 requerimientos funcionales vigentes (RF-01 a RF-30; RF-24
+se retiró) y 14 no funcionales (IEEE 830), trazados a 16 casos de uso.
 
 **Enfoque de Estructura de Datos.** Todas las estructuras se implementaron desde cero, sin colecciones de .NET ni
 LINQ: cola de prioridad con heap binario, pila enlazada para la auditoría reversible, tabla hash con encadenamiento y
@@ -68,7 +72,8 @@ correctas, y una auditoría final de las reglas de Clean Code y de las reglas de
    2.5 Requerimientos (IEEE 830) · 2.6 Casos de uso · 2.7 Diseño y arquitectura · 2.8 Plan de pruebas y resultados
 3. Bloque de Estructura de Datos
    3.1 Estructuras lineales · 3.2 Búsqueda: tabla hash y ABB · 3.3 Grafo y Dijkstra · 3.4 Ordenamiento: QuickSort ·
-   3.5 Benchmarks: complejidad teórica contra empírica · 3.6 Gestión de memoria
+   3.5 Benchmarks: complejidad teórica contra empírica · 3.6 Gestión de memoria · 3.7 Cambios solicitados por el
+   profesor
 4. Conclusiones
 5. Referencias
 6. Anexos
@@ -96,8 +101,9 @@ de medicamentos refrigerados y reenvíos.
 
 Prototipo académico de escritorio con datos ficticios generados en memoria (semilla 2026): 37 nodos (2 fábricas, 10 almacenes y
 25 farmacias de Monterrey), 55 medicamentos con lotes (algunos caducados, para FEFO), 80 pedidos de farmacias (solo para la pestaña de Ordenamiento; la cola de despacho
-arranca vacía) y 8 vehículos. No usa base de datos ni archivos, y no está pensado para operar con datos
-reales sin una revisión legal y sanitaria formal.
+arranca vacía) y 8 vehículos. No usa base de datos: solo lee y escribe archivos JSON cuando el operador importa
+pedidos (ejemplo: `datos/pedidos.json`) o exporta los despachados, por petición del profesor. No está pensado para
+operar con datos reales sin una revisión legal y sanitaria formal.
 
 > Fuente de apoyo: `docs/fase-1-ingenieria-informatica.md` §1.1 y `README.md`.
 
@@ -134,22 +140,25 @@ calor. Comentar qué riesgos se materializaron y cómo se mitigaron, por ejemplo
 
 ## 2.4 Cronograma (diagrama de Gantt)
 
-Incluir los supuestos, la estimación de 90 horas por fase y el diagrama.
+Incluir los supuestos (dos integrantes, 6 horas-persona diarias entre ambos), la estimación de 90 horas-persona por
+fase, el diagrama y la nota del trabajo posterior a la entrega planeada (ajustes del 6 de diciembre y cambios del
+profesor del 9 de diciembre).
 
 > Fuente: `docs/fase-1-ingenieria-informatica.md` §4. [Figura: diagrama de Gantt — exportar el bloque Mermaid de
 > §4.3 como imagen.]
 
 ## 2.5 Especificación de requerimientos (IEEE 830)
 
-Incluir la introducción (propósito, alcance, definiciones), los 23 requerimientos funcionales y los 14 no
-funcionales con su criterio de aceptación, y la matriz de trazabilidad requerimientos ↔ casos de uso.
+Incluir la introducción (propósito, alcance, definiciones), los 29 requerimientos funcionales vigentes (RF-24 se
+retiró y RF-25 a RF-30 se agregaron por los cambios del profesor) y los 14 no funcionales con su criterio de
+aceptación, y la matriz de trazabilidad requerimientos ↔ casos de uso.
 
 > Fuente: `docs/fase-1-ingenieria-informatica.md` §5.
 
 ## 2.6 Casos de uso
 
-Incluir el diagrama, el resumen de los 13 casos de uso y la especificación de los principales (CU-01, CU-02, CU-03,
-CU-07, CU-10).
+Incluir el diagrama, el resumen de los 16 casos de uso y la especificación de los principales (CU-01, CU-02, CU-03,
+CU-07, CU-10, CU-14).
 
 > Fuente: `docs/fase-1-ingenieria-informatica.md` §6.
 
@@ -169,8 +178,9 @@ CU-07, CU-10).
 ## 2.8 Plan de pruebas y resultados
 
 Incluir los niveles de prueba (unitarias, integración, benchmark y manuales), los criterios de entrada y salida, la
-matriz consolidada (284 de 284 correctas en la corrida de cierre; 330 en total tras los cambios del profesor, §15), la tabla de
-valores de verificación, las pruebas de integración IT-01 a IT-10 y la tabla de casos límite.
+matriz consolidada (corrida actual: 330 pruebas, 327 correctas y 3 de benchmark omitidas por diseño; la matriz de
+los cambios del profesor está en §15.4), la tabla de
+valores de verificación, las pruebas de integración IT-01 a IT-11 y la tabla de casos límite.
 
 > Fuente: `docs/fase-7-pruebas-y-cierre.md` §2–§8 y §14.
 
@@ -274,6 +284,23 @@ la variación entre corridas, está en `docs/fase-7-pruebas-y-cierre.md` §9.
 
 > Fuente: `docs/fase-7-pruebas-y-cierre.md` §10.1.
 
+## 3.7 Cambios solicitados por el profesor
+
+- **Importación JSON:** `OrderImportService` lee el archivo con el método genérico `IJsonFileStore.Load<T>`,
+  `OrderFileParser` valida cada línea (la tabla hash propia detecta guías repetidas dentro del archivo) y
+  `DispatchService` registra los pedidos válidos en el buffer de recepción. Con `datos/pedidos.json` se aceptan 4
+  pedidos y se rechazan 6, cada uno con su motivo. La exportación usa `Save<T>`.
+- **Surtido FEFO:** `FefoStockAllocator` (detrás de la interfaz `IStockAllocator`) recorre los lotes de cada
+  medicamento por fecha de caducidad y nunca toma uno caducado (fecha de surtido fija: 20/11/2026).
+- **Estados:** el medicamento (Disponible/Agotado), el paquete (En almacén/En camino/Entregado) y el vehículo
+  (Disponible/En ruta) se deducen de los datos, no se guardan aparte, para que nunca queden desincronizados al revertir.
+- **Reversión:** el registro, la importación, el despacho y la entrega son operaciones de la pila de auditoría
+  (patrón *Command*); revertirlas devuelve la existencia a sus lotes, el vehículo a Disponible y la numeración.
+- **Benchmark sin paralelismo:** corre en segundo plano con `Task.Run`, pero mide un algoritmo a la vez en un solo
+  hilo, con calentamiento, progreso con `IProgress<T>` y cancelación con `CancellationToken`.
+
+> Fuente: `docs/fase-7-pruebas-y-cierre.md` §15.
+
 ---
 
 # 4. Conclusiones
@@ -340,7 +367,7 @@ Weiss, M. A. (2014). *Data structures and algorithm analysis in C++* (4th ed.). 
 
 # 6. Anexos
 
-- A. Repositorio: [URL del repositorio en GitHub] — tags `fase-0` a `fase-7`.
+- A. Repositorio: https://github.com/Leslie0804/PharmacyLogistics — tags `fase-0` a `fase-7`.
 - B. Matriz completa de pruebas: `docs/fase-7-pruebas-y-cierre.md` §4.
 - C. Salidas completas de los benchmarks: `docs/benchmarks/`.
 - D. Documentación detallada por fase: `docs/fase-0-preparacion.md` a `docs/fase-7-pruebas-y-cierre.md`.

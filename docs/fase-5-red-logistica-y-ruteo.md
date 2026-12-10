@@ -4,7 +4,7 @@
 **Casos de uso cubiertos:** CU-07 Calcular ruta óptima y CU-08 Ver traza de Dijkstra · **Requerimientos:** RF-15 a
 RF-19.
 
-> **Nota (ajustes posteriores al cierre):** las cifras del escenario de ejemplo de este documento corresponden a la fase en que se escribió. El escenario actual tiene 17 nodos (almacén, 4 distribuidoras y 12 domicilios), 55 medicamentos y 15 clientes, y la cola de despacho arranca vacía. Ver [Fase 7, §14](fase-7-pruebas-y-cierre.md).
+> **Nota (ajustes posteriores al cierre):** las cifras del escenario de ejemplo de este documento corresponden a la fase en que se escribió. El escenario actual tiene 37 nodos en la jerarquía Fábrica → Almacén → Farmacia (2 fábricas, 10 almacenes y 25 farmacias de Monterrey), 55 medicamentos con lotes (algunos caducados, para FEFO) y 8 vehículos; ya no hay clientes (los pedidos los hacen las farmacias) y la cola de despacho arranca vacía. Ver [Fase 7, §14 y §15](fase-7-pruebas-y-cierre.md).
 
 ---
 

@@ -21,7 +21,7 @@ Esta fase cierra el proyecto. Comprende tres actividades:
 | Nivel | Qué verifica | Datos que usa | Dónde está | Cuándo se ejecuta |
 |---|---|---|---|---|
 | Unitaria | Una clase aislada: estructura, algoritmo, regla de dominio o servicio | Datos pequeños construidos en la prueba (los de la sección 7 de las instrucciones) | `PharmacyLogistics.Tests/{DataStructures,Algorithms,Domain,Services,UI}` | En cada `dotnet test` |
-| Integración | Varios servicios colaborando en un mismo flujo, como lo hace la interfaz | Escenario real generado con semilla 2026 (60 nodos, 300 medicamentos, 80 pedidos, 8 vehículos) | `PharmacyLogistics.Tests/Integration/EndToEndScenarioTests.cs` (`Trait("Category","Integration")`) | En cada `dotnet test` |
+| Integración | Varios servicios colaborando en un mismo flujo, como lo hace la interfaz | Escenario real generado con semilla 2026 (37 nodos, 55 medicamentos, 80 pedidos, 8 vehículos) y `datos/pedidos.json` | `PharmacyLogistics.Tests/Integration/EndToEndScenarioTests.cs` (`Trait("Category","Integration")`) | En cada `dotnet test` |
 | Benchmark | Tiempos y conteos con 10,000 / 50,000 / 100,000 elementos | Arreglos aleatorios con `new Random(12345)` | `*ReleaseTests.cs` y `ReceptionBufferMemoryTests.cs` (`[BenchmarkFact]`, `Trait("Category","Benchmark")`) | Solo bajo demanda y en Release |
 | Manual | Interfaz: diseñador de Visual Studio, pestañas, animación, cancelación, cierre de la ventana | Escenario real | Lista de la sección 8 | Antes de cada entrega |
 
@@ -52,6 +52,11 @@ dotnet test PharmacyLogistics.Tests -c Release --filter "Category=Benchmark" --l
 ```
 
 ## 3. Resultados de la corrida
+
+> Las secciones 3, 4, 5, 7, 9 y 10 conservan los resultados de la corrida de cierre (4 de diciembre de 2026). La
+> corrida **actual**, con los cambios del profesor, tiene **330 pruebas: 327 correctas, 0 con error y 3 benchmarks
+> omitidos por diseño**; su matriz por clase está en §15.5. La tabla de integración (§6) y la lista de aceptación
+> (§13) ya muestran los valores actuales.
 
 | Corrida | Configuración | Pruebas | Correctas | Con error | Omitidas | Duración |
 |---|---|---|---|---|---|---|
@@ -137,16 +142,17 @@ el mismo flujo, igual que la interfaz.
 
 | ID | Prueba | Servicios que combina | Resultado esperado | Resultado |
 |---|---|---|---|---|
-| IT-01 | `AllServices_ShareTheSameScenarioOfTheRequiredSize` | Generador, catálogo, rutas, despacho | 17 nodos en una sola componente conexa; 55 medicamentos (35 ambiente, 15 refrigerados, 5 controlados); 80 pedidos en la cola cuando el servicio se crea con los pedidos del escenario; 8 vehículos (valores actualizados en §14) | ✅ |
-| IT-02 | `NewOrder_WithCatalogMedicine_IsTrackedThroughEveryStage` | Catálogo (tabla hash) → despacho → seguimiento | La guía PL-000081 se rastrea como "en recepción", "en cola" y "despachado"; el vehículo lleva al menos el peso del paquete; la búsqueda ignora mayúsculas | ✅ |
-| IT-03 | `DispatchOrder_FollowsPriority_AndMatchesTheUrgencySort` | Cola de prioridad + QuickSort por urgencia | Los 20 primeros despachos salen en orden estricto de prioridad y con la misma urgencia que los 20 primeros paquetes ordenados | ✅ |
-| IT-04 | `UndoingEveryOperation_RestoresTheInitialState` | Despacho + pila de auditoría | Registrar, clasificar y despachar 20 (22 operaciones); deshacer todo deja 0 en recepción, 80 en cola, vehículos vacíos y la guía nueva inexistente; deshacer con la pila vacía lanza excepción | ✅ |
+| IT-01 | `AllServices_ShareTheSameScenarioOfTheRequiredSize` | Generador, catálogo, rutas, despacho | 37 nodos en una sola componente conexa; 55 medicamentos (35 ambiente, 15 refrigerados, 5 controlados); 80 pedidos en la cola cuando el servicio se crea con los pedidos del escenario; 8 vehículos | ✅ |
+| IT-02 | `NewOrder_WithCatalogMedicine_IsTrackedThroughEveryStage` | Catálogo (tabla hash) → despacho → seguimiento | La guía PL-000081 se rastrea como "en recepción", "En almacén" (en cola) y "En camino"; su vehículo queda "En ruta" con al menos el peso del paquete; la búsqueda ignora mayúsculas | ✅ |
+| IT-03 | `DispatchOrder_FollowsPriority_AndMatchesTheUrgencySort` | Cola de prioridad + QuickSort por urgencia | Los 20 primeros despachos (entregando cada uno para liberar el vehículo) salen en orden estricto de prioridad y con la misma urgencia que los 20 primeros paquetes ordenados | ✅ |
+| IT-04 | `UndoingEveryOperation_RestoresTheInitialState` | Despacho + pila de auditoría + FEFO | Registrar, clasificar, despachar y entregar 20 (42 operaciones); deshacer todo deja 0 en recepción, 80 en cola, 0 despachados, todos los vehículos Disponibles, la existencia del medicamento como al inicio y la guía nueva inexistente; deshacer con la pila vacía lanza excepción | ✅ |
 | IT-05 | `RegisteredMedicine_CanBeOrdered_AndRemovingItKeepsTheOrder` | Catálogo (ABB + tabla hash) + despacho | Un medicamento nuevo aparece en el in-order y por código; se puede pedir; darlo de baja no altera el pedido ya registrado | ✅ |
-| IT-06 | `DispatchedPackage_HasARoute_AndClosingItsRoadsLeavesItUnreachable` | Despacho + rutas (Dijkstra) | Hay ruta del almacén al destino del primer paquete despachado; al cerrar todos sus tramos el resultado es "sin ruta" (sin excepción); al reabrir vuelve la misma distancia | ✅ |
-| IT-07 | `EveryNode_IsReachableFromTheWarehouse` | Rutas | Los 17 nodos tienen ruta desde ALM-00 | ✅ |
+| IT-06 | `DispatchedPackage_HasARoute_AndClosingItsRoadsLeavesItUnreachable` | Despacho + rutas (Dijkstra) | Hay ruta de FAB-01 a la farmacia del primer paquete despachado; al cerrar todos sus tramos el resultado es "sin ruta" (sin excepción); al reabrir vuelve la misma distancia | ✅ |
+| IT-07 | `EveryNode_IsReachableFromTheWarehouse` | Rutas | Los 37 nodos tienen ruta desde FAB-01 | ✅ |
 | IT-08 | `SortBenchmark_SmallRun_IsVerified_AndCanBeCancelledMidway` | Motor de benchmark + QuickSort | Todos los resultados verificados; al cancelar tras el 2.º resultado se lanza `OperationCanceledException` y se conservan los 2 ya medidos | ✅ |
 | IT-09 | `SearchBenchmark_SmallRun_IsVerified_AndCanBeCancelledMidway` | Motor de benchmark + tabla hash + ABB + secuencial | Igual que IT-08, cancelando tras el 4.º resultado | ✅ |
-| IT-10 | `ProgramStart_EmptyQueue_NewCustomerOrderIsDispatched` | Registro de clientes + despacho (como arranca la interfaz) | Cola y buffer vacíos con 15 clientes; el cliente nuevo es CLI-16, su pedido PED-0081 recibe la guía PL-000081 y se despacha | ✅ (agregada en §14) |
+| IT-10 | `ProgramStart_EmptyQueue_PharmacyOrderIsDispatchedAndDelivered` | Despacho como arranca la interfaz | Cola y buffer vacíos, 25 farmacias y 8 de 8 vehículos disponibles; el pedido de FAR-25 es PED-0081 con la guía PL-000081, se despacha (7 de 8 disponibles) y se entrega (8 de 8, "Entregado") | ✅ |
+| IT-11 | `SampleJsonFile_ImportsValidOrdersAndRejectsEachInvalidLine` | Archivo JSON + parser + importación + FEFO | `datos/pedidos.json`: 4 aceptados y 6 rechazados (líneas 4 a 9, cada una con su motivo); una sola operación en la bitácora; la segunda importación rechaza las 10 por guías ya registradas | ✅ |
 
 La cancelación se prueba con un `IProgress<T>` de prueba que cancela el token al recibir el reporte indicado, que es
 lo mismo que ocurre cuando el usuario pulsa "Cancelar" a mitad del benchmark.
@@ -166,7 +172,7 @@ lo mismo que ocurre cuando el usuario pulsa "Cancelar" a mitad del benchmark.
 | Grafo no conexo y destino fuera del grafo | `DisconnectedGraph_OnlyTheSourceComponentIsReachable`, `TargetNotInGraph_IsReportedAsUnreachable` | ✅ |
 | Camino de 5,000 vértices con reconstrucción recursiva | `LongChain_FiveThousandVertices_RecursivePathDoesNotOverflow` | ✅ |
 | Origen igual al destino | `PlanRoute_SameOriginAndDestination_IsSingleNodeWithZeroKm` | ✅ |
-| Todos los tramos de un domicilio cerrados | `CloseAllRoadsOfAddress_GivesExplicitUnreachablePlan_ThenReopenRestoresIt`, IT-06 | ✅ |
+| Todos los tramos de un nodo cerrados | `CloseAllRoadsOfAddress_GivesExplicitUnreachablePlan_ThenReopenRestoresIt`, IT-06 | ✅ |
 | QuickSort: vacío, un elemento, todos iguales, pocos valores distintos, "órgano de tubos" | `EmptyAndSingleElement_…`, `LargeAllEqual_…`, `LargeFewDistinctValues_…`, `LargeOrganPipe_…` | ✅ |
 | Benchmark con un ordenador que pierde o no ordena elementos | `Run_SorterThatLosesElements_IsMarkedAsNotVerified`, `Run_SorterThatDoesNothing_IsMarkedAsNotVerified` | ✅ |
 | Vehículo: capacidad excedida, cadena de frío en vehículo estándar, paquete repetido | `Load_OverCapacity_…`, `Load_ColdChainPackageOnStandardVehicle_…`, `Load_SamePackageTwice_…` | ✅ |
@@ -179,11 +185,12 @@ lo mismo que ocurre cuando el usuario pulsa "Cancelar" a mitad del benchmark.
 
 | ID | Prueba | Resultado | Evidencia |
 |---|---|---|---|
-| PM-01 | `MainForm` abre en el diseñador de Visual Studio después de dividirlo en clases parciales | ✅ | Confirmado por el alumno (6 de diciembre de 2026) |
-| PM-02 | Las 4 pestañas funcionan igual que antes de la división | ✅ | Confirmado por el alumno (6 de diciembre de 2026) |
+| PM-01 | `MainForm` abre en el diseñador de Visual Studio después de dividirlo en clases parciales | ✅ | Confirmado por el equipo (6 de diciembre de 2026) |
+| PM-02 | Las 4 pestañas funcionan igual que antes de la división | ✅ | Confirmado por el equipo (6 de diciembre de 2026) |
 | PM-03 | El programa abre con el escenario cargado, responde y cierra con código 0 | ✅ | Prueba automática de arranque: título "PharmacyLogistics — Logística de farmacias", `Responding = True`, código de salida 0 |
 | PM-04 | Cerrar la ventana durante la animación de Dijkstra o durante un benchmark no produce errores | ✅ | Verificado en las fases 5 y 6 (`OnFormClosing` cancela los procesos); el código no cambió en la división |
 | PM-05 | Los archivos parciales aparecen agrupados bajo `MainForm.cs` en el Explorador de soluciones | ⚠️ Pendiente de confirmar | No se modificó el `.csproj`; si no aparecen agrupados, se agrega `DependentUpon` con autorización |
+| PM-06 | `MainForm` abre en el diseñador de Visual Studio después de los cambios del profesor (§15: grupo de flota, botones de importar, entregar y exportar) | ⚠️ Pendiente de confirmar | El programa compila, abre y cierra sin excepciones; falta abrir el formulario en el diseñador y revisar el acomodo visual |
 
 ## 9. Benchmarks en Release (corrida final)
 
@@ -358,21 +365,23 @@ Se exportaron de nuevo los PNG modificados y se agregó `fase-7-arquitectura-fin
 
 | # | Criterio | Estado | Evidencia |
 |---|---|---|---|
-| 1 | Compila sin errores ni advertencias relevantes y todas las pruebas pasan | ✅ | `dotnet build`: 0 advertencias, 0 errores; `dotnet test`: 281 correctas + 3 benchmarks correctos en Release (§3) |
+| 1 | Compila sin errores ni advertencias relevantes y todas las pruebas pasan | ✅ | `dotnet build`: 0 advertencias, 0 errores; `dotnet test` actual: 327 correctas, 0 con error y 3 benchmarks omitidos por diseño (330 en total, §15.5); los benchmarks pasaron en Release (§3, §9) |
 | 2 | Búsqueda global sin colecciones ni métodos prohibidos en producción | ✅ | §10.1: 0 coincidencias |
 | 3 | Todos los valores de la sección 7 se cumplen | ✅ | §5: 14 de 14, cada uno con su prueba `VerificationValues_*` |
-| 4 | Red de 17 nodos, 55 medicamentos y 15 clientes cargados al abrir el programa, con la cola de despacho vacía (criterio actualizado en §14) | ✅ | IT-01: 17 nodos conexos, 55 medicamentos (35/15/5); IT-10: cola vacía y 15 clientes; el constructor de `MainForm` genera el escenario |
+| 4 | Red de 37 nodos (2 fábricas, 10 almacenes y 25 farmacias), 55 medicamentos y 8 vehículos cargados al abrir el programa, con la cola de despacho vacía (criterio actualizado en §15) | ✅ | IT-01: 37 nodos conexos, 55 medicamentos (35/15/5) y 8 vehículos; IT-10: cola vacía, 25 farmacias y 8 de 8 vehículos disponibles; el constructor de `MainForm` genera el escenario |
 | 5 | El despacho respeta prioridades; la pila permite revertir operaciones | ✅ | `VerificationValues_EnqueueP1ToP4_DequeuesP2P4P1P3`, `SampleScenario_All80OrdersDispatchInPriorityOrder`, IT-03, IT-04 |
 | 6 | La búsqueda por guía/medicamento funciona y supera a la secuencial en el benchmark | ✅ | IT-02, `MedicineCatalogTests`; §9.3: con 100,000, la tabla hash fue 4,736 veces y el ABB 852 veces más rápidos que la búsqueda secuencial (1.04 y 19.83 comparaciones contra 75,074) |
 | 7 | Dijkstra muestra ruta, costo y traza paso a paso; el destino inalcanzable se maneja sin errores | ✅ | `VerificationValues_*` de Dijkstra, IT-06, capturas `fase-5-ui-*.png` |
 | 8 | QuickSort ordena por peso, código postal y urgencia; el benchmark corre con 10,000/50,000/100,000 y se cancela sin congelar la interfaz | ✅ | `PackageSortingServiceTests` (3 criterios), §9.2, IT-08, IT-09; prueba manual de la Fase 6 |
-| 9 | Los formularios abren en el diseñador de Visual Studio | ✅ | PM-01, confirmado por el alumno después de dividir `MainForm` |
+| 9 | Los formularios abren en el diseñador de Visual Studio | ✅ / ⚠️ | PM-01, confirmado por el equipo después de dividir `MainForm`; después de los cambios del profesor (§15) falta volver a abrirlo en el diseñador (PM-06) |
 | 10 | Los UML coinciden con el código; /docs, README y tags `fase-1` a `fase-7` completos | ✅ | §12 (UML corregidos); `README.md`, `docs/reporte-tecnico.md` y `docs/guion-video.md`; tags `fase-0` a `fase-7` en el remoto |
 
 ## 14. Ajustes posteriores al cierre (6 de diciembre de 2026)
 
 Después de cerrar la Fase 7 se pidieron cuatro cambios para que la demostración sea más clara. Las secciones 3 a 13
-conservan los resultados de la corrida original, salvo las filas IT-01, IT-07, IT-10 y el criterio 4 de §13, que ya
+conservan los resultados de la corrida original. **Varios de estos ajustes quedaron reemplazados por los cambios del
+profesor (§15):** ya no hay clientes ni alta de clientes (`CustomerRegistry` y `grpNewCustomer` se eliminaron) y la
+red actual tiene 37 nodos (Fábrica → Almacén → Farmacia). La tabla de §6 y los criterios 1, 4 y 9 de §13
 muestran los valores nuevos.
 
 ### 14.1 Cambios
@@ -480,3 +489,56 @@ secuenciales: un solo hilo mide un algoritmo a la vez, con calentamiento previo,
 | Actualizadas | — | Generador (37 nodos, 2/10/25, C.P. de Monterrey, zonas, jerarquía, lotes caducados), rutas, vehículo (un pedido por viaje), validaciones de dominio, seguimiento con los estados nuevos, integración con entregas |
 
 Resultado: 327 pruebas correctas (3 de benchmark omitidas en la corrida normal), 0 errores, 0 advertencias.
+### 15.5 Matriz actual de casos de prueba (corrida del 10 de diciembre de 2026)
+
+`dotnet test PharmacyLogistics.slnx -c Debug`: **330 pruebas, 327 correctas, 0 con error y 3 omitidas** (los
+benchmarks, que solo se ejecutan en Release y bajo demanda). `dotnet build`: 0 advertencias, 0 errores.
+
+| Capa | Clase de prueba | Nivel | Pruebas | Resultado |
+|---|---|---|---|---|
+| DataStructures | `AdjacencyListGraphTests` | Unitaria | 13 | ✅ 13/13 |
+| DataStructures | `BinaryHeapPriorityQueueTests` | Unitaria | 12 | ✅ 12/12 |
+| DataStructures | `BinarySearchTreeTests` | Unitaria | 9 | ✅ 9/9 |
+| DataStructures | `ChainedHashTableTests` | Unitaria | 8 | ✅ 8/8 |
+| DataStructures | `DynamicReceptionBufferTests` | Unitaria | 11 | ✅ 11/11 |
+| DataStructures | `LinkedSequenceTests` | Unitaria | 16 | ✅ 16/16 |
+| DataStructures | `LinkedStackTests` | Unitaria | 7 | ✅ 7/7 |
+| DataStructures | `PolynomialStringHashTests` | Unitaria | 4 | ✅ 4/4 |
+| DataStructures | `StaticReceptionBufferTests` | Unitaria | 16 | ✅ 16/16 |
+| DataStructures | `ReceptionBufferMemoryTests` | Benchmark (Release) | 1 | Omitida en la corrida normal |
+| Algorithms | `DijkstraShortestPathFinderTests` | Unitaria | 15 | ✅ 15/15 |
+| Algorithms | `ProportionalFitTests` | Unitaria | 4 | ✅ 4/4 |
+| Algorithms | `QuickSorterTests` | Unitaria | 14 | ✅ 14/14 |
+| Domain | `DomainValidationTests` | Unitaria | 19 | ✅ 19/19 |
+| Domain | `MedicineTests` | Unitaria | 5 | ✅ 5/5 |
+| Domain | `OrderDispatchComparerTests` | Unitaria | 4 | ✅ 4/4 |
+| Domain | `OrderTests` | Unitaria | 9 | ✅ 9/9 |
+| Domain | `PackageComparerTests` | Unitaria | 9 | ✅ 9/9 |
+| Domain | `VehicleTests` | Unitaria | 10 | ✅ 10/10 |
+| Services | `DeliveryAndVehicleStatusTests` (nueva) | Unitaria | 11 | ✅ 11/11 |
+| Services | `DispatchServiceTests` | Unitaria | 19 | ✅ 19/19 |
+| Services | `FefoStockAllocatorTests` (nueva) | Unitaria | 7 | ✅ 7/7 |
+| Services | `JsonFileStoreTests` (nueva) | Unitaria | 5 | ✅ 5/5 |
+| Services | `MedicineCatalogTests` | Unitaria | 12 | ✅ 12/12 |
+| Services | `OrderDraftTests` | Unitaria | 4 | ✅ 4/4 |
+| Services | `OrderImportServiceTests` (nueva) | Unitaria | 11 | ✅ 11/11 |
+| Services | `PackageSortingServiceTests` | Unitaria | 5 | ✅ 5/5 |
+| Services | `RoutingServiceTests` | Unitaria | 12 | ✅ 12/12 |
+| Services | `SampleScenarioGeneratorTests` | Unitaria | 18 | ✅ 18/18 |
+| Services | `SearchBenchmarkTests` | Unitaria | 5 | ✅ 5/5 |
+| Services | `ShipmentTrackingTests` | Unitaria | 8 | ✅ 8/8 |
+| Services | `SortBenchmarkTests` | Unitaria | 9 | ✅ 9/9 |
+| Services | `SearchBenchmarkReleaseTests` | Benchmark (Release) | 1 | Omitida en la corrida normal |
+| Services | `SortBenchmarkReleaseTests` | Benchmark (Release) | 1 | Omitida en la corrida normal |
+| UI | `BenchmarkChartsTests` | Unitaria | 5 | ✅ 5/5 |
+| Integration | `EndToEndScenarioTests` | Integración | 11 | ✅ 11/11 |
+| | **Total** | | **330** | **✅ 327 correctas · 3 omitidas** |
+
+Por nivel: 316 unitarias, 11 de integración y 3 de benchmark. Se eliminó `CustomerRegistryTests` junto con el
+concepto de cliente.
+
+### 15.6 Pendientes
+
+- Abrir `MainForm` en el diseñador de Visual Studio y revisar el acomodo de la pestaña "Pedidos y Despacho" (PM-06).
+- Las capturas de la interfaz de las fases 5 y 6 (`fase-5-ui-*.png`, `fase-6-ui-*.png`) muestran la red y el
+  catálogo anteriores; conviene tomarlas de nuevo para el reporte y la presentación.

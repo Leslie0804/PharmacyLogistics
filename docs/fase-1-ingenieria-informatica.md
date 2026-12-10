@@ -3,6 +3,7 @@
 **Proyecto:** PharmacyLogistics — Sistema de gestión logística y ruteo dinámico de envíos para una cadena de farmacias
 **Materias:** Ingeniería de Software (IFE-1015) · Estructura de Datos (AED-1026)
 **Institución:** Tecnológico Nacional de México — Ingeniería Informática, 3er semestre
+**Integrantes:** Jesus Giovani Moreno Vazquez (Integrante 1) · Leslie Sofía Pérez Romo (Integrante 2)
 **Documento:** Sección 1 del reporte técnico
 
 ## Índice
@@ -47,10 +48,10 @@ destinado a operar con datos reales de pacientes ni a sustituir los registros sa
 | Aspecto | Evaluación | Conclusión |
 |---|---|---|
 | Plataforma | C# 14, .NET 10 y Windows Forms, disponibles sin costo. El SDK 10.0.401 y Visual Studio 2026 Community ya están instalados y la solución compila (Fase 0). | Viable |
-| Dependencias | No se requieren bibliotecas externas: las estructuras de datos (`PriorityQueue`, `Stack`, `HashTable`, `BinarySearchTree`, grafo) y los algoritmos (Dijkstra, QuickSort) se implementan desde cero. Esto elimina riesgos de licencias y de versiones. | Viable |
+| Dependencias | No se requieren bibliotecas externas: las estructuras de datos (cola de prioridad `BinaryHeapPriorityQueue`, pila `LinkedStack`, tabla hash `ChainedHashTable`, `BinarySearchTree` y grafo `AdjacencyListGraph`) y los algoritmos (Dijkstra, QuickSort) se implementan desde cero. Esto elimina riesgos de licencias y de versiones. | Viable |
 | Rendimiento | Las operaciones críticas tienen complejidad adecuada al volumen esperado: búsqueda por guía O(1) promedio, catálogo O(log n) promedio, despacho O(log n), Dijkstra O((V + E) log V) y QuickSort O(n log n) promedio. Con 37 nodos, 55 medicamentos y benchmarks de hasta 100,000 elementos, un equipo personal actual responde en segundos. | Viable |
 | Interfaz | Los procesos largos (animaciones, benchmarks) se ejecutan de forma asíncrona con cancelación, de modo que la interfaz no se congela. | Viable |
-| Persistencia | Por restricción del proyecto, los datos viven solo en memoria y se regeneran al abrir el programa. Es suficiente para un prototipo; un uso real exigiría base de datos (fuera de alcance). | Viable con limitación documentada |
+| Persistencia | Por restricción del proyecto, los datos viven solo en memoria y se regeneran al abrir el programa. La única excepción, pedida por el profesor, es importar pedidos y exportar los despachados en archivos JSON con `System.Text.Json` (incluido en .NET). Es suficiente para un prototipo; un uso real exigiría base de datos (fuera de alcance). | Viable con limitación documentada |
 | Pruebas | xUnit permite pruebas unitarias automatizadas en un proyecto aparte de la misma solución (ya configurado). | Viable |
 | Conocimientos | Requiere dominio de POO, estructuras de datos y programación asíncrona en C#, temas de 3er semestre reforzados durante el proyecto. | Viable con curva de aprendizaje |
 
@@ -62,7 +63,7 @@ destinado a operar con datos reales de pacientes ni a sustituir los registros sa
 | Facilidad de uso | Un formulario principal con cuatro pestañas ("Pedidos y Despacho", "Catálogo y Búsqueda", "Rutas", "Ordenamiento y Benchmarks"), interfaz y mensajes completamente en español. |
 | Capacitación | Se estima una sesión breve de capacitación **[SUPUESTO: 4 horas]** para un operador con conocimientos básicos de computación. |
 | Integración con procesos | El despacho priorizado y el ruteo reflejan prácticas reales: atender primero los envíos urgentes y minimizar los kilómetros recorridos. La marca de medicamentos **refrigerados** y **controlados** permite que el operador los identifique al preparar los envíos. |
-| Instalación | Aplicación de escritorio autónoma: no requiere servidor, base de datos ni conexión a internet. |
+| Instalación | Aplicación de escritorio autónoma: no requiere servidor, base de datos ni conexión a internet. Los pedidos también pueden cargarse desde un archivo JSON (ejemplo: `datos/pedidos.json`). |
 | Limitaciones | Al ser un prototipo en memoria, la información no se conserva al cerrar; no registra temperatura real ni se integra con sistemas de inventario existentes. |
 
 **Conclusión:** el sistema es operativamente viable como prototipo de apoyo a la decisión y como herramienta
@@ -87,7 +88,7 @@ positivo para la cadena hipotética. **Conclusión:** viable, sujeto a la valide
 | **COFEPRIS** (autoridad sanitaria federal) [A VERIFICAR CON FUENTE OFICIAL] | Emite licencias, avisos y permisos para los establecimientos y para el manejo de medicamentos controlados, y vigila el cumplimiento de las buenas prácticas. |
 | **Farmacopea de los Estados Unidos Mexicanos y sus suplementos para farmacias y almacenes** [A VERIFICAR CON FUENTE OFICIAL] | Establecen buenas prácticas de almacenamiento y distribución, entre ellas la **cadena de frío** para medicamentos refrigerados (rango típico de refrigeración de 2 °C a 8 °C [A VERIFICAR CON FUENTE OFICIAL]). |
 | **Normas Oficiales Mexicanas aplicables** [A VERIFICAR CON FUENTE OFICIAL] | Existen normas sobre buenas prácticas, etiquetado y manejo de medicamentos. Sus números y su vigencia deben consultarse en el Diario Oficial de la Federación. |
-| **Ley de protección de datos personales en posesión de los particulares** [A VERIFICAR CON FUENTE OFICIAL] | Un sistema real que guarde nombres y domicilios de clientes debe contar con aviso de privacidad y medidas de seguridad. El prototipo usa solo datos ficticios generados. |
+| **Ley de protección de datos personales en posesión de los particulares** [A VERIFICAR CON FUENTE OFICIAL] | Un sistema real que guarde datos de personas (por ejemplo, pacientes o responsables de farmacia) debe contar con aviso de privacidad y medidas de seguridad. El prototipo usa solo datos ficticios generados. |
 | **Ley Federal del Derecho de Autor** [A VERIFICAR CON FUENTE OFICIAL] | Protege el software como obra; el código del proyecto es de autoría propia. |
 | **Licencias de herramientas** [A VERIFICAR CON FUENTE OFICIAL] | .NET es de código abierto y Visual Studio Community tiene términos que permiten el uso académico e individual; deben revisarse si el sistema se comercializara. |
 
@@ -128,7 +129,7 @@ Para la demostración, la red de ejemplo tiene 2 fábricas, 10 almacenes y 25 fa
 
 | Concepto | Cálculo | Monto (MXN) |
 |---|---|---|
-| Desarrollo | 90 h (total del cronograma, apartado 4) × $350/h **[SUPUESTO: tarifa de desarrollador junior]** | **[SUPUESTO]** $31,500 |
+| Desarrollo | 90 horas-persona (total del cronograma, apartado 4) × $350/h **[SUPUESTO: tarifa de desarrollador junior]** | **[SUPUESTO]** $31,500 |
 | Equipo de cómputo | Equipo existente; prorrateo de su uso durante el proyecto | **[SUPUESTO]** $3,000 |
 | Licencias de software | .NET y Visual Studio Community, sin costo para desarrollador individual [A VERIFICAR CON FUENTE OFICIAL] | **[SUPUESTO]** $0 |
 | Capacitación del operador | 4 h × $350/h | **[SUPUESTO]** $1,400 |
@@ -200,7 +201,7 @@ resultado depende de medir, en un caso real, los kilómetros, la merma y los err
 | R-06 | Tecnológico | Error en Dijkstra o en la reconstrucción del camino | 2 | 5 | 10 | Medio | Pruebas con el grafo de verificación (A–E) y con un nodo inalcanzable | Depurar con la traza paso a paso del algoritmo |
 | R-07 | Tecnológico | Políticas del sistema operativo bloquean herramientas de compilación (ocurrió con Smart App Control en la Fase 0) | 3 | 3 | 9 | Medio | Verificar el entorno al inicio de cada fase | Ajustar la configuración del sistema o compilar en otro equipo |
 | R-08 | Proyecto | Pérdida del código fuente | 1 | 5 | 5 | Bajo | Commit y push al repositorio remoto al cierre de cada etapa; tags por fase | Clonar desde GitHub |
-| R-09 | Proyecto | Retraso del cronograma por la carga de otras materias | 4 | 4 | 16 | **Alto** | Planear 6 h diarias con holgura; priorizar las reglas duras sobre los extras | Recortar funciones opcionales (animaciones, tamaños extra en la gráfica) |
+| R-09 | Proyecto | Retraso del cronograma por la carga de otras materias | 4 | 4 | 16 | **Alto** | Planear 6 horas-persona diarias entre los dos integrantes, con holgura; priorizar las reglas duras sobre los extras | Recortar funciones opcionales (animaciones, tamaños extra en la gráfica) |
 | R-10 | Proyecto | Subestimación de horas de una fase | 3 | 4 | 12 | Medio | Dividir cada fase en etapas pequeñas con verificación | Reasignar horas de documentación y simplificar la interfaz |
 | R-11 | Proyecto | Uso involuntario de colecciones o métodos prohibidos (List, LINQ, Array.Sort…) | 3 | 4 | 12 | Medio | Búsqueda global en el código de producción antes de cada commit | Reemplazar por las estructuras propias |
 | R-12 | Operativo | Datos de ejemplo poco realistas o grafo no conexo | 2 | 3 | 6 | Bajo | Generador con semilla fija 2026 que garantice la conexidad | Ajustar los parámetros del generador |
@@ -230,10 +231,13 @@ planeación por etapas del apartado 4 y con la priorización de las reglas oblig
 
 - **[SUPUESTO]** Fecha de inicio: viernes 20 de noviembre de 2026. Fecha de entrega: viernes 4 de diciembre de 2026
   (15 días naturales).
-- **[SUPUESTO]** Una sola persona realiza todas las fases (roles A y B), con una dedicación promedio de 6 horas diarias,
-  incluidos los fines de semana.
-- **[SUPUESTO]** Total estimado: **90 horas**, mismo valor usado para el costo de desarrollo del apartado 2.
-- Al haber una sola persona, las fases se ejecutan en secuencia aunque algunas solo dependan lógicamente de la Fase 2.
+- **Equipo:** dos integrantes, Jesus Giovani Moreno Vazquez (Integrante 1) y Leslie Sofía Pérez Romo (Integrante 2),
+  que cubren los roles A y B de la guía.
+- **[SUPUESTO]** Dedicación conjunta promedio de 6 horas-persona diarias (unas 3 horas por integrante), incluidos los
+  fines de semana.
+- **[SUPUESTO]** Total estimado: **90 horas-persona**, mismo valor usado para el costo de desarrollo del apartado 2.
+- Aunque con dos integrantes algunas fases podrían avanzar en paralelo (solo dependen lógicamente de la Fase 2), se
+  planearon en secuencia y en pareja, para que ambos integrantes conozcan y puedan explicar todo el código.
 - La preparación del repositorio (Fase 0) está incluida en las horas de la Fase 1.
 
 ### 4.2 Estimación por fase
@@ -253,7 +257,7 @@ planeación por etapas del apartado 4 y con la priorización de las reglas oblig
 
 ```mermaid
 gantt
-    title PharmacyLogistics — Cronograma de una persona (fechas y horas supuestas)
+    title PharmacyLogistics — Cronograma del equipo (fechas y horas-persona supuestas)
     dateFormat YYYY-MM-DD
     axisFormat %d-%m
 
@@ -274,6 +278,12 @@ gantt
 
 Cada fase concluye con su hito: compilación y pruebas exitosas, commit, push y tag `fase-N` en el repositorio.
 
+**Trabajo posterior a la entrega planeada (no incluido en las 90 horas).** Después del cierre hubo dos rondas de
+cambios que no estaban en el plan: los ajustes del 6 de diciembre de 2026 (escenario reducido y cola de despacho
+vacía) y los cambios solicitados por el profesor el 9 de diciembre de 2026 (importación JSON, FEFO, estados, red
+Fábrica → Almacén → Farmacia). Son un ejemplo del riesgo R-10 (subestimación de horas) y se describen en la Fase 7,
+§14 y §15.
+
 ---
 
 ## 5. Especificación de requerimientos (IEEE 830)
@@ -284,7 +294,8 @@ Cada fase concluye con su hito: compilación y pruebas exitosas, commit, push y 
 la construcción y las pruebas.
 
 **Alcance.** Aplicación de escritorio para Windows que gestiona en memoria pedidos, despacho priorizado, catálogo de
-medicamentos, búsqueda de envíos, ruteo en una red logística y benchmarks de ordenamiento y búsqueda.
+medicamentos, búsqueda de envíos, ruteo en una red logística y benchmarks de ordenamiento y búsqueda; además
+importa pedidos y exporta los despachados en archivos JSON.
 Queda fuera de alcance: persistencia en base de datos, operación multiusuario, integración con sistemas externos,
 facturación y monitoreo real de temperatura.
 
@@ -301,7 +312,7 @@ facturación y monitoreo real de temperatura.
 | Tipo de almacenamiento | Ambiente, refrigerado (cadena de frío) o controlado. |
 
 **Restricciones generales.** C# 14, .NET 10 y Windows Forms; sin bibliotecas externas; estructuras de datos propias;
-datos solo en memoria; interfaz en español.
+datos solo en memoria, salvo la importación y exportación JSON con `System.Text.Json`; interfaz en español.
 
 ### 5.2 Requerimientos funcionales
 
@@ -351,7 +362,7 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 | RNF-05 | Usabilidad | Toda la interfaz, los mensajes y las validaciones están en español. | Revisión de todos los textos visibles. |
 | RNF-06 | Usabilidad | La ventana es redimensionable y sus controles se ajustan al tamaño. | Al maximizar, los controles se reacomodan. |
 | RNF-07 | Restricción de diseño | Las estructuras de datos se implementan desde cero; el código de producción no usa colecciones de .NET ni LINQ. | Búsqueda global sin ocurrencias de los tipos prohibidos. |
-| RNF-08 | Restricción de diseño | Los datos residen solo en memoria, sin archivos de datos ni base de datos. | El programa no lee ni escribe archivos de datos. |
+| RNF-08 | Restricción de diseño | Los datos residen en memoria, sin base de datos. Única excepción (pedida por el profesor): importar pedidos y exportar despachados en JSON con `System.Text.Json`. | El programa solo lee o escribe un archivo cuando el operador importa o exporta un JSON; el resto de los datos se genera al iniciar. |
 | RNF-09 | Confiabilidad | No hay fugas de memoria: se liberan referencias de nodos eliminados y se desuscriben eventos. | Revisión de código y diagnóstico de memoria sin crecimiento anómalo. |
 | RNF-10 | Mantenibilidad | El código sigue Clean Code: funciones de máximo 20 líneas, nombres en inglés y comentarios en español. | Revisión con la lista de verificación del proyecto. |
 | RNF-11 | Verificabilidad | Cada estructura y algoritmo tiene pruebas unitarias xUnit con los valores de verificación. | `dotnet test` sin fallos. |
@@ -364,9 +375,6 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 | Caso de uso | Requerimientos |
 |---|---|
 | CU-01 Registrar pedido | RF-02, RF-03, RF-06, RF-09, RF-27 |
-| CU-14 Importar pedidos desde JSON | RF-25, RF-26, RF-27 |
-| CU-15 Marcar pedido como entregado | RF-28, RF-29 |
-| CU-16 Exportar despachados a JSON | RF-26, RF-30 |
 | CU-02 Despachar pedido priorizado | RF-04, RF-05, RF-06, RF-29 |
 | CU-03 Revertir última operación | RF-07, RF-08 |
 | CU-04 Buscar envío por número de guía | RF-10 |
@@ -379,6 +387,9 @@ Prioridad: **Alta** (obligatorio para la entrega), **Media** (deseable).
 | CU-11 Cancelar benchmark | RF-22 |
 | CU-12 Registrar operación en bitácora | RF-06 |
 | CU-13 Iniciar sistema con datos de ejemplo | RF-01 |
+| CU-14 Importar pedidos desde JSON | RF-25, RF-26, RF-27 |
+| CU-15 Marcar pedido como entregado | RF-28, RF-29 |
+| CU-16 Exportar despachados a JSON | RF-26, RF-30 |
 
 ---
 
@@ -404,6 +415,9 @@ rectangle "PharmacyLogistics" {
     usecase "CU-02 Despachar pedido\npriorizado" as UC02
     usecase "CU-03 Revertir última\noperación" as UC03
     usecase "CU-12 Registrar operación\nen bitácora" as UC12
+    usecase "CU-14 Importar pedidos\ndesde JSON" as UC14
+    usecase "CU-15 Marcar pedido\ncomo entregado" as UC15
+    usecase "CU-16 Exportar despachados\na JSON" as UC16
   }
 
   package "Catálogo y Búsqueda" {
@@ -434,9 +448,14 @@ Operator --> UC06
 Operator --> UC07
 Operator --> UC09
 Operator --> UC10
+Operator --> UC14
+Operator --> UC15
+Operator --> UC16
 
 UC01 ..> UC12 : <<include>>
 UC02 ..> UC12 : <<include>>
+UC14 ..> UC12 : <<include>>
+UC15 ..> UC12 : <<include>>
 UC06 ..> UC05 : <<include>>
 UC08 ..> UC07 : <<extend>>
 UC11 ..> UC10 : <<extend>>
@@ -458,8 +477,11 @@ UC11 ..> UC10 : <<extend>>
 | CU-09 | Ordenar paquetes | Ordena paquetes por peso, código postal o urgencia. |
 | CU-10 | Ejecutar benchmark | Mide el rendimiento de ordenamiento y búsqueda. |
 | CU-11 | Cancelar benchmark | Detiene un benchmark en curso (extiende CU-10). |
-| CU-12 | Registrar operación en bitácora | Guarda una operación para auditoría y reversión (incluido por CU-01 y CU-02). |
+| CU-12 | Registrar operación en bitácora | Guarda una operación para auditoría y reversión (incluido por CU-01, CU-02, CU-14 y CU-15). |
 | CU-13 | Iniciar sistema con datos de ejemplo | Genera los datos deterministas al abrir el programa. |
+| CU-14 | Importar pedidos desde JSON | Lee un archivo JSON de pedidos, surte por FEFO los válidos y lista las líneas rechazadas con su motivo. |
+| CU-15 | Marcar pedido como entregado | Cambia un paquete despachado a "Entregado" y deja su vehículo Disponible (reversible). |
+| CU-16 | Exportar despachados a JSON | Guarda en un archivo JSON los pedidos despachados con su guía, farmacia, vehículo y estado. |
 
 ### 6.3 Especificación de los casos de uso principales
 
@@ -470,21 +492,23 @@ UC11 ..> UC10 : <<extend>>
 | **Actor** | Operador logístico |
 | **Descripción** | El operador registra un pedido de medicamentos de una farmacia, que queda en espera de despacho. |
 | **Precondiciones** | El sistema inició con datos de ejemplo (CU-13). |
-| **Postcondiciones** | El pedido está en la cola de despacho con su prioridad y orden de llegada; la operación quedó en la bitácora. |
-| **Requerimientos** | RF-02, RF-03, RF-06, RF-09 |
+| **Postcondiciones** | El pedido está en el buffer de recepción con su número de guía; la existencia se descontó de los lotes por FEFO; la operación quedó en la bitácora. Al presionar "Clasificar recibidos", el pedido pasa a la cola de despacho con su prioridad y orden de llegada. |
+| **Requerimientos** | RF-02, RF-03, RF-06, RF-09, RF-27 |
 
 **Flujo principal**
-1. El operador abre la pestaña "Pedidos y Despacho" y elige "Registrar pedido".
-2. El sistema muestra los campos: farmacia, medicamentos, cantidades y prioridad.
-3. El operador captura los datos y confirma.
+1. El operador abre la pestaña "Pedidos y Despacho".
+2. El operador elige la farmacia y el nivel de servicio (Express o Estándar).
+3. El operador agrega los renglones (medicamento y cantidad) con "Agregar renglón" y presiona "Registrar pedido".
 4. El sistema valida los datos.
-5. El sistema crea el pedido, le asigna un orden de llegada y genera el paquete con un número de guía único.
-6. El sistema agrega el pedido a la cola de despacho.
-7. El sistema registra la operación en la bitácora (CU-12).
-8. El sistema actualiza la lista de pedidos pendientes y confirma el registro.
+5. El sistema surte cada renglón por FEFO: toma primero el lote vigente que caduca antes.
+6. El sistema crea el pedido con su orden de llegada y genera el paquete con un número de guía único.
+7. El sistema deja el pedido en el buffer de recepción y registra la operación en la bitácora (CU-12).
+8. El operador presiona "Clasificar recibidos" y el sistema pasa los pedidos del buffer a la cola de prioridad.
 
 **Flujos alternos y de excepción**
 - **4a. Datos incompletos o inválidos:** el sistema indica en español el campo con error y regresa al paso 3.
+- **5a. Existencia vigente insuficiente:** el sistema rechaza el pedido completo, sin descontar nada, y explica qué
+  medicamento no alcanza.
 - **5a. Número de guía duplicado:** el sistema rechaza la operación con un mensaje que explica el motivo; el pedido
   no se registra.
 - **3a. El operador cancela:** no se registra nada y el caso de uso termina.
@@ -496,19 +520,22 @@ UC11 ..> UC10 : <<extend>>
 | **Actor** | Operador logístico |
 | **Descripción** | El operador despacha el siguiente pedido según la prioridad (Express antes que Estándar) y la antigüedad. |
 | **Precondiciones** | El sistema está en ejecución. |
-| **Postcondiciones** | El pedido salió de la cola y se registró como despachado; la operación quedó en la bitácora. |
-| **Requerimientos** | RF-04, RF-05, RF-06 |
+| **Postcondiciones** | El pedido salió de la cola y se registró como despachado ("En camino") en un vehículo, que queda "En ruta" hacia la farmacia; la operación quedó en la bitácora. |
+| **Requerimientos** | RF-04, RF-05, RF-06, RF-29 |
 
 **Flujo principal**
 1. El operador presiona "Despachar siguiente".
-2. El sistema extrae de la cola de prioridad el pedido de mayor prioridad y, a igual prioridad, el más antiguo.
-3. El sistema marca el pedido como despachado.
-4. El sistema registra la operación en la bitácora (CU-12).
-5. El sistema muestra el pedido despachado y actualiza los pendientes.
+2. El sistema consulta en la cola de prioridad el pedido de mayor prioridad y, a igual prioridad, el más antiguo.
+3. El sistema busca un vehículo disponible (sin carga) que pueda llevar el paquete.
+4. El sistema extrae el pedido de la cola, lo carga en el vehículo y lo marca como despachado ("En camino").
+5. El sistema registra la operación en la bitácora (CU-12).
+6. El sistema muestra el pedido despachado y actualiza los pendientes, la flota y "Vehículos disponibles: N de M".
 
 **Flujos alternos y de excepción**
 - **2a. No hay pedidos pendientes:** el sistema muestra "No hay pedidos por despachar" y el caso de uso termina sin
   cambios.
+- **3a. No hay un vehículo disponible que pueda llevarlo:** el sistema muestra un aviso en español y el pedido
+  permanece en la cola.
 
 #### CU-03 Revertir última operación
 
@@ -627,3 +654,30 @@ UC11 ..> UC10 : <<extend>>
   se conservan los resultados ya obtenidos.
 - **5b. Una corrida no queda ordenada:** el sistema marca el resultado como error en la tabla.
 - **5c. El operador cierra la ventana durante el benchmark:** el proceso se cancela y el programa termina sin errores.
+
+#### CU-14 Importar pedidos desde JSON
+
+| Campo | Contenido |
+|---|---|
+| **Actor** | Operador logístico |
+| **Descripción** | El operador carga varios pedidos de farmacias desde un archivo JSON (ejemplo: `datos/pedidos.json`). |
+| **Precondiciones** | El sistema está en ejecución (CU-13). |
+| **Postcondiciones** | Los pedidos válidos están en el buffer de recepción, surtidos por FEFO y con su guía; las líneas rechazadas se informan con su motivo; toda la importación es una sola operación en la bitácora. |
+| **Requerimientos** | RF-25, RF-26, RF-27 |
+
+**Flujo principal**
+1. El operador presiona "Importar pedidos (JSON)" y elige el archivo.
+2. El sistema lee el archivo con el método genérico `Load<T>`.
+3. El sistema valida cada pedido: farmacia, nivel de servicio, guía y renglones.
+4. El sistema verifica que todos los pedidos quepan en el buffer de recepción.
+5. El sistema surte por FEFO y registra cada pedido válido en el buffer de recepción.
+6. El sistema registra la importación completa como una sola operación en la bitácora (CU-12).
+7. El sistema muestra cuántos pedidos se aceptaron y la lista de líneas rechazadas con su motivo.
+
+**Flujos alternos y de excepción**
+- **2a. Archivo inexistente o JSON mal formado:** el sistema muestra el error en español (con el número de línea si
+  el JSON está mal formado) y no importa nada.
+- **3a. Guía repetida en el archivo o ya registrada, farmacia o medicamento inexistente, nivel de servicio o
+  cantidad inválidos:** se rechaza solo esa línea.
+- **4a. Los pedidos no caben en el buffer:** se rechaza el archivo completo.
+- **5a. Existencia vigente insuficiente:** se rechaza solo esa línea.

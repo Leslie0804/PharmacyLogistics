@@ -7,6 +7,8 @@ Fábrica → Almacén → Farmacia.
 Proyecto integrador del TecNM (Ingeniería Informática, 3er semestre) para las materias
 **Estructura de Datos (AED-1026)** e **Ingeniería de Software (IFE-1015)**.
 
+**Integrantes:** Jesus Giovani Moreno Vazquez (Integrante 1) y Leslie Sofía Pérez Romo (Integrante 2).
+
 ## Funcionalidad
 
 La ventana principal tiene una pestaña por módulo. Al abrirla se genera un escenario de ejemplo determinista
